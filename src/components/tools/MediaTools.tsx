@@ -43,16 +43,25 @@ export function AudioToolsView() {
     };
   }, []);
 
-  const drawWaveform = (buf: AudioBuffer) => {
+  const drawWaveform = (buf: AudioBuffer, sSec = startSec, eSec = endSec) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d')!;
     const data = buf.getChannelData(0);
     const w = canvas.width;
     const h = canvas.height;
+    const dur = Math.max(0.01, buf.duration);
+    const xStart = Math.max(0, Math.min(w, (sSec / dur) * w));
+    const xEnd = Math.max(xStart, Math.min(w, (eSec / dur) * w));
+
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, w, h);
+
+    // Highlight active trim window
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+    ctx.fillRect(xStart, 0, Math.max(2, xEnd - xStart), h);
+
     ctx.strokeStyle = '#3b82f6';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -68,7 +77,17 @@ export function AudioToolsView() {
       ctx.lineTo(x, ((1 + max) * h) / 2);
     }
     ctx.stroke();
+
+    // Trim marker handles
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(xStart, 0, 2, h);
+    ctx.fillRect(Math.max(0, xEnd - 2), 0, 2, h);
   };
+
+  useEffect(() => {
+    if (!audioBuffer) return;
+    drawWaveform(audioBuffer, startSec, endSec);
+  }, [audioBuffer, startSec, endSec]);
 
   const handleLoadAudio = async (file: File) => {
     setError(null);
@@ -203,7 +222,7 @@ export function AudioToolsView() {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={togglePlay} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer">
               {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{playing ? 'Stop Preview' : 'Play Selection'}</span>
@@ -212,6 +231,17 @@ export function AudioToolsView() {
               <Scissors className="w-3.5 h-3.5" />
               <span>{busy ? 'Encoding...' : `Export Trimmed ${exportFormat.toUpperCase()}`}</span>
             </button>
+            {audioBuffer && (
+              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                Selection: {Math.max(0, endSec - startSec).toFixed(2)}s (~
+                {fmtBytes(
+                  exportFormat === 'wav'
+                    ? Math.round(Math.max(0, endSec - startSec) * audioBuffer.sampleRate * audioBuffer.numberOfChannels * 2 + 44)
+                    : Math.round((kbps * 1000 * Math.max(0, endSec - startSec)) / 8)
+                )}
+                )
+              </span>
+            )}
             {exportUrl && (
               <a href={exportUrl} download={`trimmed-${fileInfo.name.replace(/\.[^.]+$/, '')}.${exportFormat}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">
                 <Download className="w-3.5 h-3.5" />
@@ -282,7 +312,21 @@ export function AudioConverterAndReducerTool({ mode }: { mode: 'converter' | 're
     }
   };
 
+  useEffect(() => {
+    if (!audioBuf || !sourceFile) return;
+    if (audioBuf.duration > 60) return;
+    const t = window.setTimeout(() => {
+      runConvertOrReduce();
+    }, 280);
+    return () => window.clearTimeout(t);
+  }, [audioBuf, sourceFile, targetFormat, kbps, sampleRate, mono]);
+
   const savedPct = sourceFile && outSize > 0 ? Math.round(((sourceFile.size - outSize) / sourceFile.size) * 100) : 0;
+  const estBytes = audioBuf
+    ? targetFormat === 'mp3'
+      ? Math.round((kbps * 1000 * audioBuf.duration) / 8)
+      : Math.round(sampleRate * (mono ? 1 : audioBuf.numberOfChannels) * 2 * audioBuf.duration + 44)
+    : 0;
 
   return (
     <div className="space-y-5">
@@ -355,15 +399,20 @@ export function AudioConverterAndReducerTool({ mode }: { mode: 'converter' | 're
             </label>
           </div>
 
-          <button
-            type="button"
-            onClick={runConvertOrReduce}
-            disabled={busy}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
-          >
-            {mode === 'reducer' ? <Minimize2 className="w-4 h-4" /> : <ArrowLeftRight className="w-4 h-4" />}
-            <span>{busy ? 'Encoding Locally...' : mode === 'reducer' ? 'Reduce Audio Size' : `Convert to ${targetFormat.toUpperCase()}`}</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
+              Projected {targetFormat.toUpperCase()} size: <strong>~{fmtBytes(estBytes)}</strong> ({mono ? 'Mono' : 'Stereo'}, {sampleRate.toLocaleString()} Hz)
+            </span>
+            <button
+              type="button"
+              onClick={runConvertOrReduce}
+              disabled={busy}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+            >
+              {mode === 'reducer' ? <Minimize2 className="w-4 h-4" /> : <ArrowLeftRight className="w-4 h-4" />}
+              <span>{busy ? 'Encoding Locally...' : mode === 'reducer' ? 'Reduce Audio Size' : `Convert to ${targetFormat.toUpperCase()}`}</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -522,6 +571,7 @@ export function VideoToolsView() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [meta, setMeta] = useState<{ name: string; width: number; height: number; duration: number; size: number } | null>(null);
   const [frameUrl, setFrameUrl] = useState<string | null>(null);
+  const [autoCapture, setAutoCapture] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -554,6 +604,12 @@ export function VideoToolsView() {
     }, 'image/png');
   };
 
+  const jumpPct = (pct: number) => {
+    const v = videoRef.current;
+    if (!v || !v.duration) return;
+    v.currentTime = v.duration * pct;
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -579,6 +635,12 @@ export function VideoToolsView() {
                   : null
               );
             }}
+            onLoadedData={() => {
+              if (autoCapture) captureFrame();
+            }}
+            onSeeked={() => {
+              if (autoCapture) captureFrame();
+            }}
             className="w-full max-h-96 rounded-lg bg-black"
           />
 
@@ -591,15 +653,33 @@ export function VideoToolsView() {
             </div>
           )}
 
-          <button type="button" onClick={captureFrame} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-            <Camera className="w-4 h-4" />
-            <span>Capture Full-Res Frame (PNG)</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={captureFrame} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                <Camera className="w-4 h-4" />
+                <span>Capture Frame Now</span>
+              </button>
+              {[0, 0.25, 0.5, 0.75].map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  onClick={() => jumpPct(pct)}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-mono cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  {pct * 100}%
+                </button>
+              ))}
+            </div>
+            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input type="checkbox" checked={autoCapture} onChange={(e) => setAutoCapture(e.target.checked)} />
+              <span>Live capture on scrub</span>
+            </label>
+          </div>
 
           {frameUrl && (
             <div className="space-y-2 pt-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Captured Frame Preview</span>
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Live Captured Frame Preview</span>
                 <a href={frameUrl} download="calcquick-video-frame.png" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium">
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PNG</span>

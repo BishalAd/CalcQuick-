@@ -1775,6 +1775,212 @@ export const TOOLS_REGISTRY: ToolDef[] = [
       ],
     },
   },
+  {
+    id: 'background-remover',
+    name: 'Background Remover & Backdrop Studio',
+    slug: 'background-remover',
+    categoryId: 'image-tools',
+    section: 'tools',
+    path: '/tools/background-remover',
+    shortDesc: 'Remove image backgrounds live in-browser with edge flood-fill, eyedropper key, erase/restore brushes, and custom backdrops.',
+    seoTitle: 'Free Background Remover Online — Transparent PNG | CalcQuick',
+    seoDescription:
+      'Remove photo backgrounds automatically inside your browser, refine hair and edges with erase/restore brushes, swap backdrops, and export transparent PNG or WebP.',
+    keywords: ['background remover', 'remove background online', 'transparent png maker', 'cutout photo editor', 'erase background'],
+    relatedIds: ['image-editor', 'image-cropper', 'image-compressor'],
+    popular: true,
+    recentlyAdded: true,
+    editorial: {
+      whatItDoes:
+        'Detects uniform or gradient backdrops along image borders (or via eyedropper sample), applies perceptual color-distance feathering, and lets you refine with erase/restore brushes or swap in white, navy, gradient, or blurred studio backgrounds.',
+      whoNeedsIt:
+        'E-commerce sellers isolating product shots, creators designing thumbnails, and professionals cleaning up headshots without uploading photos externally.',
+      howToUse: [
+        'Explore the live Product or Portrait sample immediately, or upload any JPG, PNG, or WebP file.',
+        'Tune Tolerance and Edge Smoothness sliders, or switch between Auto Edge Flood, Click Color Remover, Erase Brush, and Restore Brush.',
+        'Choose Transparent, White, Dark Navy, Gradient, Bokeh Blur, or Custom Color backdrop and download PNG, WebP, or JPEG.',
+      ],
+      methodology:
+        'Combines perimeter color quantization, redmean weighted RGB perceptual distance, breadth-first edge flood segmentation, soft alpha distance ramps, and Canvas 2D compositing.',
+      workedExample:
+        'Set Tolerance to 34% and Smoothness to 3px on a studio product image to knock out the backdrop while preserving crisp shadow edges inside a transparent PNG.',
+      commonMistakes:
+        'Cranking Tolerance above 70% when a bright foreground object closely matches a white backdrop—use Restore Brush or lower Tolerance and click specific shadow pixels with the Eyedropper instead.',
+      limitations:
+        'Pure client-side segmentation excels on studio, graphic, icon, and clear-contrast portraits; complex cluttered scenes may need quick touch-ups with the Erase and Restore brushes.',
+      faqs: [
+        {
+          question: 'Which export format preserves transparent backgrounds?',
+          answer: 'PNG and WebP both preserve the full alpha transparency channel. JPEG flattens transparent pixels onto solid white.',
+        },
+        {
+          question: 'Can I replace the removed background immediately without another editor?',
+          answer: 'Yes. Select Solid White, Dark Navy, Studio Gradient, Blur Original BG, or pick any custom hex color right inside the backdrop panel.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'image-editor',
+    name: 'Image Watermark, Blur & Annotator',
+    slug: 'image-editor',
+    categoryId: 'image-tools',
+    section: 'tools',
+    path: '/tools/image-editor',
+    shortDesc: 'Live layered photo editor to add tiled watermarks, mosaic privacy blur boxes, callout highlights, and text labels.',
+    seoTitle: 'Online Image Editor — Watermark, Privacy Blur & Text | CalcQuick',
+    seoDescription:
+      'Add custom tiled watermarks, pixelate sensitive faces or text with privacy blur boxes, draw callout highlights, and export PNG, WebP, or JPEG locally.',
+    keywords: ['image editor online', 'watermark photo', 'blur face or text in image', 'redact screenshot', 'add text to photo'],
+    relatedIds: ['background-remover', 'image-cropper', 'image-filters'],
+    recentlyAdded: true,
+    editorial: {
+      whatItDoes:
+        'Provides a real-time layered HTML5 Canvas editor where you can stack tiled or single text watermarks, privacy mosaic pixelation boxes, callout rectangles, and custom captions with live export sizing.',
+      whoNeedsIt:
+        'Support teams redacting customer screenshots, photographers watermarking proofs, and documentation authors highlighting UI regions.',
+      howToUse: [
+        'Start immediately on the pre-loaded preview or upload your own screenshot or photograph.',
+        'Click + Watermark, + Privacy Blur, + Highlight Box, or + Text Label, then adjust position sliders, colors, opacity, and pixelation strength.',
+        'Pick PNG, WebP, or JPEG output and download your flattened image at full canvas resolution.',
+      ],
+      methodology:
+        'Redraws each ordered layer non-destructively onto an offscreen compositing buffer, using true block-averaging pixel mosaic on privacy regions so obscured characters cannot be un-blurred.',
+      workedExample:
+        'Place a Privacy Blur box with 16px pixelation over an API token or license plate before publishing a tutorial screenshot.',
+      commonMistakes:
+        'Using semi-transparent highlight fills instead of Privacy Blur when hiding confidential numbers—always use Privacy Blur for redaction.',
+      limitations:
+        'Layer coordinates flatten cleanly upon export; keep the browser tab open while adjusting layers.',
+      faqs: [
+        {
+          question: 'Is the Privacy Blur irreversible in exported files?',
+          answer: 'Yes. CalcQuick replaces pixels inside the selected rectangle with averaged solid mosaic blocks before exporting a flattened bitmap.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'pdf-signer',
+    name: 'PDF Signature & E-Sign Tool',
+    slug: 'pdf-signer',
+    categoryId: 'pdf-tools',
+    section: 'tools',
+    path: '/tools/pdf-signer',
+    shortDesc: 'Draw or type electronic signatures with optional date stamps, live placement preview, and instant local PDF download.',
+    seoTitle: 'Sign PDF Online Free — Draw or Type E-Signature Locally | CalcQuick',
+    seoDescription:
+      'Draw a freehand signature or type an italicized signature with an ISO date stamp, position it live on any PDF page, and download privately with zero uploads.',
+    keywords: ['sign pdf online', 'pdf e-signature', 'draw signature on pdf', 'free pdf signer'],
+    relatedIds: ['pdf-watermark', 'pdf-merger', 'pdf-organizer'],
+    popular: true,
+    recentlyAdded: true,
+    editorial: {
+      whatItDoes:
+        'Lets you sketch a freehand signature with mouse/touch or type a crisp signature, optionally attach today’s ISO date stamp, preview exact page coordinates live, and embed a transparent signature onto one or all PDF pages.',
+      whoNeedsIt:
+        'Freelancers signing client agreements, students submitting permission slips, and remote workers completing HR forms privately.',
+      howToUse: [
+        'Select a PDF or click Load 2-Page Sample Agreement.',
+        'Choose Type Signature or Draw Freehand, select ink color, and adjust Horizontal X, Bottom Y, and Size sliders against the live page preview.',
+        'Click Download Signed PDF once the automatically rebuilt document is ready.',
+      ],
+      methodology:
+        'Renders your signature onto a transparent high-DPI PNG layer and embeds it via pdf-lib without rasterizing underlying vector document pages.',
+      workedExample:
+        'Place a typed blue ink signature at X: 62%, Y: 14% with a 26% page width scale and ISO date stamp onto page 2 of a service agreement.',
+      commonMistakes:
+        'Forgetting to switch "Apply to Page" when a signature block sits on the final page instead of page 1.',
+      limitations:
+        'Places visual electronic signatures (ideal for everyday agreements); does not issue cryptographic X.509 digital certificates.',
+      faqs: [
+        {
+          question: 'Does signing flatten or blur the original PDF text?',
+          answer: 'No. Only the signature stamp is embedded as a transparent overlay; original document text and vector artwork stay razor-sharp.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'markdown-editor',
+    name: 'Live Markdown & HTML Preview Editor',
+    slug: 'markdown-editor',
+    categoryId: 'developer-tools',
+    section: 'tools',
+    path: '/tools/markdown-editor',
+    shortDesc: 'Split-pane Markdown editor with live sanitized HTML preview, GitHub checklists, tables, word count, and .md/.html export.',
+    seoTitle: 'Online Markdown Editor with Live HTML Preview | CalcQuick',
+    seoDescription:
+      'Write Markdown in a fast split-screen editor with instant XSS-safe HTML rendering, GitHub checklists, tables, reading time stats, and one-click HTML or MD export.',
+    keywords: ['markdown editor online', 'live markdown preview', 'markdown to html', 'github readme editor'],
+    relatedIds: ['html-formatter', 'word-counter', 'json-formatter'],
+    recentlyAdded: true,
+    editorial: {
+      whatItDoes:
+        'Transforms Markdown syntax—including headings, fenced code blocks, tables, blockquotes, links, and task checklists—into clean semantic HTML in real time alongside word and heading counts.',
+      whoNeedsIt:
+        'Developers writing GitHub READMEs, technical writers drafting documentation, and bloggers exporting clean HTML.',
+      howToUse: [
+        'Edit the pre-loaded Markdown draft or insert elements using the + H2, + Bold, + Checklist, + Table, and + Code buttons.',
+        'Switch between Split View, Live Preview, and compiled HTML Code anytime.',
+        'Copy compiled HTML or download standalone .md or .html files locally.',
+      ],
+      methodology:
+        'Runs an HTML-escaping block and inline parser that sanitizes raw angle brackets and blocks unsafe javascript: URI schemes before updating the preview pane.',
+      workedExample:
+        'Draft a release changelog with a comparison table and checklist, verify formatting side-by-side, and click Copy HTML to paste into documentation.',
+      commonMistakes:
+        'Leaving a blank line missing before or after a Markdown table or fenced code block, which can merge adjacent paragraphs.',
+      limitations:
+        'Supports core CommonMark and GFM checklists/tables cleanly; raw HTML tags inside Markdown are intentionally escaped for security.',
+      faqs: [
+        {
+          question: 'Are raw script tags or dangerous links sanitized?',
+          answer: 'Yes. All raw HTML characters are escaped first and only safe http(s), mailto, and relative links are rendered as anchors.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'css-gradient-editor',
+    name: 'CSS Gradient, Shadow & Glassmorphism Studio',
+    slug: 'css-gradient-editor',
+    categoryId: 'developer-tools',
+    section: 'tools',
+    path: '/tools/css-gradient-editor',
+    shortDesc: 'Visual CSS generator for linear/radial gradients, layered box shadows, and frosted glassmorphism cards with live copyable CSS.',
+    seoTitle: 'CSS Gradient, Box Shadow & Glassmorphism Generator | CalcQuick',
+    seoDescription:
+      'Design CSS linear and radial gradients, smooth box shadows, and frosted glassmorphism UI cards interactively with live preview and one-click CSS copy.',
+    keywords: ['css gradient generator', 'box shadow generator', 'glassmorphism css generator', 'css visual editor'],
+    relatedIds: ['color-palette-generator', 'html-formatter', 'markdown-editor'],
+    recentlyAdded: true,
+    editorial: {
+      whatItDoes:
+        'Generates clean, production-ready CSS rules visually for linear and radial gradients, RGBA box shadows (including inset), and backdrop-filter glassmorphism surfaces.',
+      whoNeedsIt:
+        'Frontend engineers, UI designers, and Tailwind/CSS authors tuning card elevation and hero surfaces visually.',
+      howToUse: [
+        'Pick CSS Gradient, Box Shadow, or Glassmorphism Card at the top.',
+        'Drag sliders for angles, stop percentages, blur, spread, opacity, or backdrop blur while watching the live card preview update immediately.',
+        'Click Copy CSS to grab the exact CSS declaration block.',
+      ],
+      methodology:
+        'Maps calibrated color pickers and numeric sliders directly into standards-compliant CSS Gradient Level 3, box-shadow RGBA, and backdrop-filter declarations.',
+      workedExample:
+        'Craft a frosted card using 14px blur, 160% backdrop saturation, and 20% tinted translucent fill and copy all three cross-browser CSS properties in one click.',
+      commonMistakes:
+        'Setting glassmorphism opacity above 60% over textured backdrops, which hides the frosted blur effect.',
+      limitations:
+        'Glassmorphism requires a non-uniform background behind the element so backdrop-filter blur stays visible.',
+      faqs: [
+        {
+          question: 'Does the Box Shadow tab convert hex colors to RGBA opacity automatically?',
+          answer: 'Yes. Choosing any hex color plus an opacity slider emits clean rgba(r, g, b, alpha) syntax directly in the output CSS.',
+        },
+      ],
+    },
+  },
 ];
 
 export const TOOL_BY_ID: Record<string, ToolDef> = Object.fromEntries(

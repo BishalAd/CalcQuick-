@@ -43,13 +43,22 @@ export function WordAndCharacterCounterTool({ mode }: { mode: 'word' | 'characte
           <label htmlFor="text-counter-input" className="text-xs font-medium text-slate-600 dark:text-slate-400">
             Enter or paste text below
           </label>
-          <button
-            type="button"
-            onClick={() => setText('')}
-            className="text-xs text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
-          >
-            Clear text
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setText('CalcQuick processes calculations, text metrics, and document edits locally inside your browser. Fast live counters help writers optimize headlines, readability, and keyword balance without losing privacy.')}
+              className="text-xs text-blue-600 dark:text-emerald-400 hover:underline cursor-pointer"
+            >
+              Load Sample Text
+            </button>
+            <button
+              type="button"
+              onClick={() => setText('')}
+              className="text-xs text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+            >
+              Clear text
+            </button>
+          </div>
         </div>
         <textarea
           id="text-counter-input"

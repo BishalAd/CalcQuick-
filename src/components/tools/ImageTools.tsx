@@ -108,6 +108,7 @@ async function compressToTargetBytes(
 interface CompressedEntry {
   id: string;
   sourceFile: File;
+  sourcePreviewUrl: string;
   originalName: string;
   outputName: string;
   originalSize: number;
@@ -163,6 +164,7 @@ async function compressSingleFile(file: File, s: CompressSettings): Promise<Comp
   return {
     id: `${file.name}-${Date.now()}-${Math.random()}`,
     sourceFile: file,
+    sourcePreviewUrl: URL.createObjectURL(file),
     originalName: file.name,
     outputName: `${baseName}-${s.compressMode === 'targetKb' ? `${s.targetKb}kb` : 'compressed'}.${ext}`,
     originalSize: file.size,
@@ -192,9 +194,20 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
 
   useEffect(() => {
     return () => {
-      itemsRef.current.forEach((it) => URL.revokeObjectURL(it.previewUrl));
+      itemsRef.current.forEach((it) => {
+        URL.revokeObjectURL(it.previewUrl);
+        URL.revokeObjectURL(it.sourcePreviewUrl);
+      });
     };
   }, []);
+
+  useEffect(() => {
+    if (itemsRef.current.length === 0) return;
+    const t = window.setTimeout(() => {
+      reprocessExisting();
+    }, 220);
+    return () => window.clearTimeout(t);
+  }, [compressMode, quality, targetKb, format, maxWidth]);
 
   const processFiles = async (files: FileList | File[], overrides?: Partial<CompressSettings>) => {
     setError(null);
@@ -235,7 +248,10 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
       const rebuilt = await Promise.all(
         current.map((entry) => compressSingleFile(entry.sourceFile, settings))
       );
-      current.forEach((entry) => URL.revokeObjectURL(entry.previewUrl));
+      current.forEach((entry) => {
+        URL.revokeObjectURL(entry.previewUrl);
+        URL.revokeObjectURL(entry.sourcePreviewUrl);
+      });
       setItems(rebuilt);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to re-compress images');
@@ -245,7 +261,10 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
   };
 
   const clearAll = () => {
-    items.forEach((it) => URL.revokeObjectURL(it.previewUrl));
+    items.forEach((it) => {
+      URL.revokeObjectURL(it.previewUrl);
+      URL.revokeObjectURL(it.sourcePreviewUrl);
+    });
     setItems([]);
   };
 
@@ -421,24 +440,44 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
             {items.map((item) => {
               const savedPct = Math.round(((item.originalSize - item.compressedSize) / item.originalSize) * 100);
               return (
-                <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <img src={item.previewUrl} alt={`Compressed ${item.originalName}`} className="w-14 h-14 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium text-slate-900 dark:text-white truncate">{item.outputName}</div>
-                      <div className="text-xs font-mono tabular-nums text-slate-500">
-                        {formatBytes(item.originalSize)} → <strong className="text-slate-900 dark:text-white">{formatBytes(item.compressedSize)}</strong> ({savedPct >= 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}) · {item.width}×{item.height}
+                <div key={item.id} className="p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img src={item.previewUrl} alt={`Compressed ${item.originalName}`} className="w-14 h-14 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-slate-900 dark:text-white truncate">{item.outputName}</div>
+                        <div className="text-xs font-mono tabular-nums text-slate-500">
+                          {formatBytes(item.originalSize)} → <strong className="text-slate-900 dark:text-white">{formatBytes(item.compressedSize)}</strong> ({savedPct >= 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}) · {item.width}×{item.height}
+                        </div>
                       </div>
                     </div>
+                    <a
+                      href={item.previewUrl}
+                      download={item.outputName}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium"
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Download</span>
+                    </a>
                   </div>
-                  <a
-                    href={item.previewUrl}
-                    download={item.outputName}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium"
-                  >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Download</span>
-                  </a>
+
+                  {/* Live Side-by-Side Original vs Compressed Visual Comparison */}
+                  <div className="grid grid-cols-2 gap-3 pt-1">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-2">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1.5">
+                        <span>Original</span>
+                        <span>{formatBytes(item.originalSize)}</span>
+                      </div>
+                      <img src={item.sourcePreviewUrl} alt={`Original ${item.originalName}`} className="w-full max-h-36 object-contain rounded" />
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-2">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700 dark:text-emerald-300 mb-1.5">
+                        <span>Live Compressed</span>
+                        <span>{formatBytes(item.compressedSize)}</span>
+                      </div>
+                      <img src={item.previewUrl} alt={`Compressed preview ${item.outputName}`} className="w-full max-h-36 object-contain rounded" />
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -521,6 +560,7 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
   const [cropH, setCropH] = useState(450);
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
   const [outputSize, setOutputSize] = useState<number>(0);
+  const [outputDims, setOutputDims] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const outputUrlRef = useRef<string | null>(null);
   outputUrlRef.current = outputUrl;
@@ -591,9 +631,9 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
     ctx.restore();
   }, [mode, sourceImg, naturalSize, cropShape, roundRadiusPct, cropX, cropY, cropW, cropH]);
 
-  const applyTransform = async () => {
-    if (!sourceFile) return;
-    const img = await loadImageElement(sourceFile);
+  const applyTransform = async (loadedImg?: HTMLImageElement) => {
+    const img = loadedImg ?? sourceImg ?? (sourceFile ? await loadImageElement(sourceFile) : null);
+    if (!img) return;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
 
@@ -640,10 +680,19 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
 
     const exportFmt = mode === 'crop' && cropShape !== 'rect' && format === 'image/jpeg' ? 'image/png' : format;
     const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), exportFmt, 0.92));
-    if (outputUrl) URL.revokeObjectURL(outputUrl);
+    if (outputUrlRef.current) URL.revokeObjectURL(outputUrlRef.current);
     setOutputUrl(URL.createObjectURL(blob));
     setOutputSize(blob.size);
+    setOutputDims({ w: canvas.width, h: canvas.height });
   };
+
+  useEffect(() => {
+    if (!sourceImg) return;
+    const t = window.setTimeout(() => {
+      applyTransform(sourceImg);
+    }, 140);
+    return () => window.clearTimeout(t);
+  }, [sourceImg, mode, width, height, format, angle, flipH, flipV, cropShape, roundRadiusPct, cropX, cropY, cropW, cropH]);
 
   const applyAspectPreset = (preset: typeof cropAspect) => {
     setCropAspect(preset);
@@ -865,8 +914,8 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
                 <option value="image/webp">WebP (Transparent-safe)</option>
               </select>
             </div>
-            <button type="button" onClick={applyTransform} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-              {mode === 'crop' ? `Crop ${cropShape === 'rect' ? 'Image' : `as ${cropShape}`}` : 'Process Image'}
+            <button type="button" onClick={() => applyTransform()} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+              {mode === 'crop' ? `Refresh ${cropShape === 'rect' ? 'Crop' : `${cropShape} Crop`}` : 'Refresh Output'}
             </button>
           </div>
         </div>
@@ -875,7 +924,9 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
       {outputUrl && (
         <div data-testid="image-transform-output" className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-white dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-mono text-slate-500">Output size: {formatBytes(outputSize)}</span>
+            <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
+              Live Output · {outputDims.w}×{outputDims.h}px · <strong>{formatBytes(outputSize)}</strong>
+            </span>
             <a
               href={outputUrl}
               download={`calcquick-${mode}.${format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png'}`}
@@ -905,6 +956,7 @@ export function ImageFiltersTool() {
   const [blur, setBlur] = useState(0);
   const [format, setFormat] = useState<'image/png' | 'image/jpeg' | 'image/webp'>('image/png');
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [downloadSize, setDownloadSize] = useState<number>(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const downloadUrlRef = useRef<string | null>(null);
   downloadUrlRef.current = downloadUrl;
@@ -938,11 +990,26 @@ export function ImageFiltersTool() {
         if (!blob) return;
         if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current);
         setDownloadUrl(URL.createObjectURL(blob));
+        setDownloadSize(blob.size);
       }, format, 0.92);
     }, 180);
 
     return () => window.clearTimeout(timer);
   }, [imgEl, brightness, contrast, saturate, grayscale, sepia, blur, format]);
+
+  const applyFilterPreset = (preset: 'reset' | 'vivid' | 'noir' | 'vintage' | 'crisp') => {
+    if (preset === 'reset') {
+      setBrightness(100); setContrast(100); setSaturate(100); setGrayscale(0); setSepia(0); setBlur(0);
+    } else if (preset === 'vivid') {
+      setBrightness(108); setContrast(118); setSaturate(145); setGrayscale(0); setSepia(0); setBlur(0);
+    } else if (preset === 'noir') {
+      setBrightness(102); setContrast(132); setSaturate(0); setGrayscale(100); setSepia(0); setBlur(0);
+    } else if (preset === 'vintage') {
+      setBrightness(104); setContrast(95); setSaturate(85); setGrayscale(0); setSepia(65); setBlur(0);
+    } else {
+      setBrightness(105); setContrast(128); setSaturate(112); setGrayscale(0); setSepia(0); setBlur(0);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -964,6 +1031,25 @@ export function ImageFiltersTool() {
 
       {imgEl && (
         <div className="space-y-5 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 bg-slate-50/50 dark:bg-slate-900/40">
+          <div className="flex flex-wrap gap-1.5 text-xs">
+            {[
+              { id: 'reset', label: 'Original' },
+              { id: 'vivid', label: 'Vivid Boost' },
+              { id: 'noir', label: 'B&W Noir' },
+              { id: 'vintage', label: 'Warm Vintage' },
+              { id: 'crisp', label: 'High Contrast' },
+            ].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyFilterPreset(p.id as 'reset' | 'vivid' | 'noir' | 'vintage' | 'crisp')}
+                className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             {[
               { id: 'flt-br', label: 'Brightness', val: brightness, set: setBrightness, min: 20, max: 200, unit: '%' },
@@ -985,8 +1071,8 @@ export function ImageFiltersTool() {
           <canvas ref={canvasRef} className="max-h-80 w-auto max-w-full mx-auto rounded-lg border border-slate-200 dark:border-slate-700" />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setBrightness(100); setContrast(100); setSaturate(100); setGrayscale(0); setSepia(0); setBlur(0); }} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer">
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => applyFilterPreset('reset')} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer">
                 Reset Filters
               </button>
               <select aria-label="Filter export format" value={format} onChange={(e) => setFormat(e.target.value as typeof format)} className="h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
@@ -994,6 +1080,9 @@ export function ImageFiltersTool() {
                 <option value="image/jpeg">JPEG</option>
                 <option value="image/webp">WebP</option>
               </select>
+              {downloadSize > 0 && (
+                <span className="text-xs font-mono text-slate-500">{formatBytes(downloadSize)}</span>
+              )}
             </div>
             {downloadUrl && (
               <a href={downloadUrl} download={`calcquick-filtered.${format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png'}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">

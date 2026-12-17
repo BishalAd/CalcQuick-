@@ -56,6 +56,13 @@ export function JsonFormatterTool() {
             <input type="checkbox" checked={minifiedView} onChange={(e) => setMinifiedView(e.target.checked)} />
             <span>Minify</span>
           </label>
+          <button
+            type="button"
+            onClick={() => setInput('{"platform":"CalcQuick","version":2,"privacy":"client-side","features":["Background Remover","PDF Signer","Scientific Calculator"],"metrics":{"latencyMs":0,"uploads":0}}')}
+            className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            Load Sample JSON
+          </button>
         </div>
         {res.valid && <CopyButton text={output} />}
       </div>
@@ -119,9 +126,14 @@ export function Base64Tool() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <button type="button" onClick={() => setMode('encode')} className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${mode === 'encode' ? 'bg-white dark:bg-slate-800 shadow-xs' : 'text-slate-500'}`}>Encode</button>
-          <button type="button" onClick={() => setMode('decode')} className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${mode === 'decode' ? 'bg-white dark:bg-slate-800 shadow-xs' : 'text-slate-500'}`}>Decode</button>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <button type="button" onClick={() => setMode('encode')} className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${mode === 'encode' ? 'bg-white dark:bg-slate-800 shadow-xs' : 'text-slate-500'}`}>Encode</button>
+            <button type="button" onClick={() => setMode('decode')} className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${mode === 'decode' ? 'bg-white dark:bg-slate-800 shadow-xs' : 'text-slate-500'}`}>Decode</button>
+          </div>
+          <button type="button" onClick={() => setInput(mode === 'encode' ? 'CalcQuick UTF-8 ✓ 2026' : 'Q2FsY1F1aWNrIFVURi04IOKckyAyMDI2')} className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            Sample
+          </button>
         </div>
         {result.ok && result.text && <CopyButton text={result.text} />}
       </div>
@@ -195,22 +207,42 @@ export function UrlEncoderTool() {
 }
 
 export function HtmlFormatterTool() {
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState('<section style="font-family:sans-serif;padding:16px"><h2>CalcQuick HTML Live Preview</h2><p>Edit raw markup on the left to inspect formatted code and live browser output.</p></section>');
   const [indent, setIndent] = useState(2);
+  const [outputTab, setOutputTab] = useState<'formatted' | 'preview'>('formatted');
   const formatted = useMemo(() => (input.trim() ? formatHtml(input, indent) : ''), [input, indent]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <select aria-label="HTML indent size" value={indent} onChange={(e) => setIndent(Number(e.target.value))} className="h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
-          <option value={2}>2 spaces</option>
-          <option value={4}>4 spaces</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select aria-label="HTML indent size" value={indent} onChange={(e) => setIndent(Number(e.target.value))} className="h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+            <option value={2}>2 spaces</option>
+            <option value={4}>4 spaces</option>
+          </select>
+          <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+            <button type="button" onClick={() => setOutputTab('formatted')} className={`px-2.5 py-1 rounded font-medium cursor-pointer ${outputTab === 'formatted' ? 'bg-white dark:bg-slate-800 shadow-xs' : 'text-slate-500'}`}>
+              Formatted Code
+            </button>
+            <button type="button" onClick={() => setOutputTab('preview')} className={`px-2.5 py-1 rounded font-medium cursor-pointer ${outputTab === 'preview' ? 'bg-white dark:bg-slate-800 shadow-xs' : 'text-slate-500'}`}>
+              Live Rendered Preview
+            </button>
+          </div>
+        </div>
         {formatted && <CopyButton text={formatted} />}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <textarea rows={10} aria-label="Raw HTML" value={input} onChange={(e) => setInput(e.target.value)} placeholder="<section><h1>Title</h1></section>" className="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs" />
-        <pre className="w-full h-60 overflow-auto p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090D16] font-mono text-xs text-slate-800 dark:text-slate-100">{formatted || 'Formatted HTML appears here...'}</pre>
+        <textarea rows={10} aria-label="Raw HTML" value={input} onChange={(e) => setInput(e.target.value)} placeholder="<section><h1>Title</h1></section>" className="w-full h-64 p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs" />
+        {outputTab === 'formatted' ? (
+          <pre className="w-full h-64 overflow-auto p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090D16] font-mono text-xs text-slate-800 dark:text-slate-100">{formatted || 'Formatted HTML appears here...'}</pre>
+        ) : (
+          <iframe
+            title="Live HTML preview"
+            sandbox=""
+            srcDoc={input}
+            className="w-full h-64 rounded-xl border border-slate-200 dark:border-slate-800 bg-white"
+          />
+        )}
       </div>
     </div>
   );

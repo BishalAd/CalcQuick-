@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
 import JSZip from 'jszip';
-import { Upload, Download, ArrowUp, ArrowDown, Trash2, Sparkles, RotateCw } from 'lucide-react';
+import { Upload, Download, ArrowUp, ArrowDown, Trash2, Sparkles, RotateCw, PenTool, Eraser } from 'lucide-react';
 
 function fmtSize(bytes: number) {
   return bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(2)} MB`;
@@ -98,6 +98,14 @@ export function PdfMergerTool() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (files.length < 2) return;
+    const t = window.setTimeout(() => {
+      mergeAll();
+    }, 240);
+    return () => window.clearTimeout(t);
+  }, [files]);
 
   return (
     <div className="space-y-5">
@@ -262,6 +270,14 @@ export function SinglePdfProcessorTool({ mode }: { mode: 'split' | 'extract' | '
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!file || pageCount === 0) return;
+    const t = window.setTimeout(() => {
+      runProcess();
+    }, 280);
+    return () => window.clearTimeout(t);
+  }, [file, pageCount, mode, rangeText, splitMode, rotationDeg, stripMeta]);
 
   return (
     <div className="space-y-5">
@@ -432,6 +448,15 @@ export function PdfOrganizerTool() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!file || pages.length === 0) return;
+    if (pages.every((p) => p.deleted)) return;
+    const t = window.setTimeout(() => {
+      saveOrganized();
+    }, 260);
+    return () => window.clearTimeout(t);
+  }, [file, pages]);
 
   const activeCount = pages.filter((p) => !p.deleted).length;
 
@@ -634,6 +659,14 @@ export function PdfWatermarkAndPageNumbersTool() {
     }
   };
 
+  useEffect(() => {
+    if (!file || pageCount === 0) return;
+    const t = window.setTimeout(() => {
+      applyMarks();
+    }, 260);
+    return () => window.clearTimeout(t);
+  }, [file, pageCount, watermarkText, fontSize, opacity, addPageNumbers]);
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -653,20 +686,21 @@ export function PdfWatermarkAndPageNumbersTool() {
         {file && <span className="text-xs font-mono text-slate-500">{file.name} · {pageCount} pages</span>}
       </div>
 
-      {file && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-5 bg-slate-50/50 dark:bg-slate-900/40 space-y-4">
+      {/* Live Visual Watermark Page Mockup */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 p-5 bg-slate-50/50 dark:bg-slate-900/40 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="wm-text" className="block text-xs text-slate-500 mb-1">Watermark Text (optional)</label>
+            <div className="sm:col-span-3">
+              <label htmlFor="wm-text" className="block text-xs text-slate-500 mb-1">Watermark Text</label>
               <input id="wm-text" type="text" value={watermarkText} onChange={(e) => setWatermarkText(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
             </div>
-            <div>
-              <label htmlFor="wm-size" className="block text-xs text-slate-500 mb-1">Font Size: {fontSize}pt</label>
-              <input id="wm-size" type="range" min="18" max="76" value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="w-full accent-blue-600 mt-2" />
+            <div className="sm:col-span-1">
+              <label htmlFor="wm-size" className="block text-xs text-slate-500 mb-1">Size: {fontSize}pt</label>
+              <input id="wm-size" type="range" min="18" max="76" value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="w-full accent-blue-600 mt-1" />
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label htmlFor="wm-op" className="block text-xs text-slate-500 mb-1">Opacity: {Math.round(opacity * 100)}%</label>
-              <input id="wm-op" type="range" min="0.08" max="0.8" step="0.02" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="w-full accent-blue-600 mt-2" />
+              <input id="wm-op" type="range" min="0.08" max="0.8" step="0.02" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="w-full accent-blue-600 mt-1" />
             </div>
           </div>
 
@@ -675,18 +709,53 @@ export function PdfWatermarkAndPageNumbersTool() {
             <span>Add centered footer page numbers (“Page X of Y”)</span>
           </label>
 
-          <button type="button" onClick={applyMarks} disabled={busy} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
-            {busy ? 'Stamping PDF...' : 'Apply Watermark & Page Numbers'}
-          </button>
+          {file && (
+            <button type="button" onClick={applyMarks} disabled={busy} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
+              {busy ? 'Stamping PDF...' : 'Rebuild Stamped PDF'}
+            </button>
+          )}
         </div>
-      )}
+
+        <div className="lg:col-span-5 flex flex-col items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/70 p-4">
+          <div className="text-[11px] font-medium text-slate-500 mb-2">Live Page Layout Preview</div>
+          <div className="relative w-44 h-60 rounded bg-white border border-slate-300 shadow-sm overflow-hidden flex flex-col justify-between p-4 select-none">
+            <div className="space-y-1.5 opacity-30">
+              <div className="h-2.5 w-28 bg-slate-400 rounded" />
+              <div className="h-1.5 w-full bg-slate-300 rounded" />
+              <div className="h-1.5 w-5/6 bg-slate-300 rounded" />
+              <div className="h-1.5 w-4/5 bg-slate-300 rounded" />
+              <div className="h-1.5 w-full bg-slate-300 rounded mt-3" />
+              <div className="h-1.5 w-3/4 bg-slate-300 rounded" />
+            </div>
+
+            {watermarkText.trim() && (
+              <div
+                style={{
+                  opacity,
+                  fontSize: `${Math.max(10, Math.round(fontSize * 0.34))}px`,
+                  transform: 'translate(-50%, -50%) rotate(-35deg)',
+                }}
+                className="absolute left-1/2 top-1/2 font-bold text-slate-700 whitespace-nowrap pointer-events-none tracking-wider"
+              >
+                {watermarkText}
+              </div>
+            )}
+
+            {addPageNumbers && (
+              <div className="text-center text-[9px] font-mono text-slate-500">
+                Page 1 of {pageCount || 3}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
 
       {error && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
 
       {outUrl && (
         <div className="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 flex flex-wrap items-center justify-between gap-4">
           <span className="text-sm text-emerald-900 dark:text-emerald-200">
-            Stamped PDF ready (<span className="font-mono">{fmtSize(outSize)}</span>)
+            Live Stamped PDF ready (<span className="font-mono">{fmtSize(outSize)}</span>)
           </span>
           <a href={outUrl} download="calcquick-watermarked.pdf" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">
             <Download className="w-3.5 h-3.5" />
@@ -805,6 +874,14 @@ export function ImagesToPdfTool() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (images.length === 0) return;
+    const t = window.setTimeout(() => {
+      buildPdf();
+    }, 240);
+    return () => window.clearTimeout(t);
+  }, [images, pagePreset, marginPt]);
 
   return (
     <div className="space-y-5">
@@ -1003,4 +1080,315 @@ export function PdfMetadataEditorTool() {
     </div>
   );
 }
+
+export function PdfSignerTool() {
+  const [file, setFile] = useState<File | null>(null);
+  const [pageCount, setPageCount] = useState(0);
+  const [targetPage, setTargetPage] = useState<'all' | number>(1);
+  const [sigMode, setSigMode] = useState<'draw' | 'type'>('type');
+  const [typedName, setTypedName] = useState('Jordan Taylor');
+  const [inkColor, setInkColor] = useState('#0f172a');
+  const [includeDate, setIncludeDate] = useState(true);
+  const [posX, setPosX] = useState(62);
+  const [posY, setPosY] = useState(14);
+  const [scalePct, setScalePct] = useState(26);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [outUrl, setOutUrl] = useState<string | null>(null);
+  const [outSize, setOutSize] = useState(0);
+  const [drawSeq, setDrawSeq] = useState(0);
+
+  const sigCanvasRef = useRef<HTMLCanvasElement>(null);
+  const drawingRef = useRef(false);
+  const lastPtRef = useRef<{ x: number; y: number } | null>(null);
+  const outUrlRef = useRef<string | null>(null);
+  outUrlRef.current = outUrl;
+
+  useEffect(() => {
+    return () => {
+      if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+    };
+  }, []);
+
+  const clearDrawPad = () => {
+    const c = sigCanvasRef.current;
+    if (!c) return;
+    c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
+    setDrawSeq((n) => n + 1);
+  };
+
+  const renderSignaturePng = (): Promise<Blob> => {
+    return new Promise((resolve) => {
+      const c = document.createElement('canvas');
+      c.width = 480;
+      c.height = 170;
+      const ctx = c.getContext('2d')!;
+      if (sigMode === 'draw' && sigCanvasRef.current) {
+        ctx.drawImage(sigCanvasRef.current, 0, 0, c.width, 130);
+      } else {
+        ctx.fillStyle = inkColor;
+        ctx.font = 'italic 54px Georgia, "Times New Roman", serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(typedName.trim() || 'Signature', 20, 68);
+      }
+      if (includeDate) {
+        ctx.fillStyle = '#475569';
+        ctx.font = '18px monospace';
+        ctx.fillText(`Signed: ${new Date().toISOString().slice(0, 10)}`, 20, 146);
+      }
+      c.toBlob((b) => resolve(b!), 'image/png');
+    });
+  };
+
+  const loadPdf = async (f: File) => {
+    setError(null);
+    if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+    setOutUrl(null);
+    try {
+      const doc = await PDFDocument.load(await f.arrayBuffer());
+      setFile(f);
+      setPageCount(doc.getPageCount());
+      setTargetPage(1);
+    } catch {
+      setError(`Could not open "${f.name}". Ensure it is a valid unencrypted PDF.`);
+    }
+  };
+
+  const applySignature = async () => {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const doc = await PDFDocument.load(await file.arrayBuffer());
+      const sigBlob = await renderSignaturePng();
+      const embedded = await doc.embedPng(await sigBlob.arrayBuffer());
+      const pages = doc.getPages();
+      const indices =
+        targetPage === 'all'
+          ? pages.map((_, idx) => idx)
+          : [Math.min(pages.length - 1, Math.max(0, targetPage - 1))];
+
+      for (const idx of indices) {
+        const page = pages[idx];
+        const { width, height } = page.getSize();
+        const drawW = (width * scalePct) / 100;
+        const drawH = (drawW * embedded.height) / embedded.width;
+        const x = Math.min(width - drawW, Math.max(0, (posX / 100) * width));
+        const y = Math.min(height - drawH, Math.max(0, (posY / 100) * height));
+        page.drawImage(embedded, { x, y, width: drawW, height: drawH });
+      }
+
+      const bytes = await doc.save({ useObjectStreams: true });
+      const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
+      if (outUrlRef.current) URL.revokeObjectURL(outUrlRef.current);
+      setOutUrl(URL.createObjectURL(blob));
+      setOutSize(blob.size);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to sign PDF.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!file || pageCount === 0) return;
+    const t = window.setTimeout(() => {
+      applySignature();
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [file, pageCount, targetPage, sigMode, typedName, inkColor, includeDate, posX, posY, scalePct, drawSeq]);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#003366] hover:bg-[#00264d] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer">
+          <Upload className="w-4 h-4" />
+          <span>{file ? 'Change PDF' : 'Select PDF Document'}</span>
+          <input type="file" accept="application/pdf" onChange={(e) => e.target.files?.[0] && loadPdf(e.target.files[0])} className="sr-only" />
+        </label>
+        <button
+          type="button"
+          onClick={async () => loadPdf(await createSamplePdfFile('Agreement Draft', 2))}
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Load 2-Page Sample Agreement</span>
+        </button>
+        {file && <span className="text-xs font-mono text-slate-500">{file.name} · {pageCount} pages</span>}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 bg-slate-50/50 dark:bg-slate-900/40 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+              <button type="button" onClick={() => setSigMode('type')} className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${sigMode === 'type' ? 'bg-[#003366] text-white' : 'text-slate-500'}`}>
+                Type Signature
+              </button>
+              <button type="button" onClick={() => setSigMode('draw')} className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${sigMode === 'draw' ? 'bg-[#003366] text-white' : 'text-slate-500'}`}>
+                Draw Freehand
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs">
+              <span className="text-slate-500">Ink:</span>
+              {['#0f172a', '#1d4ed8', '#b91c1c'].map((col) => (
+                <button
+                  key={col}
+                  type="button"
+                  aria-label={`Ink color ${col}`}
+                  onClick={() => setInkColor(col)}
+                  style={{ backgroundColor: col }}
+                  className={`w-6 h-6 rounded-full border-2 cursor-pointer ${inkColor === col ? 'border-emerald-500 scale-110' : 'border-white'}`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {sigMode === 'type' ? (
+            <div>
+              <label htmlFor="sig-typed" className="block text-xs text-slate-500 mb-1">Full Name / Signature Text</label>
+              <input
+                id="sig-typed"
+                type="text"
+                value={typedName}
+                onChange={(e) => setTypedName(e.target.value)}
+                className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg italic font-serif"
+              />
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>Sign inside the pad below:</span>
+                <button type="button" onClick={clearDrawPad} className="inline-flex items-center gap-1 text-rose-600 cursor-pointer">
+                  <Eraser className="w-3.5 h-3.5" />
+                  <span>Clear Pad</span>
+                </button>
+              </div>
+              <canvas
+                ref={sigCanvasRef}
+                width={480}
+                height={130}
+                onPointerDown={(e) => {
+                  const c = sigCanvasRef.current!;
+                  const r = c.getBoundingClientRect();
+                  drawingRef.current = true;
+                  lastPtRef.current = { x: ((e.clientX - r.left) / r.width) * c.width, y: ((e.clientY - r.top) / r.height) * c.height };
+                }}
+                onPointerMove={(e) => {
+                  if (!drawingRef.current || !lastPtRef.current || !sigCanvasRef.current) return;
+                  const c = sigCanvasRef.current;
+                  const r = c.getBoundingClientRect();
+                  const nx = ((e.clientX - r.left) / r.width) * c.width;
+                  const ny = ((e.clientY - r.top) / r.height) * c.height;
+                  const ctx = c.getContext('2d')!;
+                  ctx.strokeStyle = inkColor;
+                  ctx.lineWidth = 3.2;
+                  ctx.lineCap = 'round';
+                  ctx.beginPath();
+                  ctx.moveTo(lastPtRef.current.x, lastPtRef.current.y);
+                  ctx.lineTo(nx, ny);
+                  ctx.stroke();
+                  lastPtRef.current = { x: nx, y: ny };
+                }}
+                onPointerUp={() => {
+                  if (drawingRef.current) {
+                    setDrawSeq((n) => n + 1);
+                  }
+                  drawingRef.current = false;
+                  lastPtRef.current = null;
+                }}
+                className="w-full h-32 rounded-lg border border-dashed border-slate-400 bg-white touch-none cursor-crosshair"
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label className="block text-slate-500 mb-1">Apply to Page</label>
+              <select
+                value={targetPage}
+                onChange={(e) => setTargetPage(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+              >
+                <option value="all">All Pages</option>
+                {Array.from({ length: Math.max(1, pageCount) }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>Page {i + 1}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-slate-500 mb-1">Horizontal X: {posX}%</label>
+              <input type="range" min="5" max="72" value={posX} onChange={(e) => setPosX(Number(e.target.value))} className="w-full mt-1" />
+            </div>
+            <div>
+              <label className="block text-slate-500 mb-1">Bottom Offset Y: {posY}%</label>
+              <input type="range" min="4" max="82" value={posY} onChange={(e) => setPosY(Number(e.target.value))} className="w-full mt-1" />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={includeDate} onChange={(e) => setIncludeDate(e.target.checked)} />
+              <span>Include ISO Date Stamp ({new Date().toISOString().slice(0, 10)})</span>
+            </label>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500">Size: {scalePct}%</span>
+              <input type="range" min="15" max="48" value={scalePct} onChange={(e) => setScalePct(Number(e.target.value))} className="w-28" />
+            </div>
+          </div>
+
+          {file && (
+            <button type="button" onClick={applySignature} disabled={busy} className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#003366] hover:bg-[#00264d] dark:bg-emerald-600 text-white text-xs font-semibold cursor-pointer">
+              <PenTool className="w-3.5 h-3.5" />
+              <span>{busy ? 'Signing PDF...' : 'Update Signed PDF'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Live Placement Mockup */}
+        <div className="lg:col-span-5 flex flex-col items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/70 p-4">
+          <div className="text-[11px] font-medium text-slate-500 mb-2">Live Signature Placement Preview</div>
+          <div className="relative w-48 h-64 rounded bg-white border border-slate-300 shadow-sm overflow-hidden p-4 select-none">
+            <div className="space-y-1.5 opacity-25">
+              <div className="h-2.5 w-32 bg-slate-500 rounded" />
+              <div className="h-1.5 w-full bg-slate-400 rounded" />
+              <div className="h-1.5 w-5/6 bg-slate-400 rounded" />
+              <div className="h-1.5 w-full bg-slate-400 rounded" />
+              <div className="h-1.5 w-2/3 bg-slate-400 rounded" />
+            </div>
+            <div
+              style={{
+                left: `${posX}%`,
+                bottom: `${posY}%`,
+                width: `${scalePct}%`,
+                color: inkColor,
+              }}
+              className="absolute border border-dashed border-emerald-500/80 bg-emerald-50/40 rounded px-1 py-0.5 leading-tight"
+            >
+              <div className="font-serif italic text-[11px] truncate">
+                {sigMode === 'type' ? typedName || 'Signature' : 'Handwritten Sig'}
+              </div>
+              {includeDate && <div className="font-mono text-[7px] text-slate-600">{new Date().toISOString().slice(0, 10)}</div>}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {error && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+
+      {outUrl && (
+        <div className="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 flex flex-wrap items-center justify-between gap-4">
+          <span className="text-sm text-emerald-900 dark:text-emerald-200">
+            Live Signed PDF ready (<span className="font-mono">{fmtSize(outSize)}</span>)
+          </span>
+          <a href={outUrl} download={`signed-${file?.name ?? 'document.pdf'}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#23832b] hover:bg-[#1c6a23] text-white text-xs font-semibold">
+            <Download className="w-3.5 h-3.5" />
+            <span>Download Signed PDF</span>
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
 

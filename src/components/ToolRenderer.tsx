@@ -43,7 +43,13 @@ const PdfMergerTool = lazy(() => import('./tools/PdfTools').then((m) => ({ defau
 const PdfMetadataEditorTool = lazy(() => import('./tools/PdfTools').then((m) => ({ default: m.PdfMetadataEditorTool })));
 const PdfOrganizerTool = lazy(() => import('./tools/PdfTools').then((m) => ({ default: m.PdfOrganizerTool })));
 const PdfWatermarkAndPageNumbersTool = lazy(() => import('./tools/PdfTools').then((m) => ({ default: m.PdfWatermarkAndPageNumbersTool })));
+const PdfSignerTool = lazy(() => import('./tools/PdfTools').then((m) => ({ default: m.PdfSignerTool })));
 const SinglePdfProcessorTool = lazy(() => import('./tools/PdfTools').then((m) => ({ default: m.SinglePdfProcessorTool })));
+
+const BackgroundRemoverTool = lazy(() => import('./tools/EditorTools').then((m) => ({ default: m.BackgroundRemoverTool })));
+const ImageAnnotatorEditorTool = lazy(() => import('./tools/EditorTools').then((m) => ({ default: m.ImageAnnotatorEditorTool })));
+const MarkdownLiveEditorTool = lazy(() => import('./tools/EditorTools').then((m) => ({ default: m.MarkdownLiveEditorTool })));
+const CssVisualStudioTool = lazy(() => import('./tools/EditorTools').then((m) => ({ default: m.CssVisualStudioTool })));
 
 const AudioConverterAndReducerTool = lazy(() => import('./tools/MediaTools').then((m) => ({ default: m.AudioConverterAndReducerTool })));
 const AudioToolsView = lazy(() => import('./tools/MediaTools').then((m) => ({ default: m.AudioToolsView })));
@@ -152,6 +158,10 @@ export function ToolRenderer({ toolId }: { toolId: string }) {
         return <ImageTransformTool mode="rotate" />;
       case 'image-filters':
         return <ImageFiltersTool />;
+      case 'background-remover':
+        return <BackgroundRemoverTool />;
+      case 'image-editor':
+        return <ImageAnnotatorEditorTool />;
       case 'pdf-merger':
         return <PdfMergerTool />;
       case 'pdf-splitter':
@@ -166,6 +176,8 @@ export function ToolRenderer({ toolId }: { toolId: string }) {
         return <PdfOrganizerTool />;
       case 'pdf-watermark':
         return <PdfWatermarkAndPageNumbersTool />;
+      case 'pdf-signer':
+        return <PdfSignerTool />;
       case 'images-to-pdf':
         return <ImagesToPdfTool />;
       case 'pdf-metadata-editor':
@@ -190,6 +202,10 @@ export function ToolRenderer({ toolId }: { toolId: string }) {
         return <HtmlFormatterTool />;
       case 'uuid-generator':
         return <UuidGeneratorTool />;
+      case 'markdown-editor':
+        return <MarkdownLiveEditorTool />;
+      case 'css-gradient-editor':
+        return <CssVisualStudioTool />;
       case 'qr-code-generator':
         return <QrCodeGeneratorTool />;
       case 'password-generator':

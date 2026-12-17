@@ -251,6 +251,80 @@ export const TOOL_DEEP_REFERENCE_BY_ID: Record<string, ToolDeepReference> = {
       'When speech recordings only use one microphone, checking "Mix down to Mono" doubles encoding efficiency cleanly.',
     ],
   },
+  'background-remover': {
+    table: {
+      caption: 'Recommended Background Removal & Export Presets by Subject',
+      headers: ['Subject Type', 'Detection Mode', 'Tolerance / Smoothness', 'Best Export Format'],
+      rows: [
+        ['Studio Product on Plain Backdrop', 'Auto Edge Flood', '28–38% / 2–4 px', 'Transparent PNG or WebP'],
+        ['Headshot / Portrait with Hair Edge', 'Auto Edge Flood + Restore Brush', '24–34% / 4–6 px', 'PNG with Soft Alpha'],
+        ['Logo / Icon with Interior Holes', 'Click Color Remover (Eyedropper)', '22–32% / 1–2 px', 'PNG (Sharp Transparency)'],
+        ['Marketplace Listing Replacement', 'Auto Edge Flood + White Backdrop', '30–36% / 3 px', 'JPEG or WebP (Solid White)'],
+      ],
+    },
+    inDepthParagraphs: [
+      'CalcQuick evaluates perceptual color distance from sampled perimeter pixels and blends alpha cleanly across edge feather pixels to avoid harsh pixelated haloes.',
+      'Switch to the Restore or Erase brush whenever a foreground sleeve or rim shares colors with a studio backdrop.',
+    ],
+  },
+  'image-editor': {
+    table: {
+      caption: 'Image Redaction & Watermarking Guidelines',
+      headers: ['Layer Type', 'Recommended Settings', 'Primary Purpose'],
+      rows: [
+        ['Tiled Diagonal Watermark', '18–28% opacity, -25° angle', 'Copyright proofing across entire canvas'],
+        ['Privacy Mosaic Blur Box', '12–20 px pixel block size', 'Irreversible pixelation of names, plates & keys'],
+        ['Callout Highlight Box', '3–5 px bold stroke (#ef4444 or #23832b)', 'Drawing reader attention inside UI docs'],
+        ['Text Caption Label', '24–36 px bold sans-serif', 'Quick step labels and annotations'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Pixelation averages RGBA values inside grid cells rather than stacking translucent color bars, preventing recoverable text leakage.',
+    ],
+  },
+  'pdf-signer': {
+    table: {
+      caption: 'Standard PDF Page Coordinates & Signature Placement Benchmarks',
+      headers: ['Standard Page Size', 'Dimensions (Points)', 'Typical Signature Box Width'],
+      rows: [
+        ['US Letter (8.5 × 11 in)', '612 × 792 pt', '140–175 pt (23–28% width)'],
+        ['A4 (210 × 297 mm)', '595 × 842 pt', '135–170 pt (23–28% width)'],
+        ['Footer Bottom Margin', 'Y: 10% – 18% from bottom', 'Standard signature & date line zone'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Coordinates map proportionally from the bottom-left origin of PDF user space, keeping signature sizing consistent across mixed A4 and US Letter packets.',
+    ],
+  },
+  'markdown-editor': {
+    table: {
+      caption: 'Markdown Syntax Quick Reference Supported Live',
+      headers: ['Element', 'Markdown Syntax', 'Rendered Output'],
+      rows: [
+        ['Headings H1–H6', '# Title / ## Section', 'Semantic <h1>..<h6> tags'],
+        ['Task Checklist', '- [x] Done / - [ ] Open', 'Formatted completion checkboxes'],
+        ['Code Fence', '```ts ... ```', 'Monospace <pre><code> block'],
+        ['Tables', '| Col A | Col B |', 'Styled HTML <table>'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Every input character is sanitized before HTML generation so untrusted snippets pasted into your draft never execute inline scripts.',
+    ],
+  },
+  'css-gradient-editor': {
+    table: {
+      caption: 'CSS Visual Surface Properties Reference',
+      headers: ['Studio Module', 'Primary CSS Properties', 'Browser Support Notes'],
+      rows: [
+        ['Linear & Radial Gradients', 'background: linear-gradient(...) / radial-gradient(...)', 'Hardware-accelerated across all browsers'],
+        ['Layered Shadows', 'box-shadow: X Y blur spread rgba(...)', 'Keep alpha 0.15–0.32 for natural depth'],
+        ['Glassmorphism Card', 'backdrop-filter: blur(...) saturate(...) + rgba fill', 'Pairs best over vibrant multi-stop backdrops'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Use multi-layered soft shadows with slight negative spread and dark slate RGBA values rather than harsh pure-black opacity for crisp UI elevation.',
+    ],
+  },
 };
 
 export const CATEGORY_REFERENCE_BY_ID: Record<string, ReferenceTableSpec> = {

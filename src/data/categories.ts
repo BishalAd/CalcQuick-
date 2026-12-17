@@ -59,13 +59,13 @@ export const CATEGORIES: CategoryDef[] = [
     name: 'Image Tools',
     section: 'tools',
     path: '/tools/image-tools',
-    shortDesc: 'Exact-KB image size reducer, multi-shape cropper, resizer, filters, converter, and rotator.',
-    intro: 'Optimize to target KB, crop in circles/stars/hearts, apply filters, resize, and convert JPG, PNG, and WebP images directly in your browser.',
+    shortDesc: 'Background remover, layered photo annotator/blur, exact-KB reducer, shape cropper, resizer, and filters.',
+    intro: 'Remove photo backgrounds, add watermarks or privacy blur, optimize to target KB, crop in circles/stars/hearts, and convert images locally.',
     explanation:
-      'All image processing runs locally via the HTML5 Canvas API. Your photographs and assets never upload to external servers, protecting privacy while supporting batch compression, exact-KB reduction, transparent shape masks, and ZIP downloads.',
-    seoTitle: 'Free Browser Image Tools — Size Reducer, Shape Cropper & Filters | CalcQuick',
+      'All image processing runs locally via the HTML5 Canvas API. Your photographs and assets never upload to external servers, protecting privacy while supporting live background cutouts, layered redaction/watermarks, batch compression, exact-KB reduction, transparent shape masks, and ZIP downloads.',
+    seoTitle: 'Free Browser Image Tools — BG Remover, Editor & Reducer | CalcQuick',
     seoDescription:
-      'Reduce images to exact KB limits, crop into circles, stars, or hearts, apply filters, resize, and convert JPG, PNG, and WebP locally.',
+      'Remove photo backgrounds, watermark or blur images, reduce to exact KB limits, crop into circles/stars, and convert JPG, PNG, and WebP locally.',
     relatedCategories: ['pdf-tools', 'video-tools', 'converters'],
   },
   {
@@ -73,13 +73,13 @@ export const CATEGORIES: CategoryDef[] = [
     name: 'PDF Tools',
     section: 'tools',
     path: '/tools/pdf-tools',
-    shortDesc: 'Merge, split, organize pages, watermark, images-to-PDF, rotate, optimize, and edit metadata.',
-    intro: 'Complete client-side PDF document assembly and editing inside browser memory.',
+    shortDesc: 'Sign PDFs, merge, split, organize pages, watermark, images-to-PDF, rotate, optimize, and edit metadata.',
+    intro: 'Complete client-side PDF signing, document assembly, and editing inside browser memory.',
     explanation:
-      'Merge multiple PDFs, reorder or delete individual pages, stamp watermarks and page numbers, convert JPG/PNG/WebP images into PDFs, split ranges, rotate pages, and edit or scrub metadata without uploading sensitive documents.',
-    seoTitle: 'Free Client-Side PDF Tools — Merge, Organize, Watermark & Convert | CalcQuick',
+      'Draw or type e-signatures onto PDFs, merge multiple files, reorder or delete individual pages, stamp watermarks and page numbers, convert JPG/PNG/WebP images into PDFs, split ranges, rotate pages, and edit or scrub metadata without uploading sensitive documents.',
+    seoTitle: 'Free Client-Side PDF Tools — Sign, Merge, Watermark & Edit | CalcQuick',
     seoDescription:
-      'Merge, organize, watermark, extract, rotate, convert images to PDF, and edit PDF metadata locally in your browser.',
+      'Sign, merge, organize, watermark, extract, rotate, convert images to PDF, and edit PDF metadata locally in your browser.',
     relatedCategories: ['image-tools', 'productivity-tools', 'text-tools'],
   },
   {
@@ -129,13 +129,13 @@ export const CATEGORIES: CategoryDef[] = [
     name: 'Developer Tools',
     section: 'tools',
     path: '/tools/developer-tools',
-    shortDesc: 'JSON formatter & validator, Base64, URL encoder/decoder, HTML formatter, and UUIDs.',
-    intro: 'Fast, offline-capable encoding, formatting, validation, and identifier utilities for engineers.',
+    shortDesc: 'Live Markdown editor, CSS gradient/glassmorphism studio, JSON formatter, Base64, HTML preview & UUIDs.',
+    intro: 'Fast, offline-capable Markdown, CSS visual design, encoding, formatting, validation, and identifier utilities for engineers.',
     explanation:
-      'Format and validate JSON payloads, encode or decode UTF-8 Base64 and URL query strings, tidy HTML markup, and generate cryptographic v4 UUIDs safely without pasting tokens into third-party servers.',
-    seoTitle: 'Developer Tools — JSON Formatter, Base64, URL, HTML & UUID | CalcQuick',
+      'Write live-rendered Markdown, build CSS gradients and shadows, format and validate JSON payloads, encode or decode UTF-8 Base64 and URL query strings, preview HTML safely, and generate cryptographic v4 UUIDs.',
+    seoTitle: 'Developer Tools — Markdown, CSS Studio, JSON & Base64 | CalcQuick',
     seoDescription:
-      'Format and validate JSON, encode Base64 and URLs, format HTML, and generate cryptographic UUIDs locally in your browser.',
+      'Live Markdown editor, CSS gradient & glassmorphism generator, JSON formatter, Base64, URL, HTML preview, and UUID tools locally in your browser.',
     relatedCategories: ['generators', 'text-tools', 'math-calculators'],
   },
   {
