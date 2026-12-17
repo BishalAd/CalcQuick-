@@ -1,0 +1,187 @@
+export interface ReferenceTableSpec {
+  caption: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface ToolDeepReference {
+  equation?: string;
+  equationNote?: string;
+  table: ReferenceTableSpec;
+  inDepthParagraphs: string[];
+}
+
+export const TOOL_DEEP_REFERENCE_BY_ID: Record<string, ToolDeepReference> = {
+  'mortgage-calculator': {
+    equation: 'M = P × [ r(1 + r)ⁿ ] / [ (1 + r)ⁿ − 1 ]',
+    equationNote: 'Where M is monthly P&I, P is loan principal, r = annual rate ÷ 12, and n = years × 12.',
+    table: {
+      caption: 'Sample Monthly P&I and Lifetime Interest on a $400,000 Loan at 6.5% APR',
+      headers: ['Loan Term', 'Monthly P&I', 'Total Interest Paid', 'Total Repayment'],
+      rows: [
+        ['15 Years (180 mo)', '$3,484.43', '$227,197.40', '$627,197.40'],
+        ['20 Years (240 mo)', '$2,982.29', '$315,749.60', '$715,749.60'],
+        ['30 Years (360 mo)', '$2,528.27', '$510,177.20', '$910,177.20'],
+      ],
+    },
+    inDepthParagraphs: [
+      'A fixed-rate mortgage keeps your principal-and-interest (P&I) installment identical over the entire life of the loan, while the proportion going toward principal steadily grows each month as unpaid debt declines.',
+      'Beyond the loan itself, total housing affordability (often called PITI) incorporates local property taxes, homeowners hazard insurance, homeowners association (HOA) dues, and private mortgage insurance (PMI) if your initial equity is under 20%.',
+    ],
+  },
+  'auto-loan-calculator': {
+    equation: 'Loan Principal = Vehicle Price + Tax + Title Fees − Down Payment − Trade-In',
+    equationNote: 'In most U.S. states, sales tax is levied on (Vehicle Price − Trade-In Value).',
+    table: {
+      caption: 'Effect of Loan Term on a $30,000 Auto Loan at 6.0% APR',
+      headers: ['Term Length', 'Monthly Payment', 'Total Interest Paid', 'Total Repaid'],
+      rows: [
+        ['36 Months', '$912.66', '$2,855.69', '$32,855.69'],
+        ['48 Months', '$704.55', '$3,818.44', '$33,818.44'],
+        ['60 Months', '$579.98', '$4,799.04', '$34,799.04'],
+        ['72 Months', '$497.19', '$5,797.46', '$35,797.46'],
+        ['84 Months', '$438.26', '$6,813.52', '$36,813.52'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Shorter auto loan terms minimize total interest charges and help ensure your remaining loan balance drops faster than vehicle depreciation.',
+      'Pre-approval from a bank or credit union prior to visiting a dealership establishes a clear APR benchmark so you can negotiate the out-the-door purchase price separately from monthly financing.',
+    ],
+  },
+  'bmi-calculator': {
+    equation: 'BMI = weight (kg) / [height (m)]²   |   US: 703 × weight (lbs) / [height (in)]²',
+    equationNote: 'Adults age 20+ are classified against World Health Organization (WHO) screening ranges.',
+    table: {
+      caption: 'World Health Organization (WHO) Adult BMI Classification',
+      headers: ['WHO Category', 'BMI Range (kg/m²)', 'General Screening Interpretation'],
+      rows: [
+        ['Underweight', '< 18.5', 'May indicate insufficient caloric intake or underlying condition'],
+        ['Normal weight', '18.5 – 24.9', 'Standard healthy population reference range'],
+        ['Overweight', '25.0 – 29.9', 'Elevated weight relative to height; evaluate waist & muscle mass'],
+        ['Obesity Class I', '30.0 – 34.9', 'Higher cardiometabolic screening risk tier'],
+        ['Obesity Class II', '35.0 – 39.9', 'Significant clinical risk tier; medical review advised'],
+        ['Obesity Class III', '≥ 40.0', 'High clinical risk tier'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Originally developed by Belgian mathematician Adolphe Quetelet in the 1830s, BMI remains the fastest population-wide weight screening metric because it requires only weight and height.',
+      'Because BMI does not separate lean skeletal muscle from visceral fat or bone density, athletes and older adults should pair BMI with waist circumference or body fat percentage estimates.',
+    ],
+  },
+  'scientific-calculator': {
+    equation: 'sin²(θ) + cos²(θ) = 1   |   log_b(x) = ln(x) / ln(b)   |   nCr = n! / (r!(n−r)!)',
+    equationNote: 'CalcQuick cleans floating-point noise below 10⁻¹⁴ and supports DEG, RAD, and GRAD.',
+    table: {
+      caption: 'Exact Reference Trigonometric & Combinatorial Benchmarks',
+      headers: ['Angle (DEG)', 'Angle (RAD)', 'sin(θ)', 'cos(θ)', 'tan(θ)'],
+      rows: [
+        ['0°', '0', '0', '1', '0'],
+        ['30°', 'π/6', '0.5 (1/2)', '0.866025 (√3/2)', '0.577350 (1/√3)'],
+        ['45°', 'π/4', '0.707107 (√2/2)', '0.707107 (√2/2)', '1'],
+        ['60°', 'π/3', '0.866025 (√3/2)', '0.5 (1/2)', '1.732051 (√3)'],
+        ['90°', 'π/2', '1', '0', 'Undefined'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Modern engineering workflows frequently combine algebraic expressions, trigonometric conversions, linear equation solving, derivatives, and base conversions.',
+      'Switch between DEG (360° circle), RAD (2π circle), and GRAD (400 gon circle) before evaluating trigonometric functions, and use the History Tape to audit multi-step computations.',
+    ],
+  },
+};
+
+export const CATEGORY_REFERENCE_BY_ID: Record<string, ReferenceTableSpec> = {
+  'financial-calculators': {
+    caption: 'Standard Financial Mathematics Equations Used Across CalcQuick',
+    headers: ['Metric', 'Formula', 'Primary Use Case'],
+    rows: [
+      ['Fixed Monthly Payment', 'P × r(1+r)ⁿ / ((1+r)ⁿ − 1)', 'Mortgages, Auto Loans & EMIs'],
+      ['Compound Growth', 'P(1 + r/k)^(kt)', 'Investments, 401(k) & Savings'],
+      ['Present Value Annuity', 'PMT × (1 − (1+r)^−n) / r', 'Retirement Income Payouts'],
+      ['Effective Annual Rate', '(1 + r/k)^k − 1', 'Comparing Nominal Loan APRs'],
+    ],
+  },
+  'health-calculators': {
+    caption: 'Physical Activity Level (PAL) Multipliers Applied to Resting BMR',
+    headers: ['Activity Tier', 'Multiplier', 'Weekly Lifestyle Profile'],
+    rows: [
+      ['Sedentary', '× 1.200', 'Desk-bound workday with minimal deliberate exercise'],
+      ['Lightly Active', '× 1.375', 'Light exercise or sports 1–3 days per week'],
+      ['Moderately Active', '× 1.550', 'Moderate training or active job 3–5 days per week'],
+      ['Very Active', '× 1.725', 'Hard structured exercise 6–7 days per week'],
+      ['Extra Active', '× 1.900', 'Physical labor occupation plus daily intense training'],
+    ],
+  },
+  'math-calculators': {
+    caption: 'Mathematical Constants & Order of Precedence Hierarchy',
+    headers: ['Priority', 'Operator / Construct', 'Example'],
+    rows: [
+      ['1 (Highest)', 'Parentheses & Function Calls', '(3 + 4), sin(30), sqrt(16)'],
+      ['2', 'Postfixes (Factorial & Percent)', '5! = 120, 25% = 0.25'],
+      ['3', 'Exponentiation (Right-Associative)', '2^3^2 = 512'],
+      ['4', 'Unary Sign & Implicit Multiplication', '−x², 2pi, 3(x + 1)'],
+      ['5', 'Multiplication & Division', '×, ÷, mod'],
+      ['6 (Lowest)', 'Addition & Subtraction', '+, −'],
+    ],
+  },
+  'image-tools': {
+    caption: 'Comparison of Web Image Formats (JPG, PNG, WebP)',
+    headers: ['Format', 'Compression Type', 'Alpha Transparency', 'Best Suited For'],
+    rows: [
+      ['WebP', 'Lossy or Lossless', 'Yes', 'Modern websites, photos & transparent UI graphics'],
+      ['JPEG / JPG', 'Lossy', 'No', 'Legacy email attachments & standard photography'],
+      ['PNG', 'Lossless', 'Yes', 'Sharp diagrams, screenshots, icons & crisp text'],
+    ],
+  },
+  'pdf-tools': {
+    caption: 'Client-Side PDF Processing Operations Supported Without Server Uploads',
+    headers: ['Operation', 'Underlying Modification', 'Privacy Guarantee'],
+    rows: [
+      ['Merge & Organize', 'Copies & reorders page trees via pdf-lib', '100% browser memory only'],
+      ['Images to PDF', 'Embeds JPEG/PNG streams natively on A4/Letter/Fit pages', 'Zero remote file transfer'],
+      ['Watermark & Numbers', 'Stamps vector text overlays & “Page X of Y” footers', 'Lossless vector text'],
+      ['Metadata Scrubbing', 'Clears Title, Author, Subject, Creator & Keywords tags', 'Re-serialized locally'],
+    ],
+  },
+  'audio-tools': {
+    caption: 'Typical File Size Comparison: Uncompressed WAV vs. Compressed MP3 (Per Minute of Audio)',
+    headers: ['Format / Bitrate', 'Channels', 'Data Rate', 'Size Per Minute'],
+    rows: [
+      ['PCM WAV (44.1 kHz, 16-bit)', 'Stereo', '1,411 kbps', '~10.1 MB / min'],
+      ['MP3 (320 kbps)', 'Stereo', '320 kbps', '~2.4 MB / min'],
+      ['MP3 (192 kbps)', 'Stereo', '192 kbps', '~1.4 MB / min'],
+      ['MP3 (128 kbps)', 'Stereo', '128 kbps', '~960 KB / min'],
+      ['MP3 (64 kbps Voice)', 'Mono', '64 kbps', '~480 KB / min'],
+    ],
+  },
+  'video-tools': {
+    caption: 'Supported Local Video & Audio Extraction Specifications',
+    headers: ['Input Container', 'Supported Audio Export', 'Output Options', 'Compliance Rule'],
+    rows: [
+      ['Local MP4 / MOV / WebM', 'MP3 (128–320 kbps) or WAV', 'Playable preview + download', 'Local authorized files only'],
+      ['Local Video Frames', 'Full-Resolution PNG Still', 'Native frame dimensions', 'Zero server upload'],
+    ],
+  },
+  'converters': {
+    caption: 'Decimal SI vs. Binary IEC Digital Storage Standards',
+    headers: ['Decimal (SI)', 'Value in Bytes', 'Binary (IEC)', 'Value in Bytes'],
+    rows: [
+      ['1 Kilobyte (KB)', '1,000 B (10³)', '1 Kibibyte (KiB)', '1,024 B (2¹⁰)'],
+      ['1 Megabyte (MB)', '1,000,000 B (10⁶)', '1 Mebibyte (MiB)', '1,048,576 B (2²⁰)'],
+      ['1 Gigabyte (GB)', '1,000,000,000 B (10⁹)', '1 Gibibyte (GiB)', '1,073,741,824 B (2³⁰)'],
+      ['1 Terabyte (TB)', '10¹² B', '1 Tebibyte (TiB)', '2⁴⁰ B (~1.0995 × 10¹² B)'],
+    ],
+  },
+};
+
+export function getDeepReferenceForTool(toolId: string, categoryId: string): ToolDeepReference | null {
+  if (TOOL_DEEP_REFERENCE_BY_ID[toolId]) return TOOL_DEEP_REFERENCE_BY_ID[toolId];
+  const catTable = CATEGORY_REFERENCE_BY_ID[categoryId];
+  if (!catTable) return null;
+  return {
+    table: catTable,
+    inDepthParagraphs: [
+      'Every calculator and utility on CalcQuick validates input bounds in real time and executes deterministically inside your browser so numbers update immediately without waiting on remote servers.',
+      'Use the side-by-side reference benchmarks above to verify how standard inputs, conversion factors, or classification cutoffs map to real-world ranges.',
+    ],
+  };
+}

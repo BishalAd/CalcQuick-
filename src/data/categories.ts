@@ -1,0 +1,187 @@
+export interface CategoryDef {
+  id: string;
+  name: string;
+  section: 'calculators' | 'tools';
+  path: string;
+  shortDesc: string;
+  intro: string;
+  explanation: string;
+  seoTitle: string;
+  seoDescription: string;
+  relatedCategories: string[];
+}
+
+export const CATEGORIES: CategoryDef[] = [
+  {
+    id: 'health-calculators',
+    name: 'Health Calculators',
+    section: 'calculators',
+    path: '/calculators/health-calculators',
+    shortDesc: 'BMI, BMR, TDEE, daily calorie needs, hydration, age, and due date estimators.',
+    intro: 'Evidence-based health and wellness calculators built on established clinical formulas.',
+    explanation:
+      'These calculators use peer-reviewed equations such as the Mifflin-St Jeor equation for resting metabolic rate and World Health Organization BMI classifications. All health calculators provide educational estimates and do not replace guidance from a qualified healthcare professional.',
+    seoTitle: 'Health Calculators — BMI, BMR, TDEE, Calorie & Age | CalcQuick',
+    seoDescription:
+      'Calculate BMI, BMR, daily calories (TDEE), water intake, exact age, and estimated due dates with transparent clinical formulas.',
+    relatedCategories: ['math-calculators', 'converters', 'productivity-tools'],
+  },
+  {
+    id: 'financial-calculators',
+    name: 'Financial Calculators',
+    section: 'calculators',
+    path: '/calculators/financial-calculators',
+    shortDesc: 'Mortgage amortization, loan EMI, compound interest, credit card payoff, tips, and overtime.',
+    intro: 'Transparent personal finance and loan calculators with full schedule breakdowns.',
+    explanation:
+      'Evaluate borrowing costs, savings compounding, debt payoff timelines, and payroll figures using standard amortization and compound-growth mathematics. Results are estimates for planning and comparison; verify final terms with your lender or financial advisor.',
+    seoTitle: 'Financial Calculators — Mortgage, Loan EMI & Compound Interest | CalcQuick',
+    seoDescription:
+      'Free financial calculators for mortgages, loan EMIs, compound interest, credit card payoff, annuities, overtime, and tips.',
+    relatedCategories: ['math-calculators', 'converters', 'productivity-tools'],
+  },
+  {
+    id: 'math-calculators',
+    name: 'Math & Scientific Calculators',
+    section: 'calculators',
+    path: '/calculators/math-calculators',
+    shortDesc: 'Full scientific calculator, equation solver, calculus, matrices, statistics, and percentages.',
+    intro: 'Precision scientific computation, algebra solvers, numerical calculus, and statistics.',
+    explanation:
+      'Built around a custom recursive-descent math parser with arbitrary nested expressions, DEG/RAD/GRAD trigonometry, equation solving, numerical differentiation and integration, matrix determinants, and descriptive statistics.',
+    seoTitle: 'Math & Scientific Calculators — Algebra, Calculus & Statistics | CalcQuick',
+    seoDescription:
+      'Solve scientific expressions, quadratic equations, linear systems, derivatives, integrals, statistics, and percentages online.',
+    relatedCategories: ['financial-calculators', 'converters', 'developer-tools'],
+  },
+  {
+    id: 'image-tools',
+    name: 'Image Tools',
+    section: 'tools',
+    path: '/tools/image-tools',
+    shortDesc: 'Exact-KB image size reducer, multi-shape cropper, resizer, filters, converter, and rotator.',
+    intro: 'Optimize to target KB, crop in circles/stars/hearts, apply filters, resize, and convert JPG, PNG, and WebP images directly in your browser.',
+    explanation:
+      'All image processing runs locally via the HTML5 Canvas API. Your photographs and assets never upload to external servers, protecting privacy while supporting batch compression, exact-KB reduction, transparent shape masks, and ZIP downloads.',
+    seoTitle: 'Free Browser Image Tools — Size Reducer, Shape Cropper & Filters | CalcQuick',
+    seoDescription:
+      'Reduce images to exact KB limits, crop into circles, stars, or hearts, apply filters, resize, and convert JPG, PNG, and WebP locally.',
+    relatedCategories: ['pdf-tools', 'video-tools', 'converters'],
+  },
+  {
+    id: 'pdf-tools',
+    name: 'PDF Tools',
+    section: 'tools',
+    path: '/tools/pdf-tools',
+    shortDesc: 'Merge, split, organize pages, watermark, images-to-PDF, rotate, optimize, and edit metadata.',
+    intro: 'Complete client-side PDF document assembly and editing inside browser memory.',
+    explanation:
+      'Merge multiple PDFs, reorder or delete individual pages, stamp watermarks and page numbers, convert JPG/PNG/WebP images into PDFs, split ranges, rotate pages, and edit or scrub metadata without uploading sensitive documents.',
+    seoTitle: 'Free Client-Side PDF Tools — Merge, Organize, Watermark & Convert | CalcQuick',
+    seoDescription:
+      'Merge, organize, watermark, extract, rotate, convert images to PDF, and edit PDF metadata locally in your browser.',
+    relatedCategories: ['image-tools', 'productivity-tools', 'text-tools'],
+  },
+  {
+    id: 'audio-tools',
+    name: 'Audio Tools',
+    section: 'tools',
+    path: '/tools/audio-tools',
+    shortDesc: 'WAV to MP3 converter, audio size reducer (MP3/WAV compressor), waveform trimmer & inspector.',
+    intro: 'Convert WAV to MP3, compress oversized audio files, trim waveforms, and export locally via Web Audio.',
+    explanation:
+      'Decode WAV, MP3, OGG, and M4A recordings directly inside browser memory to inspect waveforms, convert to 64–320 kbps MP3 or lossless WAV, mix down to mono, and reduce file sizes for files you own or are authorized to edit.',
+    seoTitle: 'Browser Audio Tools — WAV to MP3, Audio Compressor & Trimmer | CalcQuick',
+    seoDescription:
+      'Convert WAV to MP3, compress MP3 and WAV file sizes, trim clips, and inspect sample rates privately in your browser.',
+    relatedCategories: ['video-tools', 'image-tools', 'converters'],
+  },
+  {
+    id: 'video-tools',
+    name: 'Video Tools',
+    section: 'tools',
+    path: '/tools/video-tools',
+    shortDesc: 'Local Video to MP3 audio extractor, full-res frame extractor, and media metadata inspector.',
+    intro: 'Extract MP3/WAV audio from local videos, inspect resolution, and capture crisp still frames locally.',
+    explanation:
+      'Uses native browser media decoding and Canvas capture so you can convert authorized local MP4/WebM/MOV files into MP3/WAV audio, inspect technical metadata, and extract full-resolution still frames with zero server uploads.',
+    seoTitle: 'Browser Video Tools — Video to MP3 Extractor & Frame Capture | CalcQuick',
+    seoDescription:
+      'Extract MP3 or WAV audio from local MP4/WebM/MOV videos, inspect dimensions, and capture PNG frames privately in your browser.',
+    relatedCategories: ['audio-tools', 'image-tools', 'converters'],
+  },
+  {
+    id: 'text-tools',
+    name: 'Text Tools',
+    section: 'tools',
+    path: '/tools/text-tools',
+    shortDesc: 'Word counter, character counter, reading time estimator, and keyword density.',
+    intro: 'Analyze manuscripts, essays, and web copy instantly with live counts and readability metrics.',
+    explanation:
+      'Track exact word counts, character counts with and without spaces, sentence and paragraph structure, reading and speaking duration estimates, and top keyword frequencies.',
+    seoTitle: 'Text Tools — Word Counter & Character Counter | CalcQuick',
+    seoDescription:
+      'Count words, characters, sentences, paragraphs, and estimated reading time in real time with CalcQuick text tools.',
+    relatedCategories: ['productivity-tools', 'developer-tools', 'generators'],
+  },
+  {
+    id: 'developer-tools',
+    name: 'Developer Tools',
+    section: 'tools',
+    path: '/tools/developer-tools',
+    shortDesc: 'JSON formatter & validator, Base64, URL encoder/decoder, HTML formatter, and UUIDs.',
+    intro: 'Fast, offline-capable encoding, formatting, validation, and identifier utilities for engineers.',
+    explanation:
+      'Format and validate JSON payloads, encode or decode UTF-8 Base64 and URL query strings, tidy HTML markup, and generate cryptographic v4 UUIDs safely without pasting tokens into third-party servers.',
+    seoTitle: 'Developer Tools — JSON Formatter, Base64, URL, HTML & UUID | CalcQuick',
+    seoDescription:
+      'Format and validate JSON, encode Base64 and URLs, format HTML, and generate cryptographic UUIDs locally in your browser.',
+    relatedCategories: ['generators', 'text-tools', 'math-calculators'],
+  },
+  {
+    id: 'productivity-tools',
+    name: 'Productivity Tools',
+    section: 'tools',
+    path: '/tools/productivity-tools',
+    shortDesc: 'Pomodoro focus timer, countdown timer, precision stopwatch, and calibrated online ruler.',
+    intro: 'Distraction-free time management and measurement utilities built for everyday workflows.',
+    explanation:
+      'Stay focused with configurable Pomodoro work and break intervals, track intervals with a millisecond stopwatch and countdown timer, or measure physical objects with a PPI-calibrated on-screen ruler.',
+    seoTitle: 'Productivity Tools — Pomodoro, Timer, Stopwatch & Online Ruler | CalcQuick',
+    seoDescription:
+      'Boost daily focus with Pomodoro timers, countdowns, lap stopwatches, and a calibrated on-screen cm/inch ruler.',
+    relatedCategories: ['text-tools', 'health-calculators', 'generators'],
+  },
+  {
+    id: 'generators',
+    name: 'Generators',
+    section: 'tools',
+    path: '/tools/generators',
+    shortDesc: 'QR code SVG/PNG generator, cryptographic password generator, and WCAG color palettes.',
+    intro: 'Generate standards-compliant QR codes, high-entropy passwords, and accessible color palettes.',
+    explanation:
+      'Uses Web Crypto API randomness for passwords and deterministic color math with WCAG 2.1 contrast checking so generated assets are ready for production use.',
+    seoTitle: 'Generators — QR Code, Secure Password & Color Palette | CalcQuick',
+    seoDescription:
+      'Create downloadable SVG/PNG QR codes, high-entropy passwords, and WCAG-checked color palettes locally.',
+    relatedCategories: ['developer-tools', 'image-tools', 'converters'],
+  },
+  {
+    id: 'converters',
+    name: 'Unit Converters',
+    section: 'tools',
+    path: '/tools/converters',
+    shortDesc: 'Universal unit converter plus dedicated length, weight, temperature, and data storage tools.',
+    intro: 'Exact international standard conversions across metric, imperial, binary, and scientific units.',
+    explanation:
+      'Convert between SI metric, US customary/imperial, IEC binary data units (KiB/MiB/GiB vs KB/MB/GB), and thermodynamic temperature scales with transparent conversion factors.',
+    seoTitle: 'Unit Converters — Length, Weight, Temperature & Data Storage | CalcQuick',
+    seoDescription:
+      'Convert length, weight, temperature, data storage (KB vs KiB), area, volume, speed, and time units accurately.',
+    relatedCategories: ['math-calculators', 'developer-tools', 'health-calculators'],
+  },
+];
+
+export const CATEGORY_BY_ID: Record<string, CategoryDef> = Object.fromEntries(
+  CATEGORIES.map((c) => [c.id, c])
+);

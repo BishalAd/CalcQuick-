@@ -1,0 +1,6 @@
+{
+  "name": "CalcQuick — Online Scientific Calculator & Free Digital Utilities",
+  "description": "Free, fast, privacy-first online scientific calculator, financial and health calculators, unit converters, and browser-based image, PDF, audio, and developer tools at calcquick.online.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

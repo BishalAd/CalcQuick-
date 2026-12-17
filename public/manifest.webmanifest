@@ -1,0 +1,17 @@
+{
+  "name": "CalcQuick — Online Calculators & Browser Utilities",
+  "short_name": "CalcQuick",
+  "description": "Free, privacy-first online calculators and browser-local PDF, image, audio, video, and developer utilities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#003366",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

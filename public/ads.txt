@@ -1,0 +1,3 @@
+# ads.txt placeholder for CalcQuick (calcquick.online)
+# Replace pub-0000000000000000 with your verified Google AdSense Publisher ID prior to enabling VITE_ADS_ENABLED=true.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
