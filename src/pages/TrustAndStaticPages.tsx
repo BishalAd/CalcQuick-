@@ -58,6 +58,36 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
       },
     ],
   },
+  '/methodology': {
+    path: '/methodology',
+    title: 'Calculation Methodology & Formula Verification',
+    seoTitle: 'Methodology — Formulas, Sources & Verification | CalcQuick',
+    seoDescription: 'How CalcQuick selects standard formulas, cites official public agencies, bounds edge cases, and verifies accuracy across automated tests.',
+    sections: [
+      {
+        heading: 'Primary Formula & Agency Standards',
+        body: [
+          'Every financial, mathematical, conversion, and health calculator on CalcQuick implements transparent, published equations rather than opaque heuristics.',
+          'Mortgage, auto loan, and credit card equations use fixed-rate compounding and monthly reducing-balance amortization aligned with Consumer Financial Protection Bureau (CFPB) definitions. Overtime and salary conversions reflect U.S. Department of Labor Wage and Hour Division conventions.',
+          'Health and nutrition estimators implement World Health Organization (WHO) and CDC adult BMI cutoffs, Mifflin-St Jeor (1990) and revised Harris-Benedict resting metabolic rate equations, Hodgdon & Beckett U.S. Navy body fat circumference equations, and ACOG pregnancy gestational dating conventions.',
+        ],
+      },
+      {
+        heading: 'Automated Verification & Edge-Case Handling',
+        body: [
+          'Core math and utility functions live in decoupled TypeScript modules verified by automated node:test unit assertions. Each worked example published on a tool page is checked directly against our live calculation code.',
+          'All calculators validate empty, zero, negative, non-finite, and extreme out-of-range inputs so division by zero, negative square roots, or runaway loops display helpful feedback instead of stale or NaN outputs.',
+        ],
+      },
+      {
+        heading: 'Rounding, Limitations & Error Reporting',
+        body: [
+          'Monetary results display rounded to two decimal places while amortization schedules track unrounded floating-point balances month-by-month until payoff. Health and financial outputs are educational estimates only—please consult qualified medical, legal, or financial professionals for personal decisions.',
+          'If you spot a discrepancy or edge case, use the "Report an error" link on any calculator page or review our Corrections Policy to submit a reproduction case.',
+        ],
+      },
+    ],
+  },
   '/editorial-policy': {
     path: '/editorial-policy',
     title: 'Editorial Policy',
@@ -90,20 +120,35 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
   '/privacy-policy': {
     path: '/privacy-policy',
     title: 'Privacy Policy',
-    seoTitle: 'Privacy Policy | CalcQuick',
-    seoDescription: 'How CalcQuick handles browser-local file processing, local preferences, analytics, and future advertising disclosures.',
+    seoTitle: 'Privacy Policy — Cookies, Analytics & AdSense | CalcQuick',
+    seoDescription:
+      'How CalcQuick handles browser-local file processing, cookies, Google Tag Manager analytics, and Google AdSense advertising disclosures.',
     sections: [
       {
         heading: 'Local Browser Processing',
         body: [
-          'CalcQuick is designed to process calculator inputs and uploaded files (images, PDFs, audio, video, and developer text) locally inside your browser. These files are not uploaded to or stored on CalcQuick servers.',
+          'CalcQuick is designed to process calculator inputs and uploaded files (images, PDFs, audio, video, and developer text) locally inside your browser tab. These files are not uploaded to or stored on CalcQuick servers.',
         ],
       },
       {
-        heading: 'Local Preferences & Third-Party Services',
+        heading: 'Local Storage & Essential Preferences',
         body: [
-          'Your selected theme preference (Light, Dark, or System) and scientific calculator history tape may be stored in your browser’s localStorage for convenience.',
-          'If analytics (such as Google Analytics 4) or advertising (such as Google AdSense) are enabled on calcquick.online, those third-party services may use cookies or pseudonymous identifiers in accordance with their respective privacy policies and applicable regional consent controls.',
+          'Your selected theme preference (Light, Dark, or System) and scientific calculator history tape may be stored in your browser’s localStorage so settings persist across visits. Clearing browser site data removes these entries immediately.',
+        ],
+      },
+      {
+        heading: 'Cookies & Google Analytics / Tag Manager',
+        body: [
+          'CalcQuick uses Google Tag Manager (GTM-NL6TN762) and Google Analytics measurement tags to understand aggregate page traffic, popular calculators, and site performance.',
+          'These services may set first-party cookies or pseudonymous identifiers in your browser. You can disable cookies in your browser settings or opt out via the Google Analytics Opt-out Browser Add-on.',
+        ],
+      },
+      {
+        heading: 'Google AdSense & Third-Party Advertising Cookies',
+        body: [
+          'CalcQuick uses Google AdSense (Publisher ID: ca-pub-1772111131063937) to display advertising and keep tools free for all visitors.',
+          'Third-party vendors, including Google, use cookies to serve ads based on a user’s prior visits to CalcQuick or other websites. Google’s use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.',
+          'Visitors may opt out of personalized advertising by visiting Google Ads Settings (https://adssettings.google.com) or opt out of third-party vendor cookie use via aboutads.info (https://www.aboutads.info/choices). Where required by law (such as EEA/UK/Switzerland), consent prompts govern personalized vs. non-personalized ad delivery.',
         ],
       },
     ],
@@ -199,6 +244,17 @@ export function ContactPage() {
       canonicalPath: '/contact',
       breadcrumbs: [{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }],
     });
+    const params = new URLSearchParams(window.location.search);
+    const paramTopic = params.get('topic');
+    const paramTool = params.get('tool');
+    if (paramTopic) setTopic(paramTopic);
+    if (paramTool) {
+      setMessage((prev) =>
+        prev.trim()
+          ? prev
+          : `Tool: ${paramTool}\nExpected vs. observed behavior:\n`
+      );
+    }
   }, []);
 
   return (

@@ -90,10 +90,14 @@ export function BmiCalculatorTool() {
   const computedHeightCm =
     unit === 'metric' ? Number(heightCm) : (Number(heightFt) * 12 + Number(heightIn)) * 2.54;
 
-  const result = useMemo(
-    () => calculateBmi(computedWeightKg, computedHeightCm),
-    [computedWeightKg, computedHeightCm]
-  );
+  const result = useMemo(() => {
+    if (unit === 'metric') {
+      if (weightKg.trim() === '' || heightCm.trim() === '') return null;
+    } else if (weightLb.trim() === '' || heightFt.trim() === '' || heightIn.trim() === '') {
+      return null;
+    }
+    return calculateBmi(computedWeightKg, computedHeightCm);
+  }, [unit, weightKg, heightCm, weightLb, heightFt, heightIn, computedWeightKg, computedHeightCm]);
 
   return (
     <div className="space-y-6">
@@ -192,10 +196,10 @@ export function BmrCalorieTdeeTool({ mode }: { mode: 'bmr' | 'calorie' | 'tdee' 
   const [heightCm, setHeightCm] = useState('180');
   const [activity, setActivity] = useState<'sedentary' | 'light' | 'moderate' | 'active' | 'veryActive'>('moderate');
 
-  const res = useMemo(
-    () => calculateBmrAndTdee(sex, Number(age), Number(weightKg), Number(heightCm)),
-    [sex, age, weightKg, heightCm]
-  );
+  const res = useMemo(() => {
+    if (age.trim() === '' || weightKg.trim() === '' || heightCm.trim() === '') return null;
+    return calculateBmrAndTdee(sex, Number(age), Number(weightKg), Number(heightCm));
+  }, [sex, age, weightKg, heightCm]);
 
   const selectedTdee = res
     ? {
@@ -304,10 +308,10 @@ export function WaterIntakeCalculatorTool() {
   const [exerciseMin, setExerciseMin] = useState('30');
   const [climate, setClimate] = useState<'temperate' | 'warm' | 'hot'>('temperate');
 
-  const res = useMemo(
-    () => calculateWaterIntake(Number(weightKg), Number(exerciseMin), climate),
-    [weightKg, exerciseMin, climate]
-  );
+  const res = useMemo(() => {
+    if (weightKg.trim() === '' || exerciseMin.trim() === '') return null;
+    return calculateWaterIntake(Number(weightKg), Number(exerciseMin), climate);
+  }, [weightKg, exerciseMin, climate]);
 
   return (
     <div className="space-y-6">
@@ -359,7 +363,10 @@ export function DueDateCalculatorTool() {
   const [lmp, setLmp] = useState(defaultLmp);
   const [cycle, setCycle] = useState('28');
 
-  const res = useMemo(() => calculateDueDate(lmp, Number(cycle)), [lmp, cycle]);
+  const res = useMemo(() => {
+    if (lmp.trim() === '' || cycle.trim() === '') return null;
+    return calculateDueDate(lmp, Number(cycle));
+  }, [lmp, cycle]);
 
   return (
     <div className="space-y-6">
@@ -370,13 +377,13 @@ export function DueDateCalculatorTool() {
         </div>
         <div>
           <label htmlFor="due-cycle" className={labelCls}>Average Cycle Length (days)</label>
-          <input id="due-cycle" type="number" min="20" max="45" value={cycle} onChange={(e) => setCycle(e.target.value)} className={inputCls} />
+          <input id="due-cycle" type="number" min="18" max="45" value={cycle} onChange={(e) => setCycle(e.target.value)} className={inputCls} />
         </div>
       </div>
 
       {!res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
-          Select a valid LMP date.
+          Select a valid LMP date and cycle length (18–45 days).
         </p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-xl border border-[#B8D4A6] dark:border-emerald-800/70 bg-[#F3F8EF] dark:bg-emerald-950/25 p-5">
@@ -416,18 +423,25 @@ export function BodyFatCalculatorTool() {
   const [waistCm, setWaistCm] = useState('84');
   const [hipCm, setHipCm] = useState('96');
 
-  const res = useMemo(
-    () =>
-      calculateBodyFat({
-        sex,
-        weightKg: Number(weightKg),
-        heightCm: Number(heightCm),
-        neckCm: Number(neckCm),
-        waistCm: Number(waistCm),
-        hipCm: Number(hipCm),
-      }),
-    [sex, weightKg, heightCm, neckCm, waistCm, hipCm]
-  );
+  const res = useMemo(() => {
+    if (
+      weightKg.trim() === '' ||
+      heightCm.trim() === '' ||
+      neckCm.trim() === '' ||
+      waistCm.trim() === '' ||
+      (sex === 'female' && hipCm.trim() === '')
+    ) {
+      return null;
+    }
+    return calculateBodyFat({
+      sex,
+      weightKg: Number(weightKg),
+      heightCm: Number(heightCm),
+      neckCm: Number(neckCm),
+      waistCm: Number(waistCm),
+      hipCm: Number(hipCm),
+    });
+  }, [sex, weightKg, heightCm, neckCm, waistCm, hipCm]);
 
   return (
     <div className="space-y-6">
@@ -497,7 +511,10 @@ export function IdealWeightCalculatorTool() {
   const [sex, setSex] = useState<'male' | 'female'>('male');
   const [heightCm, setHeightCm] = useState('178');
 
-  const res = useMemo(() => calculateIdealWeight(sex, Number(heightCm)), [sex, heightCm]);
+  const res = useMemo(() => {
+    if (heightCm.trim() === '') return null;
+    return calculateIdealWeight(sex, Number(heightCm));
+  }, [sex, heightCm]);
 
   return (
     <div className="space-y-6">

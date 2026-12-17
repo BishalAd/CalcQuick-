@@ -1,0 +1,12 @@
+# Permanent 301 trailing-slash removal and legacy short-slug redirects for Cloudflare Pages / static edge hosts
+/*/ /:splat 301
+/percentage-calculator /calculators/percentage-calculator 301
+/bmi-calculator /calculators/bmi-calculator 301
+/mortgage-calculator /calculators/mortgage-calculator 301
+/scientific /calculators/scientific-calculator 301
+/bmi /calculators/bmi-calculator 301
+/bmr /calculators/bmr-calculator 301
+/mortgage /calculators/mortgage-calculator 301
+/privacy /privacy-policy 301
+/terms /terms-of-use 301
+/about-us /about 301

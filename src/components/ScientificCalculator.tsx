@@ -135,8 +135,9 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
   const [qb, setQb] = useState('-5');
   const [qc, setQc] = useState('2');
   const quadSolution = useMemo(() => {
+    if ([qa, qb, qc].some((s) => s.trim() === '')) return null;
     const a = Number(qa), b = Number(qb), c = Number(qc);
-    if ([a, b, c].some((n) => Number.isNaN(n))) return null;
+    if ([a, b, c].some((n) => !Number.isFinite(n))) return null;
     return solveQuadratic(a, b, c);
   }, [qa, qb, qc]);
 
@@ -147,8 +148,10 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
   const [sb2, setSb2] = useState('-1');
   const [sc2, setSc2] = useState('1');
   const sysSolution = useMemo(() => {
-    const vals = [sa1, sb1, sc1, sa2, sb2, sc2].map(Number);
-    if (vals.some(Number.isNaN)) return null;
+    const raw = [sa1, sb1, sc1, sa2, sb2, sc2];
+    if (raw.some((s) => s.trim() === '')) return null;
+    const vals = raw.map(Number);
+    if (vals.some((n) => !Number.isFinite(n))) return null;
     return solveLinearSystem2x2(vals[0], vals[1], vals[2], vals[3], vals[4], vals[5]);
   }, [sa1, sb1, sc1, sa2, sb2, sc2]);
 
@@ -158,13 +161,15 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
   const [intA, setIntA] = useState('0');
   const [intB, setIntB] = useState('3');
   const derivResult = useMemo(() => {
+    if (derivPoint.trim() === '') return 'Enter a valid number for x₀';
     const x0 = Number(derivPoint);
-    if (Number.isNaN(x0)) return 'Enter a valid number for x₀';
+    if (!Number.isFinite(x0)) return 'Enter a valid number for x₀';
     return numericalDerivative(calcExpr, x0, 'RAD');
   }, [calcExpr, derivPoint]);
   const integralResult = useMemo(() => {
+    if (intA.trim() === '' || intB.trim() === '') return 'Enter valid bounds [a, b]';
     const a = Number(intA), b = Number(intB);
-    if (Number.isNaN(a) || Number.isNaN(b)) return 'Enter valid bounds [a, b]';
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return 'Enter valid bounds [a, b]';
     return numericalIntegral(calcExpr, a, b, 'RAD');
   }, [calcExpr, intA, intB]);
 
@@ -185,8 +190,9 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
     '1', '0', '6',
   ]);
   const matDet = useMemo(() => {
+    if (mat.some((s) => s.trim() === '')) return null;
     const nums = mat.map(Number);
-    if (nums.some(Number.isNaN)) return null;
+    if (nums.some((n) => !Number.isFinite(n))) return null;
     return matrixDeterminant([
       [nums[0], nums[1], nums[2]],
       [nums[3], nums[4], nums[5]],

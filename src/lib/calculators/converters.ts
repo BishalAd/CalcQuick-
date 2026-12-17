@@ -107,5 +107,6 @@ export function convertUnit(category: UnitCategoryKey, value: number, fromId: st
   if (!fromUnit || !toUnit) return null;
   const base = fromUnit.toBase(value);
   const res = toUnit.fromBase(base);
+  if (!Number.isFinite(base) || !Number.isFinite(res)) return null;
   return Number(res.toPrecision(12));
 }

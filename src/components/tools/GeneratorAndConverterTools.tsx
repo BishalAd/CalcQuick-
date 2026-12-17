@@ -378,7 +378,7 @@ export function UnitConverterTool({ fixedCategory }: { fixedCategory?: UnitCateg
         </div>
       </div>
 
-      {result !== null && (
+      {result !== null ? (
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
           <div className="px-4 py-2 bg-slate-100 dark:bg-slate-900 text-xs font-semibold">
             All {UNIT_CATEGORIES[activeCat].label} Equivalents
@@ -389,12 +389,16 @@ export function UnitConverterTool({ fixedCategory }: { fixedCategory?: UnitCateg
               return (
                 <div key={u.id} className="bg-white dark:bg-slate-900 px-4 py-2.5 flex items-center justify-between text-xs font-mono tabular-nums">
                   <span className="text-slate-500">{u.label}</span>
-                  <span className="font-semibold text-slate-900 dark:text-white">{converted} {u.symbol}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{converted !== null ? `${converted} ${u.symbol}` : 'Overflow'}</span>
                 </div>
               );
             })}
           </div>
         </div>
+      ) : (
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+          Enter a valid finite number to convert between units.
+        </p>
       )}
     </div>
   );

@@ -35,9 +35,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Transparent personal finance and loan calculators with full schedule breakdowns.',
     explanation:
       'Evaluate borrowing costs, savings compounding, debt payoff timelines, and payroll figures using standard amortization and compound-growth mathematics. Results are estimates for planning and comparison; verify final terms with your lender or financial advisor.',
-    seoTitle: 'Financial Calculators — Mortgage, Loan EMI & Compound Interest | CalcQuick',
+    seoTitle: 'Financial Calculators — Mortgage & Loan Tools | CalcQuick',
     seoDescription:
-      'Free financial calculators for mortgages, loan EMIs, compound interest, credit card payoff, annuities, overtime, and tips.',
+      'Free financial calculators for fixed-rate mortgages, auto loans, loan EMIs, compound interest, credit card payoff, annuities, overtime, and tips.',
     relatedCategories: ['math-calculators', 'converters', 'productivity-tools'],
   },
   {
@@ -49,9 +49,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Precision scientific computation, algebra solvers, numerical calculus, and statistics.',
     explanation:
       'Built around a custom recursive-descent math parser with arbitrary nested expressions, DEG/RAD/GRAD trigonometry, equation solving, numerical differentiation and integration, matrix determinants, and descriptive statistics.',
-    seoTitle: 'Math & Scientific Calculators — Algebra, Calculus & Statistics | CalcQuick',
+    seoTitle: 'Math & Scientific Calculators — Algebra & Stats | CalcQuick',
     seoDescription:
-      'Solve scientific expressions, quadratic equations, linear systems, derivatives, integrals, statistics, and percentages online.',
+      'Solve scientific expressions, quadratic equations, linear systems, derivatives, integrals, standard deviation, and fractions online with step clarity.',
     relatedCategories: ['financial-calculators', 'converters', 'developer-tools'],
   },
   {
@@ -63,7 +63,7 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Remove photo backgrounds, add watermarks or privacy blur, optimize to target KB, crop in circles/stars/hearts, and convert images locally.',
     explanation:
       'All image processing runs locally via the HTML5 Canvas API. Your photographs and assets never upload to external servers, protecting privacy while supporting live background cutouts, layered redaction/watermarks, batch compression, exact-KB reduction, transparent shape masks, and ZIP downloads.',
-    seoTitle: 'Free Browser Image Tools — BG Remover, Editor & Reducer | CalcQuick',
+    seoTitle: 'Free Image Tools — BG Remover, Crop & Reducer | CalcQuick',
     seoDescription:
       'Remove photo backgrounds, watermark or blur images, reduce to exact KB limits, crop into circles/stars, and convert JPG, PNG, and WebP locally.',
     relatedCategories: ['pdf-tools', 'video-tools', 'converters'],
@@ -77,9 +77,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Complete client-side PDF signing, document assembly, and editing inside browser memory.',
     explanation:
       'Draw or type e-signatures onto PDFs, merge multiple files, reorder or delete individual pages, stamp watermarks and page numbers, convert JPG/PNG/WebP images into PDFs, split ranges, rotate pages, and edit or scrub metadata without uploading sensitive documents.',
-    seoTitle: 'Free Client-Side PDF Tools — Sign, Merge, Watermark & Edit | CalcQuick',
+    seoTitle: 'Free PDF Tools — Sign, Merge, Watermark & Edit | CalcQuick',
     seoDescription:
-      'Sign, merge, organize, watermark, extract, rotate, convert images to PDF, and edit PDF metadata locally in your browser.',
+      'Sign, merge, split, organize, watermark, extract, rotate, convert images to PDF, and scrub PDF metadata privately inside your browser tab.',
     relatedCategories: ['image-tools', 'productivity-tools', 'text-tools'],
   },
   {
@@ -91,9 +91,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Convert WAV to MP3, compress oversized audio files, trim waveforms, and export locally via Web Audio.',
     explanation:
       'Decode WAV, MP3, OGG, and M4A recordings directly inside browser memory to inspect waveforms, convert to 64–320 kbps MP3 or lossless WAV, mix down to mono, and reduce file sizes for files you own or are authorized to edit.',
-    seoTitle: 'Browser Audio Tools — WAV to MP3, Audio Compressor & Trimmer | CalcQuick',
+    seoTitle: 'Audio Tools — WAV to MP3 & Compressor | CalcQuick',
     seoDescription:
-      'Convert WAV to MP3, compress MP3 and WAV file sizes, trim clips, and inspect sample rates privately in your browser.',
+      'Convert WAV to MP3, compress oversized MP3 and WAV file sizes, trim clips, and inspect sample rates locally in your browser with zero uploads.',
     relatedCategories: ['video-tools', 'image-tools', 'converters'],
   },
   {
@@ -105,9 +105,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Extract MP3/WAV audio from local videos, inspect resolution, and capture crisp still frames locally.',
     explanation:
       'Uses native browser media decoding and Canvas capture so you can convert authorized local MP4/WebM/MOV files into MP3/WAV audio, inspect technical metadata, and extract full-resolution still frames with zero server uploads.',
-    seoTitle: 'Browser Video Tools — Video to MP3 Extractor & Frame Capture | CalcQuick',
+    seoTitle: 'Video Tools — MP4 to MP3 & Frame Capture | CalcQuick',
     seoDescription:
-      'Extract MP3 or WAV audio from local MP4/WebM/MOV videos, inspect dimensions, and capture PNG frames privately in your browser.',
+      'Extract MP3 or WAV audio from authorized local MP4, WebM, and MOV videos, inspect dimensions, and capture PNG frames privately in your browser.',
     relatedCategories: ['audio-tools', 'image-tools', 'converters'],
   },
   {
@@ -119,9 +119,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Analyze manuscripts, essays, and web copy instantly with live counts and readability metrics.',
     explanation:
       'Track exact word counts, character counts with and without spaces, sentence and paragraph structure, reading and speaking duration estimates, and top keyword frequencies.',
-    seoTitle: 'Text Tools — Word Counter & Character Counter | CalcQuick',
+    seoTitle: 'Text Tools — Word & Character Counters | CalcQuick',
     seoDescription:
-      'Count words, characters, sentences, paragraphs, and estimated reading time in real time with CalcQuick text tools.',
+      'Count words, characters with and without spaces, sentences, paragraphs, keyword density, and estimated reading time live in your browser.',
     relatedCategories: ['productivity-tools', 'developer-tools', 'generators'],
   },
   {
@@ -133,9 +133,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Fast, offline-capable Markdown, CSS visual design, encoding, formatting, validation, and identifier utilities for engineers.',
     explanation:
       'Write live-rendered Markdown, build CSS gradients and shadows, format and validate JSON payloads, encode or decode UTF-8 Base64 and URL query strings, preview HTML safely, and generate cryptographic v4 UUIDs.',
-    seoTitle: 'Developer Tools — Markdown, CSS Studio, JSON & Base64 | CalcQuick',
+    seoTitle: 'Developer Tools — Markdown, CSS, JSON & Base64 | CalcQuick',
     seoDescription:
-      'Live Markdown editor, CSS gradient & glassmorphism generator, JSON formatter, Base64, URL, HTML preview, and UUID tools locally in your browser.',
+      'Live Markdown editor, CSS gradient and glassmorphism generator, JSON formatter, Base64, URL, HTML preview, and UUID tools locally in your browser.',
     relatedCategories: ['generators', 'text-tools', 'math-calculators'],
   },
   {
@@ -147,9 +147,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Distraction-free time management and measurement utilities built for everyday workflows.',
     explanation:
       'Stay focused with configurable Pomodoro work and break intervals, track intervals with a millisecond stopwatch and countdown timer, or measure physical objects with a PPI-calibrated on-screen ruler.',
-    seoTitle: 'Productivity Tools — Pomodoro, Timer, Stopwatch & Online Ruler | CalcQuick',
+    seoTitle: 'Productivity Tools — Pomodoro, Timer & Ruler | CalcQuick',
     seoDescription:
-      'Boost daily focus with Pomodoro timers, countdowns, lap stopwatches, and a calibrated on-screen cm/inch ruler.',
+      'Boost daily focus with configurable Pomodoro timers, audio countdown alarms, lap-tracking stopwatches, and a PPI-calibrated cm/inch screen ruler.',
     relatedCategories: ['text-tools', 'health-calculators', 'generators'],
   },
   {
@@ -161,9 +161,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Generate standards-compliant QR codes, high-entropy passwords, and accessible color palettes.',
     explanation:
       'Uses Web Crypto API randomness for passwords and deterministic color math with WCAG 2.1 contrast checking so generated assets are ready for production use.',
-    seoTitle: 'Generators — QR Code, Secure Password & Color Palette | CalcQuick',
+    seoTitle: 'Generators — QR Code, Password & Color Palette | CalcQuick',
     seoDescription:
-      'Create downloadable SVG/PNG QR codes, high-entropy passwords, and WCAG-checked color palettes locally.',
+      'Create downloadable SVG and PNG QR codes, CSPRNG high-entropy passwords, and WCAG-checked accessible color palettes locally in your browser.',
     relatedCategories: ['developer-tools', 'image-tools', 'converters'],
   },
   {
@@ -175,9 +175,9 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Exact international standard conversions across metric, imperial, binary, and scientific units.',
     explanation:
       'Convert between SI metric, US customary/imperial, IEC binary data units (KiB/MiB/GiB vs KB/MB/GB), and thermodynamic temperature scales with transparent conversion factors.',
-    seoTitle: 'Unit Converters — Length, Weight, Temperature & Data Storage | CalcQuick',
+    seoTitle: 'Unit Converters — Length, Weight, Temp & Data | CalcQuick',
     seoDescription:
-      'Convert length, weight, temperature, data storage (KB vs KiB), area, volume, speed, and time units accurately.',
+      'Convert length, weight, temperature, digital storage (KB vs KiB), area, volume, speed, and time units accurately with transparent SI conversion factors.',
     relatedCategories: ['math-calculators', 'developer-tools', 'health-calculators'],
   },
 ];

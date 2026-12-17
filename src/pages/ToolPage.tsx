@@ -1,19 +1,29 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
+  CalendarCheck,
+  Check,
+  Copy,
+  ExternalLink,
+  Flag,
   HelpCircle,
   Info,
   Layers,
   Lightbulb,
   ListChecks,
+  Share2,
   ShieldAlert,
   Sigma,
   Users,
 } from 'lucide-react';
 import { ToolDef, TOOLS_REGISTRY, TOOL_BY_ID } from '../data/toolsRegistry';
 import { CATEGORIES, CATEGORY_BY_ID } from '../data/categories';
-import { getDeepReferenceForTool } from '../data/toolReferenceContent';
+import {
+  getDeepReferenceForTool,
+  getOfficialSourcesForTool,
+  LAST_VERIFIED_DISPLAY,
+} from '../data/toolReferenceContent';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ToolRenderer } from '../components/ToolRenderer';
 import { ToolSearchBar } from '../components/ToolSearchBar';
@@ -24,6 +34,9 @@ import { applyPageMeta } from '../lib/seo';
 import { getCategoryIcon } from '../lib/categoryIcons';
 
 export function ToolPage({ tool }: { tool: ToolDef }) {
+  const [copiedResult, setCopiedResult] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const surfaceRef = useRef<HTMLDivElement>(null);
   const category = CATEGORY_BY_ID[tool.categoryId];
   const sectionLabel = tool.section === 'calculators' ? 'Calculators' : 'Tools';
   const sectionPath = tool.section === 'calculators' ? '/calculators' : '/tools';
@@ -78,8 +91,65 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
   const sidebarTools = Array.from(sidebarToolsMap.values()).slice(0, 16);
 
   const deepRef = getDeepReferenceForTool(tool.id, tool.categoryId);
+  const officialSources = getOfficialSourcesForTool(tool.id, tool.categoryId);
   const isHealth = tool.categoryId === 'health-calculators';
   const isFinance = tool.categoryId === 'financial-calculators';
+  const reportHref = `/contact?topic=${encodeURIComponent('Bug or Calculation Correction')}&tool=${encodeURIComponent(tool.name)}`;
+  const shareUrl = `https://calcquick.online${tool.path}`;
+
+  const copyTextSafe = async (txt: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(txt);
+        return true;
+      }
+    } catch {
+      // fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleCopyResult = async () => {
+    const el = surfaceRef.current;
+    if (!el) return;
+    const lines = el.innerText
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, 24);
+    const summary = `${tool.name} (${shareUrl})\n${lines.join('\n')}`;
+    if (await copyTextSafe(summary)) {
+      setCopiedResult(true);
+      setTimeout(() => setCopiedResult(false), 1800);
+    }
+  };
+
+  const handleShareLink = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: tool.name, url: shareUrl });
+        return;
+      } catch {
+        // user canceled or unsupported in headless; copy link
+      }
+    }
+    if (await copyTextSafe(shareUrl)) {
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 1800);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -111,11 +181,83 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
             <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {tool.shortDesc}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <span>By CalcQuick Editorial &amp; Engineering</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span className="inline-flex items-center gap-1">
+                <CalendarCheck className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                <span>Last verified: {LAST_VERIFIED_DISPLAY}</span>
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <Link href="/methodology" className="text-[#003366] dark:text-emerald-400 hover:underline font-medium">
+                Methodology
+              </Link>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <Link
+                href={reportHref}
+                className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:underline"
+              >
+                <Flag className="w-3 h-3" aria-hidden="true" />
+                <span>Report an error</span>
+              </Link>
+            </div>
           </div>
 
           {/* Interactive Tool Surface */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1624] p-5 sm:p-6">
-            <ToolRenderer toolId={tool.id} />
+          <div id="tool-surface" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1624] overflow-hidden">
+            <div ref={surfaceRef} className="p-5 sm:p-6">
+              <ToolRenderer toolId={tool.id} />
+            </div>
+            <div className="px-5 sm:px-6 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Runs locally in your browser · Zero data uploaded
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyResult}
+                  data-testid="copy-tool-result-btn"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {copiedResult ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copy Result</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShareLink}
+                  data-testid="share-tool-link-btn"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {copiedShare ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      <span>Link Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Share Link</span>
+                    </>
+                  )}
+                </button>
+                <Link
+                  href={reportHref}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:underline"
+                >
+                  <Flag className="w-3 h-3" aria-hidden="true" />
+                  <span>Report Error</span>
+                </Link>
+              </div>
+            </div>
           </div>
 
           {(isHealth || isFinance) && (
@@ -127,6 +269,37 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
                   : 'Financial Estimate Notice: Outputs are mathematical estimates based on user-entered rates and terms. Actual lender APRs, closing fees, taxes, and market returns vary; verify final figures with a licensed financial institution or advisor.'}
               </span>
             </div>
+          )}
+
+          {officialSources.length > 0 && (
+            <section
+              aria-label="Official sources and references"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-sm font-semibold text-slate-950 dark:text-white">
+                  Official Sources &amp; Standards
+                </h2>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Verified {LAST_VERIFIED_DISPLAY}
+                </span>
+              </div>
+              <ul className="space-y-1.5 text-xs sm:text-sm">
+                {officialSources.map((src) => (
+                  <li key={src.url}>
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[#003366] dark:text-emerald-400 hover:underline break-words"
+                    >
+                      <span>{src.label}</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
           <AdSlot placement="in-content" />

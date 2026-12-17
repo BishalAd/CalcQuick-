@@ -53,6 +53,7 @@ export function Footer() {
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
               <li><Link href="/about" className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">About CalcQuick</Link></li>
+              <li><Link href="/methodology" className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">Methodology</Link></li>
               <li><Link href="/how-we-build-our-tools" className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">How We Build Tools</Link></li>
               <li><Link href="/editorial-policy" className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">Editorial Policy</Link></li>
               <li><Link href="/privacy-policy" className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">Privacy Policy</Link></li>

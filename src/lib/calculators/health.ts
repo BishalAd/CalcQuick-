@@ -55,7 +55,9 @@ export interface BmiResult {
 }
 
 export function calculateBmi(weightKg: number, heightCm: number): BmiResult | null {
-  if (weightKg <= 0 || heightCm <= 0) return null;
+  if (![weightKg, heightCm].every(Number.isFinite) || weightKg <= 0 || weightKg > 1000 || heightCm <= 20 || heightCm > 300) {
+    return null;
+  }
   const hM = heightCm / 100;
   const bmi = Number((weightKg / (hM * hM)).toFixed(1));
   let category: BmiResult['category'] = 'Normal weight';
@@ -89,7 +91,17 @@ export function calculateBmrAndTdee(
   weightKg: number,
   heightCm: number
 ): BmrResult | null {
-  if (age <= 0 || age > 120 || weightKg <= 0 || heightCm <= 0) return null;
+  if (
+    ![age, weightKg, heightCm].every(Number.isFinite) ||
+    age <= 0 ||
+    age > 120 ||
+    weightKg <= 0 ||
+    weightKg > 1000 ||
+    heightCm <= 30 ||
+    heightCm > 300
+  ) {
+    return null;
+  }
   const mifflin =
     sex === 'male'
       ? 10 * weightKg + 6.25 * heightCm - 5 * age + 5
@@ -117,7 +129,15 @@ export function calculateWaterIntake(
   exerciseMinutes: number,
   climate: 'temperate' | 'warm' | 'hot'
 ): { liters: number; ounces: number; cups250ml: number } | null {
-  if (weightKg <= 0 || exerciseMinutes < 0) return null;
+  if (
+    ![weightKg, exerciseMinutes].every(Number.isFinite) ||
+    weightKg <= 0 ||
+    weightKg > 1000 ||
+    exerciseMinutes < 0 ||
+    exerciseMinutes > 1440
+  ) {
+    return null;
+  }
   const baseMl = weightKg * 33;
   const exerciseMl = (exerciseMinutes / 30) * 350;
   const climateMultiplier = climate === 'hot' ? 1.15 : climate === 'warm' ? 1.07 : 1;
@@ -137,7 +157,7 @@ export interface DueDateResult {
 }
 
 export function calculateDueDate(lmpDateStr: string, cycleLength = 28, todayStr?: string): DueDateResult | null {
-  if (!lmpDateStr) return null;
+  if (!lmpDateStr || !Number.isFinite(cycleLength) || cycleLength < 18 || cycleLength > 45) return null;
   const lmp = new Date(lmpDateStr + 'T00:00:00');
   if (Number.isNaN(lmp.getTime())) return null;
   const today = todayStr ? new Date(todayStr + 'T00:00:00') : new Date();
@@ -175,7 +195,17 @@ export function calculateBodyFat(params: {
   category: string;
 } | null {
   const { sex, weightKg, heightCm, neckCm, waistCm, hipCm = 0 } = params;
-  if (weightKg <= 0 || heightCm <= 0 || neckCm <= 0 || waistCm <= 0) return null;
+  if (
+    ![weightKg, heightCm, neckCm, waistCm, hipCm].every(Number.isFinite) ||
+    weightKg <= 0 ||
+    weightKg > 1000 ||
+    heightCm <= 30 ||
+    heightCm > 300 ||
+    neckCm <= 0 ||
+    waistCm <= 0
+  ) {
+    return null;
+  }
 
   let bf = 0;
   if (sex === 'male') {
@@ -223,7 +253,7 @@ export function calculateIdealWeight(sex: 'male' | 'female', heightCm: number): 
   bmiMinKg: number;
   bmiMaxKg: number;
 } | null {
-  if (heightCm < 120 || heightCm > 250) return null;
+  if (!Number.isFinite(heightCm) || heightCm < 120 || heightCm > 250) return null;
   const inchesOver5Ft = Math.max(0, heightCm / 2.54 - 60);
   const robinsonKg = sex === 'male' ? 52 + 1.9 * inchesOver5Ft : 49 + 1.7 * inchesOver5Ft;
   const millerKg = sex === 'male' ? 56.2 + 1.41 * inchesOver5Ft : 53.1 + 1.36 * inchesOver5Ft;
@@ -255,24 +285,28 @@ export function calculateDateDifference(startStr: string, endStr: string): {
 
   const start = d1 <= d2 ? d1 : d2;
   const end = d1 <= d2 ? d2 : d1;
-  const ageRes = calculateAge(start.toISOString().slice(0, 10), end.toISOString().slice(0, 10));
+  const startIso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+  const endIso = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+  const ageRes = calculateAge(startIso, endIso);
   if (!ageRes) return null;
 
-  let weekdays = 0;
-  let weekendDays = 0;
-  const cur = new Date(start.getTime());
-  while (cur < end) {
-    const day = cur.getDay();
-    if (day === 0 || day === 6) weekendDays++;
+  const totalDays = ageRes.totalDays;
+  const fullWeeks = Math.floor(totalDays / 7);
+  const remDays = totalDays % 7;
+  let weekdays = fullWeeks * 5;
+  let weekendDays = fullWeeks * 2;
+  const startDow = start.getDay();
+  for (let i = 0; i < remDays; i++) {
+    const dow = (startDow + i) % 7;
+    if (dow === 0 || dow === 6) weekendDays++;
     else weekdays++;
-    cur.setDate(cur.getDate() + 1);
   }
 
   return {
     years: ageRes.years,
     months: ageRes.months,
     days: ageRes.days,
-    totalDays: ageRes.totalDays,
+    totalDays,
     weekdays,
     weekendDays,
   };

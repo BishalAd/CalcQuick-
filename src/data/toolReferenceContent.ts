@@ -4,6 +4,11 @@ export interface ReferenceTableSpec {
   rows: string[][];
 }
 
+export interface OfficialSource {
+  label: string;
+  url: string;
+}
+
 export interface ToolDeepReference {
   equation?: string;
   equationNote?: string;
@@ -19,9 +24,9 @@ export const TOOL_DEEP_REFERENCE_BY_ID: Record<string, ToolDeepReference> = {
       caption: 'Sample Monthly P&I and Lifetime Interest on a $400,000 Loan at 6.5% APR',
       headers: ['Loan Term', 'Monthly P&I', 'Total Interest Paid', 'Total Repayment'],
       rows: [
-        ['15 Years (180 mo)', '$3,484.43', '$227,197.40', '$627,197.40'],
-        ['20 Years (240 mo)', '$2,982.29', '$315,749.60', '$715,749.60'],
-        ['30 Years (360 mo)', '$2,528.27', '$510,177.20', '$910,177.20'],
+        ['15 Years (180 mo)', '$3,484.43', '$227,197.30', '$627,197.30'],
+        ['20 Years (240 mo)', '$2,982.29', '$315,750.21', '$715,750.21'],
+        ['30 Years (360 mo)', '$2,528.27', '$510,177.95', '$910,177.95'],
       ],
     },
     inDepthParagraphs: [
@@ -410,6 +415,131 @@ export const CATEGORY_REFERENCE_BY_ID: Record<string, ReferenceTableSpec> = {
     ],
   },
 };
+
+export const LAST_VERIFIED_ISO = '2026-12-17';
+export const LAST_VERIFIED_DISPLAY = 'December 17, 2026';
+
+export const TOOL_OFFICIAL_SOURCES_BY_ID: Record<string, OfficialSource[]> = {
+  'mortgage-calculator': [
+    {
+      label: 'Consumer Financial Protection Bureau (CFPB) — Owning a Home Guide',
+      url: 'https://www.consumerfinance.gov/owning-a-home/',
+    },
+    {
+      label: 'Consumer Financial Protection Bureau (CFPB) — What is a mortgage?',
+      url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-a-mortgage-en-99/',
+    },
+  ],
+  'auto-loan-calculator': [
+    {
+      label: 'Consumer Financial Protection Bureau (CFPB) — Auto Loans',
+      url: 'https://www.consumerfinance.gov/consumer-tools/auto-loans/',
+    },
+  ],
+  'credit-card-payoff-calculator': [
+    {
+      label: 'Consumer Financial Protection Bureau (CFPB) — Credit Cards',
+      url: 'https://www.consumerfinance.gov/consumer-tools/credit-cards/',
+    },
+  ],
+  'retirement-calculator': [
+    {
+      label: 'Consumer Financial Protection Bureau (CFPB) — Planning for Retirement',
+      url: 'https://www.consumerfinance.gov/consumer-tools/retirement/',
+    },
+  ],
+  'overtime-calculator': [
+    {
+      label: 'U.S. Department of Labor — Wage and Hour Division (Overtime Pay)',
+      url: 'https://www.dol.gov/agencies/whd/overtime',
+    },
+  ],
+  'salary-calculator': [
+    {
+      label: 'U.S. Department of Labor — Wage and Hour Division (Overtime Pay & Wage Rules)',
+      url: 'https://www.dol.gov/agencies/whd/overtime',
+    },
+  ],
+  'bmi-calculator': [
+    {
+      label: 'World Health Organization (WHO) — Adult BMI Screening Fact Sheet',
+      url: 'https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight',
+    },
+    {
+      label: 'CDC — Adult BMI Categories',
+      url: 'https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html',
+    },
+    {
+      label: 'NIH NHLBI — Body Mass Index Clinical Guide',
+      url: 'https://www.nhlbi.nih.gov/calculate-your-bmi',
+    },
+  ],
+  'ideal-weight-calculator': [
+    {
+      label: 'CDC — Adult BMI Categories',
+      url: 'https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html',
+    },
+    {
+      label: 'NIH NHLBI — Body Mass Index Clinical Guide',
+      url: 'https://www.nhlbi.nih.gov/calculate-your-bmi',
+    },
+  ],
+  'body-fat-calculator': [
+    {
+      label: 'CDC — Adult BMI & Body Composition Context',
+      url: 'https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html',
+    },
+  ],
+  'calorie-calculator': [
+    {
+      label: 'U.S. Dietary Guidelines for Americans',
+      url: 'https://www.dietaryguidelines.gov/',
+    },
+  ],
+  'bmr-calculator': [
+    {
+      label: 'U.S. Dietary Guidelines for Americans',
+      url: 'https://www.dietaryguidelines.gov/',
+    },
+  ],
+  'tdee-calculator': [
+    {
+      label: 'U.S. Dietary Guidelines for Americans',
+      url: 'https://www.dietaryguidelines.gov/',
+    },
+  ],
+  'water-intake-calculator': [
+    {
+      label: 'U.S. Dietary Guidelines for Americans',
+      url: 'https://www.dietaryguidelines.gov/',
+    },
+  ],
+  'due-date-calculator': [
+    {
+      label: 'ACOG — How Your Fetus Grows During Pregnancy',
+      url: 'https://www.acog.org/womens-health/faqs/how-your-fetus-grows-during-pregnancy',
+    },
+  ],
+};
+
+export const CATEGORY_OFFICIAL_SOURCES_BY_ID: Record<string, OfficialSource[]> = {
+  'financial-calculators': [
+    {
+      label: 'Consumer Financial Protection Bureau (CFPB) — Consumer Loan & Credit Guides',
+      url: 'https://www.consumerfinance.gov/owning-a-home/',
+    },
+  ],
+  'health-calculators': [
+    {
+      label: 'CDC — Adult BMI & Screening Guidelines',
+      url: 'https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html',
+    },
+  ],
+};
+
+export function getOfficialSourcesForTool(toolId: string, categoryId: string): OfficialSource[] {
+  return TOOL_OFFICIAL_SOURCES_BY_ID[toolId] ?? CATEGORY_OFFICIAL_SOURCES_BY_ID[categoryId] ?? [];
+}
 
 export function getDeepReferenceForTool(toolId: string, categoryId: string): ToolDeepReference | null {
   if (TOOL_DEEP_REFERENCE_BY_ID[toolId]) return TOOL_DEEP_REFERENCE_BY_ID[toolId];

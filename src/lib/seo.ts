@@ -100,6 +100,7 @@ export function getAllIndexableUrls(): string[] {
     '/blog',
     '/guides',
     '/about',
+    '/methodology',
     '/contact',
     '/privacy-policy',
     '/terms-of-use',

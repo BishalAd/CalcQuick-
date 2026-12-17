@@ -37,7 +37,21 @@ export function calculateMortgage(params: {
   } = params;
 
   const principal = homePrice - downPayment;
-  if (homePrice <= 0 || principal <= 0 || years <= 0 || annualRatePct < 0) return null;
+  if (
+    ![homePrice, downPayment, annualRatePct, years, annualPropertyTax, annualInsurance, monthlyHoa].every(Number.isFinite) ||
+    homePrice <= 0 ||
+    downPayment < 0 ||
+    principal <= 0 ||
+    years <= 0 ||
+    years > 100 ||
+    annualRatePct < 0 ||
+    annualRatePct > 1000 ||
+    annualPropertyTax < 0 ||
+    annualInsurance < 0 ||
+    monthlyHoa < 0
+  ) {
+    return null;
+  }
 
   const totalMonths = Math.round(years * 12);
   const monthlyRate = annualRatePct / 100 / 12;
@@ -47,7 +61,9 @@ export function calculateMortgage(params: {
     monthlyPI = principal / totalMonths;
   } else {
     const factor = Math.pow(1 + monthlyRate, totalMonths);
-    monthlyPI = (principal * (monthlyRate * factor)) / (factor - 1);
+    monthlyPI = !Number.isFinite(factor)
+      ? principal * monthlyRate
+      : (principal * (monthlyRate * factor)) / (factor - 1);
   }
 
   let balance = principal;
@@ -95,11 +111,27 @@ export function calculateLoanEmi(principal: number, annualRatePct: number, month
   totalInterest: number;
   totalPayment: number;
 } | null {
-  if (principal <= 0 || months <= 0 || annualRatePct < 0) return null;
+  if (
+    ![principal, annualRatePct, months].every(Number.isFinite) ||
+    principal <= 0 ||
+    months <= 0 ||
+    months > 1200 ||
+    annualRatePct < 0 ||
+    annualRatePct > 1000
+  ) {
+    return null;
+  }
   const r = annualRatePct / 100 / 12;
-  const emi = r === 0 ? principal / months : (principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+  const factor = Math.pow(1 + r, months);
+  const emi =
+    r === 0
+      ? principal / months
+      : !Number.isFinite(factor)
+        ? principal * r
+        : (principal * r * factor) / (factor - 1);
   const totalPayment = emi * months;
   const totalInterest = totalPayment - principal;
+  if (!Number.isFinite(totalPayment) || !Number.isFinite(totalInterest)) return null;
   return {
     emi: Number(emi.toFixed(2)),
     totalInterest: Number(totalInterest.toFixed(2)),
@@ -127,7 +159,18 @@ export function calculateCompoundInterest(params: {
   yearly: CompoundRow[];
 } | null {
   const { principal, monthlyContribution, annualRatePct, years, compoundsPerYear } = params;
-  if (principal < 0 || monthlyContribution < 0 || years <= 0 || compoundsPerYear <= 0) return null;
+  if (
+    ![principal, monthlyContribution, annualRatePct, years, compoundsPerYear].every(Number.isFinite) ||
+    principal < 0 ||
+    monthlyContribution < 0 ||
+    annualRatePct < -99 ||
+    annualRatePct > 1000 ||
+    years <= 0 ||
+    years > 100 ||
+    compoundsPerYear <= 0
+  ) {
+    return null;
+  }
 
   const r = annualRatePct / 100;
   let balance = principal;
@@ -137,12 +180,14 @@ export function calculateCompoundInterest(params: {
   // Simulate month-by-month using effective monthly rate from compounding frequency
   const effectiveAnnual = Math.pow(1 + r / compoundsPerYear, compoundsPerYear) - 1;
   const monthlyRate = Math.pow(1 + effectiveAnnual, 1 / 12) - 1;
+  if (!Number.isFinite(monthlyRate)) return null;
 
   for (let y = 1; y <= years; y++) {
     for (let m = 0; m < 12; m++) {
       balance = balance * (1 + monthlyRate) + monthlyContribution;
       totalContributions += monthlyContribution;
     }
+    if (!Number.isFinite(balance)) return null;
     yearly.push({
       year: y,
       contributions: Number(totalContributions.toFixed(2)),
@@ -170,7 +215,7 @@ export function calculateCreditCardPayoff(
   impossible: boolean;
   minRequiredPayment: number;
 } | null {
-  if (balance <= 0 || aprPct < 0 || monthlyPayment <= 0) return null;
+  if (![balance, aprPct, monthlyPayment].every(Number.isFinite) || balance <= 0 || aprPct < 0 || aprPct > 1000 || monthlyPayment <= 0) return null;
   const monthlyRate = aprPct / 100 / 12;
   const firstMonthInterest = balance * monthlyRate;
   if (monthlyPayment <= firstMonthInterest) {
@@ -214,11 +259,21 @@ export function calculateAnnuity(params: {
   totalInterestEarned: number;
 } | null {
   const { startingPrincipal, annualRatePct, years, payoutFrequency } = params;
-  if (startingPrincipal <= 0 || years <= 0 || annualRatePct < 0) return null;
+  if (
+    ![startingPrincipal, annualRatePct, years].every(Number.isFinite) ||
+    startingPrincipal <= 0 ||
+    years <= 0 ||
+    years > 100 ||
+    annualRatePct < 0 ||
+    annualRatePct > 1000
+  ) {
+    return null;
+  }
   const n = years * payoutFrequency;
   const r = annualRatePct / 100 / payoutFrequency;
   const periodicPayout = r === 0 ? startingPrincipal / n : (startingPrincipal * r) / (1 - Math.pow(1 + r, -n));
   const totalPayouts = periodicPayout * n;
+  if (!Number.isFinite(periodicPayout) || !Number.isFinite(totalPayouts)) return null;
   return {
     periodicPayout: Number(periodicPayout.toFixed(2)),
     totalPayouts: Number(totalPayouts.toFixed(2)),
@@ -232,9 +287,10 @@ export function calculateTip(bill: number, tipPct: number, splitCount: number): 
   perPersonTotal: number;
   perPersonTip: number;
 } | null {
-  if (bill < 0 || tipPct < 0 || splitCount < 1) return null;
+  if (![bill, tipPct, splitCount].every(Number.isFinite) || bill < 0 || tipPct < 0 || splitCount < 1) return null;
   const tipAmount = bill * (tipPct / 100);
   const totalAmount = bill + tipAmount;
+  if (!Number.isFinite(totalAmount)) return null;
   return {
     tipAmount: Number(tipAmount.toFixed(2)),
     totalAmount: Number(totalAmount.toFixed(2)),
@@ -255,7 +311,15 @@ export function calculateOvertime(params: {
   totalPay: number;
 } | null {
   const { hourlyRate, regularHours, overtimeHours, overtimeMultiplier } = params;
-  if (hourlyRate < 0 || regularHours < 0 || overtimeHours < 0 || overtimeMultiplier < 1) return null;
+  if (
+    ![hourlyRate, regularHours, overtimeHours, overtimeMultiplier].every(Number.isFinite) ||
+    hourlyRate < 0 ||
+    regularHours < 0 ||
+    overtimeHours < 0 ||
+    overtimeMultiplier < 1
+  ) {
+    return null;
+  }
   const regularPay = hourlyRate * regularHours;
   const overtimeRate = hourlyRate * overtimeMultiplier;
   const overtimePay = overtimeRate * overtimeHours;
@@ -284,7 +348,18 @@ export function calculateAutoLoan(params: {
   totalVehicleCost: number;
 } | null {
   const { vehiclePrice, downPayment, tradeInValue, salesTaxPct, annualRatePct, months, titleFees = 0 } = params;
-  if (vehiclePrice <= 0 || months <= 0 || annualRatePct < 0 || downPayment < 0 || tradeInValue < 0 || salesTaxPct < 0) {
+  if (
+    ![vehiclePrice, downPayment, tradeInValue, salesTaxPct, annualRatePct, months, titleFees].every(Number.isFinite) ||
+    vehiclePrice <= 0 ||
+    months <= 0 ||
+    months > 1200 ||
+    annualRatePct < 0 ||
+    annualRatePct > 1000 ||
+    downPayment < 0 ||
+    tradeInValue < 0 ||
+    salesTaxPct < 0 ||
+    titleFees < 0
+  ) {
     return null;
   }
   const taxableBase = Math.max(0, vehiclePrice - tradeInValue);
@@ -301,8 +376,13 @@ export function calculateAutoLoan(params: {
     };
   }
   const r = annualRatePct / 100 / 12;
+  const factor = Math.pow(1 + r, months);
   const monthlyPayment =
-    r === 0 ? loanPrincipal / months : (loanPrincipal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+    r === 0
+      ? loanPrincipal / months
+      : !Number.isFinite(factor)
+        ? loanPrincipal * r
+        : (loanPrincipal * r * factor) / (factor - 1);
   const totalLoanCost = monthlyPayment * months;
   const totalInterest = totalLoanCost - loanPrincipal;
   return {
@@ -332,10 +412,24 @@ export function calculateRetirement(params: {
 } | null {
   const { currentAge, retirementAge, currentSavings, monthlyContribution, annualReturnPct, inflationPct } = params;
   const yearsToGrow = retirementAge - currentAge;
-  if (yearsToGrow <= 0 || currentSavings < 0 || monthlyContribution < 0 || currentAge < 10) return null;
+  if (
+    ![currentAge, retirementAge, currentSavings, monthlyContribution, annualReturnPct, inflationPct].every(Number.isFinite) ||
+    yearsToGrow <= 0 ||
+    yearsToGrow > 90 ||
+    currentSavings < 0 ||
+    monthlyContribution < 0 ||
+    currentAge < 10 ||
+    retirementAge > 120 ||
+    annualReturnPct < -50 ||
+    annualReturnPct > 100 ||
+    inflationPct < -10 ||
+    inflationPct > 50
+  ) {
+    return null;
+  }
 
   const rMonthly = annualReturnPct / 100 / 12;
-  const months = yearsToGrow * 12;
+  const months = Math.round(yearsToGrow * 12);
   let balance = currentSavings;
   let totalContributions = currentSavings;
   for (let m = 0; m < months; m++) {
@@ -345,6 +439,7 @@ export function calculateRetirement(params: {
   const inflationFactor = Math.pow(1 + inflationPct / 100, yearsToGrow);
   const realBalance = balance / inflationFactor;
   const safeMonthlyIncomeReal = (realBalance * 0.04) / 12;
+  if (!Number.isFinite(balance) || !Number.isFinite(realBalance)) return null;
 
   return {
     yearsToGrow,
@@ -371,7 +466,18 @@ export function calculateSalaryConversions(params: {
   annual: number;
 } | null {
   const { amount, basis, hoursPerWeek, daysPerWeek, weeksPerYear } = params;
-  if (amount < 0 || hoursPerWeek <= 0 || daysPerWeek <= 0 || weeksPerYear <= 0) return null;
+  if (
+    ![amount, hoursPerWeek, daysPerWeek, weeksPerYear].every(Number.isFinite) ||
+    amount < 0 ||
+    hoursPerWeek <= 0 ||
+    hoursPerWeek > 168 ||
+    daysPerWeek <= 0 ||
+    daysPerWeek > 7 ||
+    weeksPerYear <= 0 ||
+    weeksPerYear > 52.2
+  ) {
+    return null;
+  }
 
   let annual = amount;
   if (basis === 'hourly') annual = amount * hoursPerWeek * weeksPerYear;
@@ -379,6 +485,8 @@ export function calculateSalaryConversions(params: {
   else if (basis === 'weekly') annual = amount * weeksPerYear;
   else if (basis === 'biweekly') annual = (amount * weeksPerYear) / 2;
   else if (basis === 'monthly') annual = amount * 12;
+
+  if (!Number.isFinite(annual)) return null;
 
   return {
     hourly: Number((annual / (hoursPerWeek * weeksPerYear)).toFixed(2)),

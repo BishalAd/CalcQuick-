@@ -229,3 +229,30 @@ test('GPA, discount, sales tax, and standard deviation calculators are accurate'
   assert.equal(stats.mean, 18);
   assert.ok(Math.abs(stats.populationStdDev - 4.898979) < 0.001);
 });
+
+test('calculators enforce upper bounds, reject NaN/negative inputs, and handle multi-decade spans in O(1)', () => {
+  // Huge years / rates are safely rejected instead of hanging loops
+  assert.equal(calculateMortgage({ homePrice: 500000, downPayment: 100000, annualRatePct: 6.5, years: 999999 }), null);
+  assert.equal(calculateMortgage({ homePrice: 500000, downPayment: 100000, annualRatePct: 2000, years: 30 }), null);
+  assert.equal(calculateMortgage({ homePrice: NaN, downPayment: 0, annualRatePct: 5, years: 30 }), null);
+  assert.equal(calculateLoanEmi(10000, 12, 999999), null);
+  assert.equal(calculateCompoundInterest({ principal: 1000, monthlyContribution: 100, annualRatePct: 7, years: 999, compoundsPerYear: 12 }), null);
+  assert.equal(calculateRetirement({ currentAge: 30, retirementAge: 999, currentSavings: 1000, monthlyContribution: 100, annualReturnPct: 7, inflationPct: 2 }), null);
+  assert.equal(calculateCreditCardPayoff(5000, 2000, 100), null);
+
+  // Health bounds & invalid cycle length
+  assert.equal(calculateBmi(-70, 175), null);
+  assert.equal(calculateBmi(5000, 175), null);
+  assert.equal(calculateDueDate('2026-01-01', 5), null);
+  assert.equal(calculateDueDate('2026-01-01', 90), null);
+
+  // Converter overflow guard
+  assert.equal(convertUnit('data', 1e308, 'TB', 'B'), null);
+
+  // Multi-century date span executes accurately in O(1)
+  const century = calculateDateDifference('1900-01-01', '2100-01-01');
+  assert.ok(century);
+  assert.equal(century.years, 200);
+  assert.equal(century.weekdays + century.weekendDays, century.totalDays);
+});
+

@@ -32,19 +32,18 @@ export function MortgageCalculatorTool() {
   const [hoa, setHoa] = useState('0');
   const [showSchedule, setShowSchedule] = useState(false);
 
-  const res = useMemo(
-    () =>
-      calculateMortgage({
-        homePrice: Number(homePrice),
-        downPayment: Number(downPayment),
-        annualRatePct: Number(rate),
-        years: Number(years),
-        annualPropertyTax: Number(tax) || 0,
-        annualInsurance: Number(insurance) || 0,
-        monthlyHoa: Number(hoa) || 0,
-      }),
-    [homePrice, downPayment, rate, years, tax, insurance, hoa]
-  );
+  const res = useMemo(() => {
+    if (homePrice.trim() === '' || downPayment.trim() === '' || rate.trim() === '' || years.trim() === '') return null;
+    return calculateMortgage({
+      homePrice: Number(homePrice),
+      downPayment: Number(downPayment),
+      annualRatePct: Number(rate),
+      years: Number(years),
+      annualPropertyTax: Number(tax) || 0,
+      annualInsurance: Number(insurance) || 0,
+      monthlyHoa: Number(hoa) || 0,
+    });
+  }, [homePrice, downPayment, rate, years, tax, insurance, hoa]);
 
   return (
     <div className="space-y-6">
@@ -175,10 +174,10 @@ export function LoanEmiCalculatorTool() {
   const [rate, setRate] = useState('7.5');
   const [months, setMonths] = useState('60');
 
-  const res = useMemo(
-    () => calculateLoanEmi(Number(principal), Number(rate), Number(months)),
-    [principal, rate, months]
-  );
+  const res = useMemo(() => {
+    if (principal.trim() === '' || rate.trim() === '' || months.trim() === '') return null;
+    return calculateLoanEmi(Number(principal), Number(rate), Number(months));
+  }, [principal, rate, months]);
 
   return (
     <div className="space-y-6">
@@ -225,17 +224,16 @@ export function CompoundInterestTool() {
   const [years, setYears] = useState('15');
   const [freq, setFreq] = useState('12');
 
-  const res = useMemo(
-    () =>
-      calculateCompoundInterest({
-        principal: Number(principal),
-        monthlyContribution: Number(monthly),
-        annualRatePct: Number(rate),
-        years: Number(years),
-        compoundsPerYear: Number(freq),
-      }),
-    [principal, monthly, rate, years, freq]
-  );
+  const res = useMemo(() => {
+    if (principal.trim() === '' || monthly.trim() === '' || rate.trim() === '' || years.trim() === '') return null;
+    return calculateCompoundInterest({
+      principal: Number(principal),
+      monthlyContribution: Number(monthly),
+      annualRatePct: Number(rate),
+      years: Number(years),
+      compoundsPerYear: Number(freq),
+    });
+  }, [principal, monthly, rate, years, freq]);
 
   return (
     <div className="space-y-6">
@@ -319,10 +317,10 @@ export function CreditCardPayoffTool() {
   const [apr, setApr] = useState('21.9');
   const [payment, setPayment] = useState('200');
 
-  const res = useMemo(
-    () => calculateCreditCardPayoff(Number(balance), Number(apr), Number(payment)),
-    [balance, apr, payment]
-  );
+  const res = useMemo(() => {
+    if (balance.trim() === '' || apr.trim() === '' || payment.trim() === '') return null;
+    return calculateCreditCardPayoff(Number(balance), Number(apr), Number(payment));
+  }, [balance, apr, payment]);
 
   return (
     <div className="space-y-6">
@@ -376,16 +374,15 @@ export function AnnuityCalculatorTool() {
   const [years, setYears] = useState('20');
   const [freq, setFreq] = useState<'1' | '4' | '12'>('12');
 
-  const res = useMemo(
-    () =>
-      calculateAnnuity({
-        startingPrincipal: Number(principal),
-        annualRatePct: Number(rate),
-        years: Number(years),
-        payoutFrequency: Number(freq) as 1 | 4 | 12,
-      }),
-    [principal, rate, years, freq]
-  );
+  const res = useMemo(() => {
+    if (principal.trim() === '' || rate.trim() === '' || years.trim() === '') return null;
+    return calculateAnnuity({
+      startingPrincipal: Number(principal),
+      annualRatePct: Number(rate),
+      years: Number(years),
+      payoutFrequency: Number(freq) as 1 | 4 | 12,
+    });
+  }, [principal, rate, years, freq]);
 
   return (
     <div className="space-y-6">
@@ -438,7 +435,10 @@ export function TipCalculatorTool() {
   const [tipPct, setTipPct] = useState('18');
   const [split, setSplit] = useState('2');
 
-  const res = useMemo(() => calculateTip(Number(bill), Number(tipPct), Number(split)), [bill, tipPct, split]);
+  const res = useMemo(() => {
+    if (bill.trim() === '' || tipPct.trim() === '' || split.trim() === '') return null;
+    return calculateTip(Number(bill), Number(tipPct), Number(split));
+  }, [bill, tipPct, split]);
 
   return (
     <div className="space-y-6">
@@ -506,16 +506,15 @@ export function OvertimeCalculatorTool() {
   const [otHours, setOtHours] = useState('8');
   const [mult, setMult] = useState('1.5');
 
-  const res = useMemo(
-    () =>
-      calculateOvertime({
-        hourlyRate: Number(rate),
-        regularHours: Number(regHours),
-        overtimeHours: Number(otHours),
-        overtimeMultiplier: Number(mult),
-      }),
-    [rate, regHours, otHours, mult]
-  );
+  const res = useMemo(() => {
+    if (rate.trim() === '' || regHours.trim() === '' || otHours.trim() === '') return null;
+    return calculateOvertime({
+      hourlyRate: Number(rate),
+      regularHours: Number(regHours),
+      overtimeHours: Number(otHours),
+      overtimeMultiplier: Number(mult),
+    });
+  }, [rate, regHours, otHours, mult]);
 
   return (
     <div className="space-y-6">
@@ -575,9 +574,12 @@ export function PercentageCalculatorTool() {
   const [from3, setFrom3] = useState('80');
   const [to3, setTo3] = useState('100');
 
-  const r1 = (Number(p1) / 100) * Number(v1);
-  const r2 = Number(y2) !== 0 ? (Number(x2) / Number(y2)) * 100 : null;
-  const r3 = Number(from3) !== 0 ? ((Number(to3) - Number(from3)) / Math.abs(Number(from3))) * 100 : null;
+  const r1 = p1.trim() !== '' && v1.trim() !== '' ? (Number(p1) / 100) * Number(v1) : null;
+  const r2 = x2.trim() !== '' && y2.trim() !== '' && Number(y2) !== 0 ? (Number(x2) / Number(y2)) * 100 : null;
+  const r3 =
+    from3.trim() !== '' && to3.trim() !== '' && Number(from3) !== 0
+      ? ((Number(to3) - Number(from3)) / Math.abs(Number(from3))) * 100
+      : null;
 
   return (
     <div className="space-y-4">
@@ -590,7 +592,7 @@ export function PercentageCalculatorTool() {
           <span>?</span>
         </div>
         <div className="text-xl font-mono font-bold tabular-nums text-blue-600 dark:text-blue-400">
-          {Number.isFinite(r1) ? Number(r1.toPrecision(10)) : '—'}
+          {r1 !== null && Number.isFinite(r1) ? Number(r1.toPrecision(10)) : 'Enter values'}
         </div>
       </div>
 
@@ -630,19 +632,18 @@ export function AutoLoanCalculatorTool() {
   const [months, setMonths] = useState('60');
   const [fees, setFees] = useState('600');
 
-  const res = useMemo(
-    () =>
-      calculateAutoLoan({
-        vehiclePrice: Number(price),
-        downPayment: Number(down) || 0,
-        tradeInValue: Number(tradeIn) || 0,
-        salesTaxPct: Number(taxPct) || 0,
-        annualRatePct: Number(apr) || 0,
-        months: Number(months),
-        titleFees: Number(fees) || 0,
-      }),
-    [price, down, tradeIn, taxPct, apr, months, fees]
-  );
+  const res = useMemo(() => {
+    if (price.trim() === '' || months.trim() === '') return null;
+    return calculateAutoLoan({
+      vehiclePrice: Number(price),
+      downPayment: Number(down) || 0,
+      tradeInValue: Number(tradeIn) || 0,
+      salesTaxPct: Number(taxPct) || 0,
+      annualRatePct: Number(apr) || 0,
+      months: Number(months),
+      titleFees: Number(fees) || 0,
+    });
+  }, [price, down, tradeIn, taxPct, apr, months, fees]);
 
   return (
     <div className="space-y-6">
@@ -723,18 +724,17 @@ export function RetirementCalculatorTool() {
   const [retPct, setRetPct] = useState('7.5');
   const [infPct, setInfPct] = useState('2.5');
 
-  const res = useMemo(
-    () =>
-      calculateRetirement({
-        currentAge: Number(curAge),
-        retirementAge: Number(retAge),
-        currentSavings: Number(savings) || 0,
-        monthlyContribution: Number(monthly) || 0,
-        annualReturnPct: Number(retPct) || 0,
-        inflationPct: Number(infPct) || 0,
-      }),
-    [curAge, retAge, savings, monthly, retPct, infPct]
-  );
+  const res = useMemo(() => {
+    if (curAge.trim() === '' || retAge.trim() === '') return null;
+    return calculateRetirement({
+      currentAge: Number(curAge),
+      retirementAge: Number(retAge),
+      currentSavings: Number(savings) || 0,
+      monthlyContribution: Number(monthly) || 0,
+      annualReturnPct: Number(retPct) || 0,
+      inflationPct: Number(infPct) || 0,
+    });
+  }, [curAge, retAge, savings, monthly, retPct, infPct]);
 
   return (
     <div className="space-y-6">
@@ -804,17 +804,18 @@ export function SalaryCalculatorTool() {
   const [daysPerWeek, setDaysPerWeek] = useState('5');
   const [weeksPerYear, setWeeksPerYear] = useState('52');
 
-  const res = useMemo(
-    () =>
-      calculateSalaryConversions({
-        amount: Number(amount),
-        basis,
-        hoursPerWeek: Number(hoursPerWeek),
-        daysPerWeek: Number(daysPerWeek),
-        weeksPerYear: Number(weeksPerYear),
-      }),
-    [amount, basis, hoursPerWeek, daysPerWeek, weeksPerYear]
-  );
+  const res = useMemo(() => {
+    if (amount.trim() === '' || hoursPerWeek.trim() === '' || daysPerWeek.trim() === '' || weeksPerYear.trim() === '') {
+      return null;
+    }
+    return calculateSalaryConversions({
+      amount: Number(amount),
+      basis,
+      hoursPerWeek: Number(hoursPerWeek),
+      daysPerWeek: Number(daysPerWeek),
+      weeksPerYear: Number(weeksPerYear),
+    });
+  }, [amount, basis, hoursPerWeek, daysPerWeek, weeksPerYear]);
 
   return (
     <div className="space-y-6">

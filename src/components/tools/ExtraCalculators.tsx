@@ -139,7 +139,7 @@ export function GpaCalculatorTool() {
         </div>
       </div>
 
-      {result && (
+      {result ? (
         <div data-testid="gpa-result" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl bg-[#003366] text-white p-4">
             <div className="text-xs text-blue-100">Semester GPA</div>
@@ -158,6 +158,10 @@ export function GpaCalculatorTool() {
             <div className="mt-1 text-lg font-semibold font-mono tabular-nums">{result.semesterQualityPoints.toFixed(1)}</div>
           </div>
         </div>
+      ) : (
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+          Enter valid positive course credits and a prior GPA between 0.0 and 4.0.
+        </p>
       )}
     </div>
   );
@@ -169,10 +173,10 @@ export function DiscountCalculatorTool() {
   const [discount2, setDiscount2] = useState('10');
   const [taxRate, setTaxRate] = useState('8');
 
-  const res = useMemo(
-    () => calculateDiscount(Number(price), Number(discount1), Number(discount2) || 0, Number(taxRate) || 0),
-    [price, discount1, discount2, taxRate]
-  );
+  const res = useMemo(() => {
+    if (price.trim() === '' || discount1.trim() === '') return null;
+    return calculateDiscount(Number(price), Number(discount1), Number(discount2) || 0, Number(taxRate) || 0);
+  }, [price, discount1, discount2, taxRate]);
 
   return (
     <div className="space-y-6">
@@ -226,7 +230,10 @@ export function SalesTaxCalculatorTool() {
   const [rate, setRate] = useState('8.25');
   const [mode, setMode] = useState<'add' | 'reverse'>('add');
 
-  const res = useMemo(() => calculateSalesTax(Number(amount), Number(rate), mode), [amount, rate, mode]);
+  const res = useMemo(() => {
+    if (amount.trim() === '' || rate.trim() === '') return null;
+    return calculateSalesTax(Number(amount), Number(rate), mode);
+  }, [amount, rate, mode]);
 
   return (
     <div className="space-y-6">
@@ -264,7 +271,7 @@ export function SalesTaxCalculatorTool() {
         </div>
       </div>
 
-      {res && (
+      {res ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <div className="text-xs text-slate-500">Net Pre-Tax Price</div>
@@ -279,6 +286,10 @@ export function SalesTaxCalculatorTool() {
             <div className="mt-1 text-xl font-bold font-mono tabular-nums">{money(res.grossPrice)}</div>
           </div>
         </div>
+      ) : (
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+          Enter a valid non-negative amount and tax rate between 0% and 100%.
+        </p>
       )}
     </div>
   );

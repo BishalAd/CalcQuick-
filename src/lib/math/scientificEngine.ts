@@ -503,6 +503,7 @@ export function evaluateExpression(raw: string, ctx: EvalContext = {}): EvalResu
     }
     const cleaned = cleanFloatingZero(rawVal);
     if (Number.isNaN(cleaned)) throw new Error('Result is undefined (NaN)');
+    if (!Number.isFinite(cleaned)) throw new Error('Result exceeds numeric range (overflow)');
 
     return {
       ok: true,

@@ -18,6 +18,7 @@ import { ARTICLE_BY_SLUG } from './data/articles';
 
 const TRUST_PATHS = new Set([
   '/about',
+  '/methodology',
   '/how-we-build-our-tools',
   '/editorial-policy',
   '/corrections-policy',
