@@ -87,6 +87,170 @@ export const TOOL_DEEP_REFERENCE_BY_ID: Record<string, ToolDeepReference> = {
       'Switch between DEG (360° circle), RAD (2π circle), and GRAD (400 gon circle) before evaluating trigonometric functions, and use the History Tape to audit multi-step computations.',
     ],
   },
+  'gpa-calculator': {
+    equation: 'GPA = Σ (Course Credits × Grade Point Value) ÷ Σ (Attempted GPA Credits)',
+    equationNote: 'On a standard 4.0 unweighted/credit-weighted U.S. transcript scale, A = 4.0, A− = 3.7, B+ = 3.3, B = 3.0.',
+    table: {
+      caption: 'Standard 4.0 Letter Grade to Quality Point Scale',
+      headers: ['Letter Grade', 'Typical % Range', 'Grade Point Value', '3-Credit Quality Points'],
+      rows: [
+        ['A / A+', '93% – 100%', '4.0', '12.0'],
+        ['A−', '90% – 92%', '3.7', '11.1'],
+        ['B+', '87% – 89%', '3.3', '9.9'],
+        ['B', '83% – 86%', '3.0', '9.0'],
+        ['B−', '80% – 82%', '2.7', '8.1'],
+        ['C+', '77% – 79%', '2.3', '6.9'],
+        ['C', '73% – 76%', '2.0', '6.0'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Credit weighting ensures high-hour laboratory or core courses count proportionally more than 1-credit seminars when computing both semester and cumulative GPA.',
+      'To project cumulative GPA, combine prior completed GPA credits × prior GPA with your current term quality points before dividing by combined GPA credits.',
+    ],
+  },
+  'standard-deviation-calculator': {
+    equation: 'Sample SD: s = √[ Σ(xᵢ − x̄)² / (n − 1) ]   |   Population SD: σ = √[ Σ(xᵢ − μ)² / N ]',
+    equationNote: 'Dividing by (n − 1) applies Bessel’s correction to provide an unbiased variance estimate from sample subsets.',
+    table: {
+      caption: 'Sample vs. Population Standard Deviation Decision Guide',
+      headers: ['Metric', 'Divisor', 'When to Choose'],
+      rows: [
+        ['Sample Standard Deviation (s)', 'n − 1', 'Data comes from a survey, clinical sample, or quality-control batch'],
+        ['Population Standard Deviation (σ)', 'N', 'Dataset contains every member of the entire group being studied'],
+        ['Variance (s² or σ²)', 'n − 1 or N', 'Squared spread used in ANOVA, portfolio risk, and statistical modeling'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Standard deviation expresses typical dispersion in the exact same units as your original data, making it easier to interpret than variance.',
+      'For bell-shaped normal distributions, roughly 68% of observations fall within ±1 standard deviation of the mean and 95% within ±2 standard deviations.',
+    ],
+  },
+  'compound-interest-calculator': {
+    equation: 'A = P(1 + r/n)^(nt) + PMT × [ ((1 + r/n)^(nt) − 1) / (r/n) ]',
+    equationNote: 'Where P is starting principal, r is nominal annual rate, n is compounding periods per year, t is years, and PMT is recurring deposit.',
+    table: {
+      caption: 'How Compounding Frequency Affects $10,000 at 7% Nominal Rate Over 10 Years',
+      headers: ['Compounding Frequency', 'n / Year', 'Effective Annual Yield', 'Ending Balance'],
+      rows: [
+        ['Annual', '1', '7.000%', '$19,671.51'],
+        ['Quarterly', '4', '7.186%', '$20,015.97'],
+        ['Monthly', '12', '7.229%', '$20,096.61'],
+        ['Daily', '365', '7.250%', '$20,136.18'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Compounding turns prior earned interest into interest-bearing principal, causing total growth to curve upward rather than climb in a straight line.',
+      'You can also estimate doubling time rapidly with the Rule of 72: divide 72 by your annual percentage yield (e.g., 72 ÷ 8% ≈ 9 years).',
+    ],
+  },
+  'calorie-calculator': {
+    equation: 'TDEE = [ 10 × weight(kg) + 6.25 × height(cm) − 5 × age + S ] × PAL',
+    equationNote: 'Mifflin-St Jeor constant S = +5 for males and −161 for females; PAL ranges from 1.2 (sedentary) to 1.9 (extra active).',
+    table: {
+      caption: 'Evidence-Based Daily Calorie Adjustments Relative to Maintenance (TDEE)',
+      headers: ['Nutrition Goal', 'Daily Calorie Adjustment', 'Typical Weekly Pace'],
+      rows: [
+        ['Maintain Weight', '0 kcal (100% TDEE)', 'Weight-stable equilibrium'],
+        ['Mild Fat Loss', '−250 kcal / day', '~0.25 kg (0.5 lb) / week'],
+        ['Steady Fat Loss', '−500 kcal / day', '~0.45 kg (1.0 lb) / week'],
+        ['Lean Muscle Gain', '+250 to +350 kcal / day', 'Gradual hypertrophy with minimal fat'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Estimating Total Daily Energy Expenditure establishes an informed baseline; tracking body-weight averages across 14–21 days reveals how your individual metabolism responds.',
+      'Avoid dropping intake significantly below your Resting BMR without medical supervision, as overly steep deficits reduce training output and lean tissue retention.',
+    ],
+  },
+  'percentage-calculator': {
+    equation: 'P% of V = (P / 100) × V   |   % Change = [ (New − Old) / |Old| ] × 100',
+    equationNote: 'Notice that a +20% increase followed by a −20% drop leaves 1.20 × 0.80 = 0.96 (−4% net), not the starting value.',
+    table: {
+      caption: 'Common Mental & Business Percentage Benchmarks',
+      headers: ['Percentage', 'Exact Fraction', 'Decimal Multiplier'],
+      rows: [
+        ['5%', '1 / 20', '0.05'],
+        ['12.5%', '1 / 8', '0.125'],
+        ['20%', '1 / 5', '0.20'],
+        ['25%', '1 / 4', '0.25'],
+        ['33.33%', '1 / 3', '0.3333...'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Percentage change measures directional shift relative to the starting number, whereas percentage difference divides the absolute difference by the average of two symmetric numbers.',
+      'Always verify which baseline number sits in the denominator before comparing growth rates or margin changes.',
+    ],
+  },
+  'discount-calculator': {
+    equation: 'Final Price = List Price × (1 − d₁) × (1 − d₂) × (1 + Tax Rate)',
+    equationNote: 'Successive promo codes multiply sequentially rather than adding together.',
+    table: {
+      caption: 'Effective Discount of Stacked Coupons vs. Naive Addition',
+      headers: ['First Sale %', 'Extra Coupon %', 'True Combined Off', 'Price on $100'],
+      rows: [
+        ['20% off', '+10% extra', '28.0% total off', '$72.00'],
+        ['25% off', '+20% extra', '40.0% total off', '$60.00'],
+        ['30% off', '+15% extra', '40.5% total off', '$59.50'],
+        ['50% off', '+20% extra', '60.0% total off', '$40.00'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Retail checkout systems apply an extra coupon percentage against the already-discounted subtotal, which is why "30% off + extra 20% off" equals 44% total savings rather than 50%.',
+      'Toggle sales tax in CalcQuick to compare total out-the-door checkout cost across promotions.',
+    ],
+  },
+  'sales-tax-calculator': {
+    equation: 'Gross = Net × (1 + r)   |   Reverse Net = Gross ÷ (1 + r)',
+    equationNote: 'Divide tax-inclusive receipts by (1 + rate) instead of multiplying Gross × rate.',
+    table: {
+      caption: 'Forward vs. Reverse Tax Example on a $100.00 Base Item',
+      headers: ['Tax / VAT Rate', 'Pre-Tax Net', 'Tax Portion', 'Total Receipt'],
+      rows: [
+        ['5.00%', '$100.00', '$5.00', '$105.00'],
+        ['7.25%', '$100.00', '$7.25', '$107.25'],
+        ['8.25%', '$100.00', '$8.25', '$108.25'],
+        ['20.00% (VAT)', '$100.00', '$20.00', '$120.00'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Multiplying a tax-inclusive receipt total by 8% and subtracting yields $99.36 instead of $100.00 because the tax percentage was originally added on top of $100.00.',
+      'Use Reverse Tax mode anytime you need to record the exact pre-tax expense line for bookkeeping or VAT filings.',
+    ],
+  },
+  'image-size-reducer': {
+    equation: 'Target Bytes = Target KB × 1,024   (Binary Search Quality q ∈ [0.08, 0.96] + Auto Scaling)',
+    equationNote: 'CalcQuick runs multi-pass quality and dimension optimization locally until file size meets your exact KB cap.',
+    table: {
+      caption: 'Typical Portal Upload File Size Limits',
+      headers: ['Portal / Application Type', 'Common Limit', 'Recommended Output'],
+      rows: [
+        ['Government / Exam ID Photo', '20 KB – 50 KB', 'JPEG at 20K or 50K preset'],
+        ['Passport & Visa Forms', '50 KB – 200 KB', 'JPEG at 100K preset'],
+        ['Job Resume / Avatar', '100 KB – 500 KB', 'JPEG or WebP at 200K preset'],
+        ['E-Commerce Product Page', '< 150 KB', 'WebP for crisp edges & speed'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Online application forms often reject photos that exceed strict 20 KB, 50 KB, or 100 KB limits while still requiring sharp legibility.',
+      'If hitting a strict limit like 20 KB requires softer compression than full resolution allows, CalcQuick gradually scales pixel dimensions downward automatically while keeping aspect ratio intact.',
+    ],
+  },
+  'audio-converter': {
+    equation: 'Uncompressed PCM Bitrate = Sample Rate × Bit Depth × Channels   (44,100 × 16 × 2 = 1,411.2 kbps)',
+    equationNote: 'MP3 psychoacoustic encoding reduces 1,411 kbps WAV streams by 75%–95% with minimal perceived loss.',
+    table: {
+      caption: 'Recommended MP3 Bitrates by Recording Type',
+      headers: ['Content Type', 'Bitrate & Channels', 'Approx. Size / Min', 'Use Case'],
+      rows: [
+        ['Spoken Voice / Podcast', '64–96 kbps Mono', '480–720 KB/min', 'Lectures, voice notes, audiobooks'],
+        ['General Web Music', '128–192 kbps Stereo', '0.96–1.44 MB/min', 'Balanced clarity & fast downloads'],
+        ['Archival / Critical Listening', '320 kbps Stereo', '2.40 MB/min', 'Highest standard CBR MP3 fidelity'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Converting uncompressed PCM WAV files to MP3 locally lets you shrink huge studio exports for email, podcasts, or LMS platforms without uploading private audio.',
+      'When speech recordings only use one microphone, checking "Mix down to Mono" doubles encoding efficiency cleanly.',
+    ],
+  },
 };
 
 export const CATEGORY_REFERENCE_BY_ID: Record<string, ReferenceTableSpec> = {

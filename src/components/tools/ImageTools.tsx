@@ -107,6 +107,7 @@ async function compressToTargetBytes(
 
 interface CompressedEntry {
   id: string;
+  sourceFile: File;
   originalName: string;
   outputName: string;
   originalSize: number;
@@ -115,6 +116,62 @@ interface CompressedEntry {
   height: number;
   previewUrl: string;
   blob: Blob;
+}
+
+interface CompressSettings {
+  compressMode: 'quality' | 'targetKb';
+  quality: number;
+  targetKb: string;
+  format: 'image/webp' | 'image/jpeg' | 'image/png';
+  maxWidth: string;
+}
+
+async function compressSingleFile(file: File, s: CompressSettings): Promise<CompressedEntry> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error(`Unsupported file "${file.name}". Please upload JPG, PNG, or WebP images.`);
+  }
+  const limitW = Math.max(0, Number(s.maxWidth) || 0);
+  const targetBytes = Math.max(4, Number(s.targetKb) || 100) * 1024;
+  const effectiveFmt: 'image/webp' | 'image/jpeg' | 'image/png' =
+    s.compressMode === 'targetKb' && s.format === 'image/png' ? 'image/webp' : s.format;
+
+  const img = await loadImageElement(file);
+  let targetW = img.naturalWidth;
+  let targetH = img.naturalHeight;
+  let blob: Blob;
+
+  if (s.compressMode === 'targetKb') {
+    const out = await compressToTargetBytes(
+      img,
+      targetBytes,
+      effectiveFmt === 'image/jpeg' ? 'image/jpeg' : 'image/webp',
+      limitW
+    );
+    blob = out.blob;
+    targetW = out.width;
+    targetH = out.height;
+  } else {
+    if (limitW > 0 && targetW > limitW) {
+      targetH = Math.round((targetH * limitW) / targetW);
+      targetW = limitW;
+    }
+    blob = await renderScaledBlob(img, targetW, targetH, effectiveFmt, s.quality / 100);
+  }
+
+  const ext = effectiveFmt === 'image/webp' ? 'webp' : effectiveFmt === 'image/jpeg' ? 'jpg' : 'png';
+  const baseName = file.name.replace(/\.[^.]+$/, '');
+  return {
+    id: `${file.name}-${Date.now()}-${Math.random()}`,
+    sourceFile: file,
+    originalName: file.name,
+    outputName: `${baseName}-${s.compressMode === 'targetKb' ? `${s.targetKb}kb` : 'compressed'}.${ext}`,
+    originalSize: file.size,
+    compressedSize: blob.size,
+    width: targetW,
+    height: targetH,
+    previewUrl: URL.createObjectURL(blob),
+    blob,
+  };
 }
 
 export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTargetMode?: boolean }) {
@@ -130,57 +187,29 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
   const [items, setItems] = useState<CompressedEntry[]>([]);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const itemsRef = useRef<CompressedEntry[]>([]);
+  itemsRef.current = items;
 
-  const processFiles = async (files: FileList | File[]) => {
+  useEffect(() => {
+    return () => {
+      itemsRef.current.forEach((it) => URL.revokeObjectURL(it.previewUrl));
+    };
+  }, []);
+
+  const processFiles = async (files: FileList | File[], overrides?: Partial<CompressSettings>) => {
     setError(null);
     setProcessing(true);
+    const settings: CompressSettings = {
+      compressMode: overrides?.compressMode ?? compressMode,
+      quality: overrides?.quality ?? quality,
+      targetKb: overrides?.targetKb ?? targetKb,
+      format: overrides?.format ?? format,
+      maxWidth: overrides?.maxWidth ?? maxWidth,
+    };
     try {
       const next: CompressedEntry[] = [];
-      const limitW = Math.max(0, Number(maxWidth) || 0);
-      const targetBytes = Math.max(4, Number(targetKb) || 100) * 1024;
-      const effectiveFmt: 'image/webp' | 'image/jpeg' | 'image/png' =
-        compressMode === 'targetKb' && format === 'image/png' ? 'image/webp' : format;
-
       for (const file of Array.from(files)) {
-        if (!file.type.startsWith('image/')) {
-          throw new Error(`Unsupported file "${file.name}". Please upload JPG, PNG, or WebP images.`);
-        }
-        const img = await loadImageElement(file);
-        let targetW = img.naturalWidth;
-        let targetH = img.naturalHeight;
-        let blob: Blob;
-
-        if (compressMode === 'targetKb') {
-          const out = await compressToTargetBytes(
-            img,
-            targetBytes,
-            effectiveFmt === 'image/jpeg' ? 'image/jpeg' : 'image/webp',
-            limitW
-          );
-          blob = out.blob;
-          targetW = out.width;
-          targetH = out.height;
-        } else {
-          if (limitW > 0 && targetW > limitW) {
-            targetH = Math.round((targetH * limitW) / targetW);
-            targetW = limitW;
-          }
-          blob = await renderScaledBlob(img, targetW, targetH, effectiveFmt, quality / 100);
-        }
-
-        const ext = effectiveFmt === 'image/webp' ? 'webp' : effectiveFmt === 'image/jpeg' ? 'jpg' : 'png';
-        const baseName = file.name.replace(/\.[^.]+$/, '');
-        next.push({
-          id: `${file.name}-${Date.now()}-${Math.random()}`,
-          originalName: file.name,
-          outputName: `${baseName}-${compressMode === 'targetKb' ? `${targetKb}kb` : 'compressed'}.${ext}`,
-          originalSize: file.size,
-          compressedSize: blob.size,
-          width: targetW,
-          height: targetH,
-          previewUrl: URL.createObjectURL(blob),
-          blob,
-        });
+        next.push(await compressSingleFile(file, settings));
       }
       setItems((prev) => [...next, ...prev]);
     } catch (err) {
@@ -188,6 +217,36 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
     } finally {
       setProcessing(false);
     }
+  };
+
+  const reprocessExisting = async (overrides?: Partial<CompressSettings>) => {
+    const current = itemsRef.current;
+    if (current.length === 0) return;
+    setError(null);
+    setProcessing(true);
+    const settings: CompressSettings = {
+      compressMode: overrides?.compressMode ?? compressMode,
+      quality: overrides?.quality ?? quality,
+      targetKb: overrides?.targetKb ?? targetKb,
+      format: overrides?.format ?? format,
+      maxWidth: overrides?.maxWidth ?? maxWidth,
+    };
+    try {
+      const rebuilt = await Promise.all(
+        current.map((entry) => compressSingleFile(entry.sourceFile, settings))
+      );
+      current.forEach((entry) => URL.revokeObjectURL(entry.previewUrl));
+      setItems(rebuilt);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to re-compress images');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const clearAll = () => {
+    items.forEach((it) => URL.revokeObjectURL(it.previewUrl));
+    setItems([]);
   };
 
   const downloadZip = async () => {
@@ -205,11 +264,14 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <button
             type="button"
-            onClick={() => setCompressMode('quality')}
+            onClick={() => {
+              setCompressMode('quality');
+              if (items.length > 0) reprocessExisting({ compressMode: 'quality' });
+            }}
             className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${
               compressMode === 'quality' ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'
             }`}
@@ -219,8 +281,10 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
           <button
             type="button"
             onClick={() => {
+              const nextFmt = format === 'image/png' ? 'image/jpeg' : format;
               setCompressMode('targetKb');
               if (format === 'image/png') setFormat('image/jpeg');
+              if (items.length > 0) reprocessExisting({ compressMode: 'targetKb', format: nextFmt });
             }}
             className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${
               compressMode === 'targetKb' ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'
@@ -229,6 +293,16 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
             Exact Target Size (KB)
           </button>
         </div>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => reprocessExisting()}
+            disabled={processing}
+            className="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
+          >
+            {processing ? 'Updating...' : 'Re-apply Settings'}
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -244,25 +318,44 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
             <label htmlFor="img-targetkb" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               Max Target Size (KB)
             </label>
-            <div className="flex gap-1.5">
-              <input id="img-targetkb" type="number" min="5" max="10240" value={targetKb} onChange={(e) => setTargetKb(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
-              {[20, 50, 100, 200].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setTargetKb(String(preset))}
-                  className="px-2 h-10 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
-                >
-                  {preset}K
-                </button>
-              ))}
+            <div className="flex flex-wrap gap-1.5">
+              <input id="img-targetkb" type="number" min="5" max="10240" value={targetKb} onChange={(e) => setTargetKb(e.target.value)} className="w-24 min-w-[5.5rem] flex-1 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
+              <div className="flex gap-1.5">
+                {[20, 50, 100, 200].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      const nextKb = String(preset);
+                      setTargetKb(nextKb);
+                      if (items.length > 0) reprocessExisting({ targetKb: nextKb });
+                    }}
+                    className={`px-2.5 h-10 rounded-lg border text-xs font-mono cursor-pointer shrink-0 ${
+                      targetKb === String(preset)
+                        ? 'bg-[#003366] text-white border-[#003366] dark:bg-emerald-600 dark:border-emerald-600'
+                        : 'border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {preset}K
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
         <div>
           <label htmlFor="img-fmt" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Output Format</label>
-          <select id="img-fmt" value={format} onChange={(e) => setFormat(e.target.value as typeof format)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+          <select
+            id="img-fmt"
+            value={format}
+            onChange={(e) => {
+              const nextFmt = e.target.value as typeof format;
+              setFormat(nextFmt);
+              if (items.length > 0) reprocessExisting({ format: nextFmt });
+            }}
+            className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+          >
             <option value="image/webp">WebP (Smallest &amp; Alpha)</option>
             <option value="image/jpeg">JPEG (Universal forms)</option>
             {compressMode === 'quality' && <option value="image/png">PNG (Lossless)</option>}
@@ -318,7 +411,7 @@ export function ImageCompressorTool({ defaultTargetMode = false }: { defaultTarg
                   <span>Download All (ZIP)</span>
                 </button>
               )}
-              <button type="button" onClick={() => setItems([])} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">
+              <button type="button" onClick={clearAll} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">
                 Clear
               </button>
             </div>
@@ -410,6 +503,7 @@ function traceCropShapePath(ctx: CanvasRenderingContext2D, shape: CropShape, w: 
 
 export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'convert' | 'rotate' }) {
   const [sourceFile, setSourceFile] = useState<File | null>(null);
+  const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const [width, setWidth] = useState('800');
   const [height, setHeight] = useState('600');
@@ -427,10 +521,20 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
   const [cropH, setCropH] = useState(450);
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
   const [outputSize, setOutputSize] = useState<number>(0);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  const outputUrlRef = useRef<string | null>(null);
+  outputUrlRef.current = outputUrl;
+
+  useEffect(() => {
+    return () => {
+      if (outputUrlRef.current) URL.revokeObjectURL(outputUrlRef.current);
+    };
+  }, []);
 
   const handleLoad = async (file: File) => {
     setSourceFile(file);
     const img = await loadImageElement(file);
+    setSourceImg(img);
     setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
     setWidth(String(img.naturalWidth));
     setHeight(String(img.naturalHeight));
@@ -440,8 +544,52 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
     setCropY(Math.round((img.naturalHeight - sq) / 2));
     setCropW(sq);
     setCropH(sq);
+    if (outputUrlRef.current) URL.revokeObjectURL(outputUrlRef.current);
     setOutputUrl(null);
   };
+
+  useEffect(() => {
+    if (mode !== 'crop' || !sourceImg || !previewCanvasRef.current || !naturalSize.w) return;
+    const canvas = previewCanvasRef.current;
+    const maxW = 540;
+    const maxH = 260;
+    const scale = Math.min(maxW / naturalSize.w, maxH / naturalSize.h, 1);
+    canvas.width = Math.max(1, Math.round(naturalSize.w * scale));
+    canvas.height = Math.max(1, Math.round(naturalSize.h * scale));
+    const ctx = canvas.getContext('2d')!;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Draw dimmed full source image
+    ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw crisp active crop shape mask in full brightness
+    const sx = Math.max(0, Math.min(naturalSize.w - 1, cropX));
+    const sy = Math.max(0, Math.min(naturalSize.h - 1, cropY));
+    const cw = Math.max(1, Math.min(naturalSize.w - sx, cropW));
+    const ch = Math.max(1, Math.min(naturalSize.h - sy, cropH));
+    const dx = sx * scale;
+    const dy = sy * scale;
+    const dw = cw * scale;
+    const dh = ch * scale;
+
+    ctx.save();
+    ctx.translate(dx, dy);
+    traceCropShapePath(ctx, cropShape, dw, dh, roundRadiusPct);
+    ctx.save();
+    ctx.clip();
+    ctx.translate(-dx, -dy);
+    ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    traceCropShapePath(ctx, cropShape, dw, dh, roundRadiusPct);
+    ctx.stroke();
+    ctx.restore();
+  }, [mode, sourceImg, naturalSize, cropShape, roundRadiusPct, cropX, cropY, cropW, cropH]);
 
   const applyTransform = async () => {
     if (!sourceFile) return;
@@ -645,6 +793,31 @@ export function ImageTransformTool({ mode }: { mode: 'resize' | 'crop' | 'conver
                 </div>
               </div>
 
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                  <span>Live Shape &amp; Framing Preview</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cw = Math.min(cropW, naturalSize.w);
+                      const ch = Math.min(cropH, naturalSize.h);
+                      setCropX(Math.max(0, Math.round((naturalSize.w - cw) / 2)));
+                      setCropY(Math.max(0, Math.round((naturalSize.h - ch) / 2)));
+                    }}
+                    className="text-blue-600 dark:text-emerald-400 hover:underline font-medium cursor-pointer"
+                  >
+                    Center Crop
+                  </button>
+                </div>
+                <div className="p-3 rounded-lg bg-[repeating-conic-gradient(#e2e8f0_0%_25%,_transparent_0%_50%)] dark:bg-[repeating-conic-gradient(#1e293b_0%_25%,_transparent_0%_50%)] bg-[length:14px_14px] flex justify-center border border-slate-200 dark:border-slate-700">
+                  <canvas
+                    ref={previewCanvasRef}
+                    data-testid="image-crop-preview"
+                    className="max-w-full max-h-64 rounded"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <label htmlFor="crop-x" className="block text-xs text-slate-500 mb-1">X Offset</label>
@@ -733,11 +906,20 @@ export function ImageFiltersTool() {
   const [format, setFormat] = useState<'image/png' | 'image/jpeg' | 'image/webp'>('image/png');
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const downloadUrlRef = useRef<string | null>(null);
+  downloadUrlRef.current = downloadUrl;
+
+  useEffect(() => {
+    return () => {
+      if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current);
+    };
+  }, []);
 
   const loadSource = async (f: File) => {
     const img = await loadImageElement(f);
     setSourceFile(f);
     setImgEl(img);
+    if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current);
     setDownloadUrl(null);
   };
 
@@ -750,11 +932,16 @@ export function ImageFiltersTool() {
     ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%) grayscale(${grayscale}%) sepia(${sepia}%) blur(${blur}px)`;
     ctx.drawImage(imgEl, 0, 0);
     ctx.filter = 'none';
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-      setDownloadUrl(URL.createObjectURL(blob));
-    }, format, 0.92);
+
+    const timer = window.setTimeout(() => {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current);
+        setDownloadUrl(URL.createObjectURL(blob));
+      }, format, 0.92);
+    }, 180);
+
+    return () => window.clearTimeout(timer);
   }, [imgEl, brightness, contrast, saturate, grayscale, sepia, blur, format]);
 
   return (

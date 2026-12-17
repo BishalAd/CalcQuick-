@@ -8,6 +8,8 @@ export interface PageSeoMeta {
   title: string;
   description: string;
   canonicalPath: string;
+  keywords?: string[];
+  ogImage?: string;
   noindex?: boolean;
   ogType?: 'website' | 'article';
   breadcrumbs?: Array<{ name: string; path: string }>;
@@ -27,18 +29,28 @@ function setMetaTag(selector: string, attr: 'name' | 'property', key: string, co
 export function applyPageMeta(meta: PageSeoMeta) {
   const normalizedPath = meta.canonicalPath === '/' ? '/' : meta.canonicalPath.replace(/\/+$/, '');
   const canonicalUrl = `${SITE_ORIGIN}${normalizedPath}`;
+  const ogImageUrl = meta.ogImage
+    ? meta.ogImage.startsWith('http')
+      ? meta.ogImage
+      : `${SITE_ORIGIN}${meta.ogImage}`
+    : `${SITE_ORIGIN}/og-card.jpg`;
 
   document.title = meta.title;
   setMetaTag('meta[name="description"]', 'name', 'description', meta.description);
+  if (meta.keywords && meta.keywords.length > 0) {
+    setMetaTag('meta[name="keywords"]', 'name', 'keywords', meta.keywords.join(', '));
+  }
   setMetaTag('meta[name="robots"]', 'name', 'robots', meta.noindex ? 'noindex, follow' : 'index, follow');
 
   setMetaTag('meta[property="og:type"]', 'property', 'og:type', meta.ogType ?? 'website');
   setMetaTag('meta[property="og:title"]', 'property', 'og:title', meta.title);
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.description);
   setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
 
   setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
   setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
+  setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImageUrl);
 
   let canonical = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
   if (!canonical) {

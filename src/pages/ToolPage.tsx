@@ -20,10 +20,11 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
       title: tool.seoTitle,
       description: tool.seoDescription,
       canonicalPath: tool.path,
+      keywords: tool.keywords,
       breadcrumbs: [
         { name: 'Home', path: '/' },
         { name: sectionLabel, path: sectionPath },
-        ...(category ? [{ name: category.name, path: category.path }] : []),
+        ...(category && category.path !== tool.path ? [{ name: category.name, path: category.path }] : []),
         { name: tool.name, path: tool.path },
       ],
       jsonLdExtra: [
@@ -72,7 +73,7 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
       <Breadcrumbs
         items={[
           { label: sectionLabel, href: sectionPath },
-          ...(category ? [{ label: category.name, href: category.path }] : []),
+          ...(category && category.path !== tool.path ? [{ label: category.name, href: category.path }] : []),
           { label: tool.name },
         ]}
       />

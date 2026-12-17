@@ -9,10 +9,12 @@ const POPULAR_TERMS = ['Scientific', 'Mortgage', 'BMI', 'Image Compressor', 'PDF
 export function ToolSearchBar({
   placeholder = 'Search calculators & tools (mortgage, auto loan, BMI, PDF, sin)...',
   compact = false,
+  centered = false,
   inputId = 'global-tool-search',
 }: {
   placeholder?: string;
   compact?: boolean;
+  centered?: boolean;
   inputId?: string;
 }) {
   const [query, setQuery] = useState('');
@@ -75,7 +77,11 @@ export function ToolSearchBar({
 
       {/* Popular quick search terms (hidden in compact sidebar mode) */}
       {!compact && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+        <div
+          className={`mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400 ${
+            centered ? 'justify-center' : ''
+          }`}
+        >
           <span>Quick lookup:</span>
           {POPULAR_TERMS.map((term) => (
             <button

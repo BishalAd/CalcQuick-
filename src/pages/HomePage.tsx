@@ -143,7 +143,7 @@ export function HomePage() {
               Fast calculators for math, finance, and health plus private browser tools for PDFs, images, audio, and code—with zero sign-up.
             </p>
             <div className="pt-1 max-w-xl mx-auto text-left">
-              <ToolSearchBar placeholder="Search calculators & tools..." />
+              <ToolSearchBar centered placeholder="Search calculators & tools..." />
             </div>
           </div>
         </div>

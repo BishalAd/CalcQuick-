@@ -17,6 +17,9 @@ function playChime() {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.6);
+    window.setTimeout(() => {
+      ctx.close().catch(() => {});
+    }, 750);
   } catch {
     // ignore audio block
   }

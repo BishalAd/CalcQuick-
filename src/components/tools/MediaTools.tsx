@@ -28,6 +28,20 @@ export function AudioToolsView() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const srcNodeRef = useRef<AudioBufferSourceNode | null>(null);
+  const exportUrlRef = useRef<string | null>(null);
+  exportUrlRef.current = exportUrl;
+
+  useEffect(() => {
+    return () => {
+      try {
+        srcNodeRef.current?.stop();
+      } catch {
+        // ignore already stopped
+      }
+      ctxRef.current?.close().catch(() => {});
+      if (exportUrlRef.current) URL.revokeObjectURL(exportUrlRef.current);
+    };
+  }, []);
 
   const drawWaveform = (buf: AudioBuffer) => {
     const canvas = canvasRef.current;

@@ -98,6 +98,7 @@ export function ArticleDetailPage({ article }: { article: ArticleDef }) {
       description: article.summary,
       canonicalPath: article.path,
       ogType: 'article',
+      ogImage: article.image,
       breadcrumbs: [
         { name: 'Home', path: '/' },
         { name: 'Blog', path: '/blog' },
