@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { CATEGORIES } from '../data/categories';
 import { TOOLS_REGISTRY } from '../data/toolsRegistry';
 import { ARTICLES } from '../data/articles';
 import { Link } from '../context/RouterContext';
 import { applyPageMeta } from '../lib/seo';
+import { getCategoryIcon } from '../lib/categoryIcons';
 
 interface StaticContentConfig {
   path: string;
@@ -286,17 +288,19 @@ export function HtmlSitemapPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {CATEGORIES.map((cat) => {
           const catTools = TOOLS_REGISTRY.filter((t) => t.categoryId === cat.id);
+          const CatIcon = getCategoryIcon(cat.id);
           return (
             <section key={cat.id} className="space-y-2.5">
-              <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
-                <Link href={cat.path} className="hover:text-blue-600 dark:hover:text-blue-400">
+              <h2 className="font-display text-base font-bold text-slate-950 dark:text-white flex items-center gap-2">
+                <CatIcon className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <Link href={cat.path} className="hover:text-[#23832b] dark:hover:text-emerald-400">
                   {cat.name}
                 </Link>
               </h2>
               <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-400">
                 {catTools.map((t) => (
                   <li key={t.id}>
-                    <Link href={t.path} className="hover:text-blue-600 dark:hover:text-blue-400">
+                    <Link href={t.path} className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">
                       {t.name}
                     </Link>
                   </li>
@@ -307,14 +311,15 @@ export function HtmlSitemapPage() {
         })}
 
         <section className="space-y-2.5">
-          <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
-            Editorial &amp; Guides
+          <h2 className="font-display text-base font-bold text-slate-950 dark:text-white flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <span>Editorial &amp; Guides</span>
           </h2>
           <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-400">
-            <li><Link href="/blog" className="hover:text-blue-600">Blog</Link></li>
-            <li><Link href="/guides" className="hover:text-blue-600">Guides</Link></li>
+            <li><Link href="/blog" className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">Blog</Link></li>
+            <li><Link href="/guides" className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">Guides</Link></li>
             {ARTICLES.map((a) => (
-              <li key={a.slug}><Link href={a.path} className="hover:text-blue-600">{a.title}</Link></li>
+              <li key={a.slug}><Link href={a.path} className="hover:text-[#003366] dark:hover:text-emerald-400 hover:underline">{a.title}</Link></li>
             ))}
           </ul>
         </section>

@@ -1,4 +1,16 @@
 import { useEffect } from 'react';
+import {
+  AlertTriangle,
+  BookOpen,
+  HelpCircle,
+  Info,
+  Layers,
+  Lightbulb,
+  ListChecks,
+  ShieldAlert,
+  Sigma,
+  Users,
+} from 'lucide-react';
 import { ToolDef, TOOLS_REGISTRY, TOOL_BY_ID } from '../data/toolsRegistry';
 import { CATEGORIES, CATEGORY_BY_ID } from '../data/categories';
 import { getDeepReferenceForTool } from '../data/toolReferenceContent';
@@ -9,6 +21,7 @@ import { FaqAccordion } from '../components/FaqAccordion';
 import { AdSlot } from '../components/AdSlot';
 import { Link } from '../context/RouterContext';
 import { applyPageMeta } from '../lib/seo';
+import { getCategoryIcon } from '../lib/categoryIcons';
 
 export function ToolPage({ tool }: { tool: ToolDef }) {
   const category = CATEGORY_BY_ID[tool.categoryId];
@@ -82,9 +95,19 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
         {/* MAIN COLUMN: Tool Surface + Formal Reference & Editorial Guides */}
         <div className="lg:col-span-8 space-y-8 min-w-0">
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#003366] dark:text-white text-balance">
-              {tool.name}
-            </h1>
+            <div className="flex items-center gap-3">
+              {(() => {
+                const ToolCatIcon = getCategoryIcon(tool.categoryId);
+                return (
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#E7EFF6] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#003366] dark:text-emerald-400 shrink-0">
+                    <ToolCatIcon className="w-4.5 h-4.5" aria-hidden="true" />
+                  </span>
+                );
+              })()}
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#003366] dark:text-white text-balance">
+                {tool.name}
+              </h1>
+            </div>
             <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {tool.shortDesc}
             </p>
@@ -96,10 +119,13 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
           </div>
 
           {(isHealth || isFinance) && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/60 px-5 py-3.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              {isHealth
-                ? 'Health Estimate Notice: Outputs are calculated from published clinical formulas for informational purposes only and do not constitute medical diagnosis or treatment advice. Consult a qualified physician or dietitian.'
-                : 'Financial Estimate Notice: Outputs are mathematical estimates based on user-entered rates and terms. Actual lender APRs, closing fees, taxes, and market returns vary; verify final figures with a licensed financial institution or advisor.'}
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/60 px-5 py-3.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400 flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-[#003366] dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                {isHealth
+                  ? 'Health Estimate Notice: Outputs are calculated from published clinical formulas for informational purposes only and do not constitute medical diagnosis or treatment advice. Consult a qualified physician or dietitian.'
+                  : 'Financial Estimate Notice: Outputs are mathematical estimates based on user-entered rates and terms. Actual lender APRs, closing fees, taxes, and market returns vary; verify final figures with a licensed financial institution or advisor.'}
+              </span>
             </div>
           )}
 
@@ -110,8 +136,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
             <section className="space-y-5 pt-2">
               {deepRef.equation && (
                 <div className="rounded-xl border border-[#C6DFB8] dark:border-emerald-900/60 bg-[#F3F8EF] dark:bg-emerald-950/25 p-4 sm:p-5 space-y-1.5">
-                  <div className="text-xs font-semibold text-[#23832b] dark:text-emerald-400">
-                    Standard Formula
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#23832b] dark:text-emerald-400">
+                    <Sigma className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Standard Formula</span>
                   </div>
                   <div className="font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-emerald-100 break-words">
                     {deepRef.equation}
@@ -171,8 +198,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
           <article className="space-y-8 border-t border-slate-200 dark:border-slate-800 pt-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <section className="space-y-2">
-                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                  What This Tool Does
+                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                  <span>What This Tool Does</span>
                 </h2>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {tool.editorial.whatItDoes}
@@ -180,8 +208,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                  Who Needs It
+                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white flex items-center gap-2">
+                  <Users className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                  <span>Who Needs It</span>
                 </h2>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {tool.editorial.whoNeedsIt}
@@ -190,8 +219,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
             </div>
 
             <section className="space-y-3">
-              <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                How to Use {tool.name}
+              <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white flex items-center gap-2">
+                <ListChecks className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>How to Use {tool.name}</span>
               </h2>
               <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
                 {tool.editorial.howToUse.map((step, i) => (
@@ -202,8 +232,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <section className="space-y-2">
-                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                  Formula &amp; Methodology
+                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white flex items-center gap-2">
+                  <Sigma className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                  <span>Formula &amp; Methodology</span>
                 </h2>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {tool.editorial.methodology}
@@ -211,8 +242,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                  Worked Example
+                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white flex items-center gap-2">
+                  <Lightbulb className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                  <span>Worked Example</span>
                 </h2>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {tool.editorial.workedExample}
@@ -220,8 +252,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                  Common Mistakes to Avoid
+                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                  <span>Common Mistakes to Avoid</span>
                 </h2>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {tool.editorial.commonMistakes}
@@ -229,8 +262,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                  Known Limitations
+                <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+                  <span>Known Limitations</span>
                 </h2>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {tool.editorial.limitations}
@@ -240,8 +274,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
 
             {tool.editorial.faqs.length > 0 && (
               <section className="space-y-4">
-                <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">
-                  Frequently Asked Questions
+                <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white flex items-center gap-2">
+                  <HelpCircle className="w-5 h-5 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                  <span>Frequently Asked Questions</span>
                 </h2>
                 <FaqAccordion items={tool.editorial.faqs} />
               </section>
@@ -294,22 +329,27 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
           )}
 
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1624] overflow-hidden">
-            <div className="bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800">
+            <div className="bg-slate-100 dark:bg-slate-800/80 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#003366] dark:text-emerald-400 shrink-0" aria-hidden="true" />
               <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
                 Explore All Directories
               </h2>
             </div>
             <ul className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2 sm:gap-y-1.5 text-sm sm:text-[13px]">
-              {CATEGORIES.slice(0, 8).map((cat) => (
-                <li key={cat.id}>
-                  <Link
-                    href={cat.path}
-                    className="text-[#003366] dark:text-slate-300 hover:text-[#23832b] dark:hover:text-emerald-400 hover:underline"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
+              {CATEGORIES.slice(0, 8).map((cat) => {
+                const CatIcon = getCategoryIcon(cat.id);
+                return (
+                  <li key={cat.id}>
+                    <Link
+                      href={cat.path}
+                      className="inline-flex items-center gap-1.5 text-[#003366] dark:text-slate-300 hover:text-[#23832b] dark:hover:text-emerald-400 hover:underline"
+                    >
+                      <CatIcon className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
+                      <span>{cat.name}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
             <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 text-xs">
               <Link href="/sitemap" className="font-medium text-[#003366] dark:text-emerald-400 hover:underline">

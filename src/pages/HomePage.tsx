@@ -1,5 +1,22 @@
 import { useEffect } from 'react';
-import { ArrowRight, Calculator, ShieldCheck, Zap, Smartphone, Eye, BookOpen } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  Code2,
+  Eye,
+  FileSignature,
+  HeartPulse,
+  HelpCircle,
+  Image as ImageIcon,
+  Landmark,
+  ShieldCheck,
+  Sigma,
+  Smartphone,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { ScientificCalculator } from '../components/ScientificCalculator';
 import { ToolSearchBar } from '../components/ToolSearchBar';
 import { FaqAccordion } from '../components/FaqAccordion';
@@ -9,6 +26,7 @@ import { CATEGORY_REFERENCE_BY_ID, TOOL_DEEP_REFERENCE_BY_ID } from '../data/too
 import { ARTICLES } from '../data/articles';
 import { Link } from '../context/RouterContext';
 import { applyPageMeta } from '../lib/seo';
+import { getArticleCategoryIcon } from '../lib/categoryIcons';
 
 const HOME_FAQS = [
   {
@@ -145,6 +163,47 @@ export function HomePage() {
             <div className="pt-1 max-w-xl mx-auto text-left">
               <ToolSearchBar centered placeholder="Search calculators & tools..." />
             </div>
+            <div className="pt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <Link
+                href="/calculators/mortgage-calculator"
+                className="inline-flex items-center gap-1 hover:text-[#003366] dark:hover:text-emerald-400 hover:underline"
+              >
+                <Landmark className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                <span>Mortgage</span>
+              </Link>
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+              <Link
+                href="/calculators/bmi-calculator"
+                className="inline-flex items-center gap-1 hover:text-[#003366] dark:hover:text-emerald-400 hover:underline"
+              >
+                <HeartPulse className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                <span>BMI</span>
+              </Link>
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+              <Link
+                href="/tools/background-remover"
+                className="inline-flex items-center gap-1 hover:text-[#003366] dark:hover:text-emerald-400 hover:underline"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                <span>BG Remover</span>
+              </Link>
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+              <Link
+                href="/tools/pdf-signer"
+                className="inline-flex items-center gap-1 hover:text-[#003366] dark:hover:text-emerald-400 hover:underline"
+              >
+                <FileSignature className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                <span>Sign PDF</span>
+              </Link>
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+              <Link
+                href="/tools/json-formatter"
+                className="inline-flex items-center gap-1 hover:text-[#003366] dark:hover:text-emerald-400 hover:underline"
+              >
+                <Code2 className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                <span>JSON Formatter</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -266,8 +325,9 @@ export function HomePage() {
               </div>
               <div className="space-y-4 text-sm">
                 <div>
-                  <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                    Image, PDF, Audio &amp; Video
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                    <span>Image, PDF, Audio &amp; Video</span>
                   </div>
                   <ul className="space-y-1.5">
                     {fileMediaTools.map((tool) => (
@@ -284,8 +344,9 @@ export function HomePage() {
                 </div>
 
                 <div>
-                  <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                    Developer &amp; Text
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                    <Code2 className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                    <span>Developer &amp; Text</span>
                   </div>
                   <ul className="space-y-1.5">
                     {devTextTools.map((tool) => (
@@ -302,8 +363,9 @@ export function HomePage() {
                 </div>
 
                 <div>
-                  <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                    Converters &amp; Generators
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                    <ArrowLeftRight className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
+                    <span>Converters &amp; Generators</span>
                   </div>
                   <ul className="space-y-1.5">
                     {converterGenTools.map((tool) => (
@@ -340,8 +402,9 @@ export function HomePage() {
         {/* STANDARD FORMULAS & CLINICAL BENCHMARKS (Authentic Reference Standards) */}
         <section className="space-y-6">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
-              Core Formulas &amp; Clinical Standards
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <Sigma className="w-5 h-5 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <span>Core Formulas &amp; Clinical Standards</span>
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Published mathematical equations and international classification ranges behind CalcQuick tools.
@@ -430,8 +493,9 @@ export function HomePage() {
         <section className="space-y-6">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
-                Formula Guides &amp; Documentation
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+                <BookOpen className="w-5 h-5 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>Formula Guides &amp; Documentation</span>
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 Fact-checked explanations of equations, file formats, and calculation pitfalls.
@@ -443,40 +507,45 @@ export function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredArticles.map((art) => (
-              <Link
-                key={art.slug}
-                href={art.path}
-                className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-[#003366] dark:hover:border-emerald-500 transition-colors flex flex-col"
-              >
-                {art.image && (
-                  <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <img
-                      src={art.image}
-                      alt={art.imageAlt ?? art.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
-                    />
-                  </div>
-                )}
-                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-                  <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {art.category} · {art.readTime}
+            {featuredArticles.map((art) => {
+              const ArtIcon = getArticleCategoryIcon(art.category);
+              return (
+                <Link
+                  key={art.slug}
+                  href={art.path}
+                  className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-[#003366] dark:hover:border-emerald-500 transition-colors flex flex-col"
+                >
+                  {art.image && (
+                    <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <img
+                        src={art.image}
+                        alt={art.imageAlt ?? art.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                      />
                     </div>
-                    <h3 className="mt-1.5 font-display text-base font-semibold text-slate-950 dark:text-white group-hover:text-[#003366] dark:group-hover:text-emerald-400 leading-snug">
-                      {art.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
-                      {art.summary}
-                    </p>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        <ArtIcon className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                        <span>{art.category} · {art.readTime}</span>
+                      </div>
+                      <h3 className="mt-1.5 font-display text-base font-semibold text-slate-950 dark:text-white group-hover:text-[#003366] dark:group-hover:text-emerald-400 leading-snug">
+                        {art.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+                        {art.summary}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#23832b] dark:text-emerald-400">
+                      <span>Read guide</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
                   </div>
-                  <span className="text-xs font-medium text-[#23832b] dark:text-emerald-400">
-                    Read guide →
-                  </span>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </section>
 
@@ -542,8 +611,9 @@ export function HomePage() {
         {/* FREQUENTLY ASKED QUESTIONS */}
         <section className="space-y-5 max-w-4xl">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
-              Frequently Asked Questions
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <HelpCircle className="w-5 h-5 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <span>Frequently Asked Questions</span>
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Answers about calculation accuracy, browser privacy, and how CalcQuick operates.

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
+import { Calculator, Menu, X, Sun, Moon } from 'lucide-react';
 import { Link, useRouter } from '../context/RouterContext';
 import { useTheme } from '../context/ThemeContext';
+import { TOOLS_REGISTRY } from '../data/toolsRegistry';
 
 const PRIMARY_NAV = [
   { label: 'Calculators', href: '/calculators' },
@@ -10,6 +11,8 @@ const PRIMARY_NAV = [
   { label: 'Converters', href: '/tools/converters' },
   { label: 'Guides', href: '/guides' },
 ];
+
+const TOOL_BY_PATH = Object.fromEntries(TOOLS_REGISTRY.map((t) => [t.path, t]));
 
 export function Header() {
   const { path } = useRouter();
@@ -20,30 +23,39 @@ export function Header() {
   const ThemeIcon = isDark ? Sun : Moon;
   const themeActionLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 
+  const activeTool = TOOL_BY_PATH[path];
+
   const isNavActive = (href: string) => {
-    if (href === '/calculators') return path === '/calculators' || path.startsWith('/calculators/');
+    if (href === '/calculators') {
+      return path === '/calculators' || path.startsWith('/calculators/');
+    }
     if (href === '/tools/image-tools') {
       return (
+        path === '/tools' ||
         path.startsWith('/tools/image-') ||
         path.startsWith('/tools/pdf-') ||
-        path === '/tools'
+        path.startsWith('/tools/audio-') ||
+        path.startsWith('/tools/video-') ||
+        (activeTool != null &&
+          ['image-tools', 'pdf-tools', 'audio-tools', 'video-tools'].includes(activeTool.categoryId))
       );
     }
     if (href === '/tools/developer-tools') {
       return (
         path.startsWith('/tools/developer-') ||
-        path.startsWith('/tools/json-') ||
-        path.startsWith('/tools/base64-') ||
-        path.startsWith('/tools/url-') ||
-        path.startsWith('/tools/html-') ||
-        path.startsWith('/tools/uuid-') ||
         path.startsWith('/tools/text-') ||
-        path.startsWith('/tools/word-') ||
-        path.startsWith('/tools/character-')
+        (activeTool != null &&
+          ['developer-tools', 'text-tools'].includes(activeTool.categoryId))
       );
     }
     if (href === '/tools/converters') {
-      return path.startsWith('/tools/converters') || path.endsWith('-converter');
+      return (
+        path.startsWith('/tools/converters') ||
+        path.startsWith('/tools/generators') ||
+        path.startsWith('/tools/productivity-') ||
+        (activeTool != null &&
+          ['converters', 'generators', 'productivity-tools'].includes(activeTool.categoryId))
+      );
     }
     if (href === '/guides') {
       return path === '/guides' || path === '/blog' || path.startsWith('/blog/');
@@ -57,9 +69,12 @@ export function Header() {
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           href="/"
-          className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
+          className="inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
         >
-          CalcQuick
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white/10 border border-white/15 text-emerald-300 shrink-0">
+            <Calculator className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <span>CalcQuick</span>
         </Link>
 
         {/* Zone 2: Clean Single-Line Nav Links (5 links) */}

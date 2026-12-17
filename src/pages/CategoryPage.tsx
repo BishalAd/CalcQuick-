@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, Calculator, Layers, Search } from 'lucide-react';
 import { CATEGORIES, CATEGORY_BY_ID } from '../data/categories';
 import { TOOLS_REGISTRY, ToolDef } from '../data/toolsRegistry';
 import { CATEGORY_REFERENCE_BY_ID } from '../data/toolReferenceContent';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Link } from '../context/RouterContext';
 import { applyPageMeta } from '../lib/seo';
+import { getCategoryIcon } from '../lib/categoryIcons';
 
 const CATEGORY_SUBGROUPS: Record<string, Array<{ title: string; ids: string[] }>> = {
   'financial-calculators': [
@@ -43,29 +44,35 @@ const CATEGORY_SUBGROUPS: Record<string, Array<{ title: string; ids: string[] }>
 function ToolDirectoryGrid({ items }: { items: ToolDef[] }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {items.map((tool) => (
-        <Link
-          key={tool.id}
-          href={tool.path}
-          className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-[#003366] dark:hover:border-emerald-500 transition-colors flex flex-col justify-between gap-4"
-        >
-          <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">
-              {CATEGORY_BY_ID[tool.categoryId]?.name}
+      {items.map((tool) => {
+        const Icon = getCategoryIcon(tool.categoryId);
+        return (
+          <Link
+            key={tool.id}
+            href={tool.path}
+            className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-[#003366] dark:hover:border-emerald-500 transition-colors flex flex-col justify-between gap-4"
+          >
+            <div>
+              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 text-[#003366] dark:text-emerald-400 shrink-0">
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+                <span>{CATEGORY_BY_ID[tool.categoryId]?.name}</span>
+              </div>
+              <h3 className="font-display text-base font-semibold text-[#003366] dark:text-white group-hover:text-[#23832b] dark:group-hover:text-emerald-400">
+                {tool.name}
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                {tool.shortDesc}
+              </p>
             </div>
-            <h3 className="font-display text-base font-semibold text-[#003366] dark:text-white group-hover:text-[#23832b] dark:group-hover:text-emerald-400">
-              {tool.name}
-            </h3>
-            <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              {tool.shortDesc}
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#23832b] dark:text-emerald-400">
-            <span>Open calculator</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </div>
-        </Link>
-      ))}
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#23832b] dark:text-emerald-400">
+              <span>{tool.section === 'calculators' ? 'Open calculator' : 'Open tool'}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }
@@ -177,9 +184,19 @@ export function CategoryDirectoryPage({
               : [{ label: sectionLabel }]
           }
         />
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#003366] dark:text-white text-balance">
-          {category ? category.name : sectionLabel}
-        </h1>
+        <div className="flex items-center gap-3.5">
+          {(() => {
+            const HeaderIcon = category ? getCategoryIcon(category.id) : section === 'calculators' ? Calculator : Layers;
+            return (
+              <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#E7EFF6] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#003366] dark:text-emerald-400 shrink-0">
+                <HeaderIcon className="w-5 h-5" aria-hidden="true" />
+              </span>
+            );
+          })()}
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#003366] dark:text-white text-balance">
+            {category ? category.name : sectionLabel}
+          </h1>
+        </div>
         <p className="mt-3 text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
           {category
             ? category.intro
@@ -270,16 +287,26 @@ export function CategoryDirectoryPage({
           {category ? 'Related Categories' : `All ${sectionLabel} Categories`}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {relatedCategories.map((rc) => (
-            <Link
-              key={rc.id}
-              href={rc.path}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-[#003366] dark:hover:border-emerald-500 transition-colors"
-            >
-              <div className="font-display text-sm font-semibold text-slate-950 dark:text-white">{rc.name}</div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{rc.shortDesc}</div>
-            </Link>
-          ))}
+          {relatedCategories.map((rc) => {
+            const CatIcon = getCategoryIcon(rc.id);
+            return (
+              <Link
+                key={rc.id}
+                href={rc.path}
+                className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-[#003366] dark:hover:border-emerald-500 transition-colors"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#003366] dark:text-emerald-400 shrink-0">
+                    <CatIcon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="font-display text-sm font-semibold text-slate-950 dark:text-white group-hover:text-[#23832b] dark:group-hover:text-emerald-400">
+                    {rc.name}
+                  </div>
+                </div>
+                <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{rc.shortDesc}</div>
+              </Link>
+            );
+          })}
         </div>
       </section>
     </div>

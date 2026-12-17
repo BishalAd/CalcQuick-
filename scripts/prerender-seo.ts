@@ -219,10 +219,23 @@ function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
     .map((rt) => `<li><a href="${escapeAttr(rt.path)}">${escapeHtml(rt.name)}</a></li>`)
     .join('');
 
+  const takeawaysHtml =
+    article.keyTakeaways && article.keyTakeaways.length > 0
+      ? `<section><h2>Key Takeaways</h2><ul>${article.keyTakeaways.map((k) => `<li>${escapeHtml(k)}</li>`).join('')}</ul></section>`
+      : '';
+
+  const faqHtml =
+    article.faqs && article.faqs.length > 0
+      ? `<section><h2>Frequently Asked Questions</h2>${article.faqs
+          .map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`)
+          .join('')}</section>`
+      : '';
+
   const fallbackHtml = `<main><article>
   <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtml(article.title)}</span></nav>
   <h1>${escapeHtml(article.title)}</h1>
   <p>${escapeHtml(article.summary)}</p>
+  ${takeawaysHtml}
   ${article.sections
     .map(
       (sec) =>
@@ -231,35 +244,53 @@ function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
           .join('')}</section>`
     )
     .join('')}
+  ${faqHtml}
   ${relatedLinks ? `<aside><h2>Try Related Tools</h2><ul>${relatedLinks}</ul></aside>` : ''}
 </article></main>`;
 
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
+        { '@type': 'ListItem', position: 3, name: article.title, item: `${SITE_ORIGIN}${article.path}` },
+      ],
+    },
+    {
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: article.seoDescription || article.summary,
+      datePublished: article.publishedDate,
+      dateModified: article.updatedDate,
+      image: `${SITE_ORIGIN}${article.image || '/og-card.jpg'}`,
+      author: { '@type': 'Organization', name: article.author },
+    },
+  ];
+
+  if (article.faqs && article.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: article.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    });
+  }
+
   return {
     routePath: article.path,
-    title: `${article.title} | CalcQuick`,
-    description: article.summary,
-    keywords: [article.category.toLowerCase(), 'calcquick guide', ...article.relatedToolIds.map((id) => id.replace(/-/g, ' '))],
+    title: article.seoTitle || `${article.title} | CalcQuick`,
+    description: article.seoDescription || article.summary,
+    keywords: article.keywords || [
+      article.category.toLowerCase(),
+      'calcquick guide',
+      ...article.relatedToolIds.map((id) => id.replace(/-/g, ' ')),
+    ],
     ogType: 'article',
     ogImage: article.image || '/og-card.jpg',
-    jsonLdGraph: [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
-          { '@type': 'ListItem', position: 3, name: article.title, item: `${SITE_ORIGIN}${article.path}` },
-        ],
-      },
-      {
-        '@type': 'BlogPosting',
-        headline: article.title,
-        description: article.summary,
-        datePublished: article.publishedDate,
-        dateModified: article.updatedDate,
-        image: `${SITE_ORIGIN}${article.image || '/og-card.jpg'}`,
-        author: { '@type': 'Organization', name: article.author },
-      },
-    ],
+    jsonLdGraph: graph,
     fallbackHtml,
   };
 }

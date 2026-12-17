@@ -1,7 +1,15 @@
+export interface ArticleFaq {
+  question: string;
+  answer: string;
+}
+
 export interface ArticleDef {
   slug: string;
   path: string;
   title: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  keywords?: string[];
   category: string;
   author: string;
   reviewer: string;
@@ -11,11 +19,340 @@ export interface ArticleDef {
   summary: string;
   image?: string;
   imageAlt?: string;
+  keyTakeaways?: string[];
   sections: Array<{ heading: string; paragraphs: string[] }>;
+  faqs?: ArticleFaq[];
   relatedToolIds: string[];
 }
 
 export const ARTICLES: ArticleDef[] = [
+  {
+    slug: 'remove-photo-background-transparent-png-browser-guide',
+    path: '/blog/remove-photo-background-transparent-png-browser-guide',
+    title: 'How to Remove Photo Backgrounds Transparently in Your Browser Without Uploading',
+    seoTitle: 'Remove Photo Backgrounds Online Free (Private Guide) | CalcQuick',
+    seoDescription:
+      'Learn how client-side edge flood segmentation, color tolerance, and feathering remove backgrounds cleanly and export transparent PNGs without server uploads.',
+    keywords: [
+      'remove background from image free',
+      'transparent png maker',
+      'client-side background remover',
+      'cutout photo without uploading',
+    ],
+    category: 'Image Editing',
+    author: 'CalcQuick Editorial Team',
+    reviewer: 'Web Performance & Media Engineering',
+    publishedDate: '2026-12-17',
+    updatedDate: '2026-12-17',
+    readTime: '6 min read',
+    summary:
+      'A practical guide to isolating products, logos, and portraits locally inside browser memory using edge flood-fill segmentation, eyedropper keying, and soft alpha feathering.',
+    image: '/src/assets/images/blog_bg_remover_studio_1797524501926.jpg',
+    imageAlt: 'Studio camera lens resting on translucent glass sheets over a dark slate desk',
+    keyTakeaways: [
+      'Border flood-fill removes studio backdrops while keeping matching highlights inside your subject intact.',
+      'Perceptual redmean color weighting tracks human brightness sensitivity better than raw Euclidean RGB math.',
+      'Always export transparent cutouts as PNG or WebP—never JPEG, which flattens transparency to a solid background.',
+    ],
+    relatedToolIds: ['background-remover', 'image-editor', 'image-cropper'],
+    sections: [
+      {
+        heading: '1. Edge Flood-Fill vs. Global Color Keying',
+        paragraphs: [
+          'Naive chroma-key tools erase every pixel matching the background hue across the entire photograph—accidentally punching holes inside a white shirt or product highlight. Edge flood-fill avoids that pitfall by tracing connected backdrop pixels strictly inward from the canvas perimeter.',
+          'When you need to knock out trapped interior holes—such as inside the letter "O" on a logo or behind a handle—switching briefly to an Eyedropper click key removes matching interior colors cleanly.',
+        ],
+      },
+      {
+        heading: '2. Tuning Tolerance and Edge Feathering Without Halos',
+        paragraphs: [
+          'Hard binary masks create jagged stair-step edges around curved objects. Applying a 2–4 px distance-ramp feather softly blends borderline pixels from 0% to 100% alpha transparency so subjects drop naturally onto white, navy, or gradient hero banners.',
+          'For fine sleeves or rim shadows that blend into a bright wall, touch up trouble spots quickly with Erase and Restore brushes instead of raising tolerance above 55%.',
+        ],
+      },
+      {
+        heading: '3. Choosing PNG vs. WebP for Marketplace and Web Exports',
+        paragraphs: [
+          'Save cutouts in lossless PNG when preparing master brand assets or print overlays. Pick WebP when publishing product galleries on websites—it preserves the identical transparent alpha channel at roughly 30% to 50% fewer bytes.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does browser background removal send my photos to an external AI server?',
+        answer: 'No. Pixel sampling, flood segmentation, brush masking, and backdrop compositing execute locally in Canvas memory on your device.',
+      },
+      {
+        question: 'Why do marketplace listings recommend a pure white or gradient backdrop?',
+        answer: 'Marketplaces like Amazon and Shopify standardize product thumbnails on crisp #FFFFFF backdrops so grid items align cleanly without distracting visual noise.',
+      },
+    ],
+  },
+  {
+    slug: 'sign-pdf-electronically-without-cloud-upload-guide',
+    path: '/blog/sign-pdf-electronically-without-cloud-upload-guide',
+    title: 'How to Sign a PDF Electronically Without Uploading Contracts to the Cloud',
+    seoTitle: 'How to Sign a PDF Privately in Your Browser | CalcQuick',
+    seoDescription:
+      'Step-by-step guide to drawing or typing e-signatures onto contracts, invoices, and forms locally in browser RAM without uploading sensitive PDFs.',
+    keywords: [
+      'sign pdf online free no upload',
+      'electronic signature pdf guide',
+      'draw signature on pdf locally',
+      'private pdf e-sign',
+    ],
+    category: 'Privacy & Security',
+    author: 'CalcQuick Editorial Team',
+    reviewer: 'Security Architecture Review',
+    publishedDate: '2026-12-17',
+    updatedDate: '2026-12-17',
+    readTime: '5 min read',
+    summary:
+      'Protect NDAs, lease agreements, and tax forms by embedding crisp typed or hand-drawn transparent signatures onto vector PDF pages entirely on your own device.',
+    image: '/src/assets/images/blog_pdf_esign_privacy_1797524504201.jpg',
+    imageAlt: 'Archival contract paper with fountain pen and brass compass on a navy blotter',
+    keyTakeaways: [
+      'Overlaying a transparent signature stream preserves sharp vector text—unlike print-and-scan workflows.',
+      'Stamping an ISO YYYY-MM-DD date directly below your signature reduces ambiguity across international time zones.',
+      'Always verify whether your signature belongs on the final execution page or across every page as initials.',
+    ],
+    relatedToolIds: ['pdf-signer', 'pdf-watermark', 'pdf-merger'],
+    sections: [
+      {
+        heading: '1. Why Print-Scan-Sign Degrades Document Quality',
+        paragraphs: [
+          'Printing a digital contract just to sign it in ink and scan it back turns searchable, razor-sharp typography into a multi-megabyte blurry raster image. Worse, free cloud e-sign portals often store confidential agreements on third-party servers.',
+          'Client-side PDF composition embeds your signature as a crisp transparent PNG layer onto the exact original page object tree, preserving links, selectable text, and compact file size.',
+        ],
+      },
+      {
+        heading: '2. Typed vs. Drawn Electronic Signatures',
+        paragraphs: [
+          'For routine vendor onboarding forms, permission slips, and internal approvals, an italicized signature combined with your typed name and ISO date stamp provides crisp legibility. Drawing freehand on a trackpad or touch screen works great when mirroring an ink signature.',
+        ],
+      },
+      {
+        heading: '3. Scrubbing Metadata Before Sharing Finished Contracts',
+        paragraphs: [
+          'After signing and assembling multi-page PDF packets, check embedded Title and Author fields before emailing outside your organization so leftover word-processor workstation names are never exposed.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can a visual electronic signature be placed on specific pages only?',
+        answer: 'Yes. CalcQuick lets you choose a single signature page—such as page 2 or the execution block—or stamp all pages consistently.',
+      },
+    ],
+  },
+  {
+    slug: 'markdown-to-html-and-css-glassmorphism-guide',
+    path: '/blog/markdown-to-html-and-css-glassmorphism-guide',
+    title: 'Markdown to Clean HTML & CSS Glassmorphism: A Practical Front-End Workflow',
+    seoTitle: 'Markdown to HTML & CSS Glassmorphism Guide | CalcQuick',
+    seoDescription:
+      'Write clean READMEs and technical docs in Markdown, sanitize untrusted HTML safely, and craft accessible CSS gradients, box shadows, and frosted glass surfaces.',
+    keywords: [
+      'markdown to html safe xss',
+      'css glassmorphism backdrop filter',
+      'box shadow rgba guide',
+      'technical documentation workflow',
+    ],
+    category: 'Developer Guides',
+    author: 'CalcQuick Editorial Team',
+    reviewer: 'Web Performance & Media Engineering',
+    publishedDate: '2026-12-17',
+    updatedDate: '2026-12-17',
+    readTime: '6 min read',
+    summary:
+      'Best practices for authoring XSS-safe Markdown documentation with tables and checklists alongside tuning backdrop-filter glassmorphism and soft multi-layer CSS shadows.',
+    image: '/src/assets/images/blog_dev_markdown_css_1797524506611.jpg',
+    imageAlt: 'Layered frosted glass swatches alongside navy and forest green calibration cards',
+    keyTakeaways: [
+      'Sanitizing angle brackets and filtering javascript: URLs prevents XSS injection inside user-editable Markdown previews.',
+      'Frosted glassmorphism requires low fill opacity (12%–25%) over saturated backdrops so backdrop-filter remains crisp.',
+      'Negative spread combined with low-alpha dark slate RGBA shadows produces natural elevation without muddy edges.',
+    ],
+    relatedToolIds: ['markdown-editor', 'css-gradient-editor', 'html-formatter'],
+    sections: [
+      {
+        heading: '1. Keeping Markdown Previewers Safe From XSS',
+        paragraphs: [
+          'A fast split-screen Markdown previewer should feel instant—but naively passing raw input into innerHTML invites script injection via crafted links or inline HTML tags.',
+          'Escaping HTML control characters before tokenization and restricting Markdown links strictly to http(s), mailto, and relative paths ensures clean semantic HTML every time you export.',
+        ],
+      },
+      {
+        heading: '2. Crafting Frosted Glassmorphism That Stays Readable',
+        paragraphs: [
+          'Glassmorphism looks muddy when applied over flat monochrome backgrounds or paired with high opacity fills. Aim for 10–18 px backdrop blur, 140–180% backdrop saturation, a translucent 15–22% surface tint, and a subtle 1 px translucent border while keeping headline contrast above WCAG AA.',
+        ],
+      },
+      {
+        heading: '3. Why Soft Negative-Spread Box Shadows Feel Modern',
+        paragraphs: [
+          'Default black shadows look heavy and artificial. Using deep slate navy (rgba(15, 23, 42, 0.18)) with vertical offset larger than blur/2 and a small negative spread creates crisp, editorial card depth.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Do all modern browsers support CSS backdrop-filter glassmorphism?',
+        answer: 'Yes. Chrome, Edge, Firefox, and Safari all support standard backdrop-filter along with the -webkit-backdrop-filter prefix for older Safari releases.',
+      },
+    ],
+  },
+  {
+    slug: 'retirement-401k-compound-growth-inflation-guide',
+    path: '/blog/retirement-401k-compound-growth-inflation-guide',
+    title: 'Retirement Math Explained: How Contribution Rate, Employer Match & Inflation Shape Wealth',
+    seoTitle: 'Retirement 401(k) Compound Growth & Inflation Math | CalcQuick',
+    seoDescription:
+      'Understand how employer 401(k) matching boosts effective yield, why starting 5 years earlier beats doubling contributions later, and how inflation impacts real purchasing power.',
+    keywords: [
+      'retirement calculator math',
+      '401k compound interest',
+      'inflation adjusted retirement savings',
+      'how much to save for retirement',
+    ],
+    category: 'Personal Finance',
+    author: 'CalcQuick Editorial Team',
+    reviewer: 'Financial Mathematics Review',
+    publishedDate: '2026-12-17',
+    updatedDate: '2026-12-17',
+    readTime: '7 min read',
+    summary:
+      'Why nominal portfolio balances overstate retirement readiness, how monthly compounding rewards early consistency, and how to model real inflation-adjusted income.',
+    keyTakeaways: [
+      'Capturing a full employer 401(k) match delivers an immediate 50%–100% risk-free return before market compounding even starts.',
+      'Modeling returns at 5%–6% real (after inflation) prevents confusing future nominal dollars with today’s purchasing power.',
+      'Saving 10 extra years early in your career often produces more ending wealth than contributing twice as much later.',
+    ],
+    relatedToolIds: ['retirement-calculator', 'compound-interest-calculator', 'annuity-calculator'],
+    sections: [
+      {
+        heading: '1. Nominal Dollars vs. Real Purchasing Power',
+        paragraphs: [
+          'Seeing a $1.5 million projection 30 years from now feels reassuring until inflation cuts purchasing power roughly in half over three decades at 2.5% annual price growth. Subtracting expected inflation from nominal portfolio returns reveals what your savings actually buy in today’s dollars.',
+        ],
+      },
+      {
+        heading: '2. The Time Horizon Multiplier',
+        paragraphs: [
+          'Compounding accelerates exponentially during the final decade because investment gains themselves begin generating larger returns than new annual paycheck contributions. Consistency across decades matters far more than timing short-term market swings.',
+        ],
+      },
+      {
+        heading: '3. Translating Nest Egg Size Into Monthly Income',
+        paragraphs: [
+          'Once retired, sustainable annual drawdowns (commonly modeled around 3.5%–4.5% initially, adjusted for inflation or annuity payouts) determine how long principal lasts alongside pension or Social Security income.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Should I adjust my investment return input for inflation in a retirement calculator?',
+        answer: 'Yes—using an inflation-adjusted real return (for example, 5%–6% instead of 8%–9%) keeps final portfolio projections directly comparable to your current living expenses.',
+      },
+    ],
+  },
+  {
+    slug: 'binary-vs-decimal-storage-kb-kib-tb-gib-explained',
+    path: '/blog/binary-vs-decimal-storage-kb-kib-tb-gib-explained',
+    title: 'KB vs. KiB and TB vs. GiB: Why a 1 TB Hard Drive Shows 931 GB in Your OS',
+    seoTitle: 'KB vs KiB & Why 1 TB Shows 931 GB Explained | CalcQuick',
+    seoDescription:
+      'Clear explanation of decimal SI bytes (powers of 1,000) vs binary IEC bytes (powers of 1,024) used by SSD manufacturers, cloud providers, and operating systems.',
+    keywords: [
+      'kb vs kib difference',
+      'why 1tb drive shows 931gb',
+      'binary vs decimal storage units',
+      'data storage converter guide',
+    ],
+    category: 'Mathematics',
+    author: 'CalcQuick Editorial Team',
+    reviewer: 'Applied Mathematics Review',
+    publishedDate: '2026-12-17',
+    updatedDate: '2026-12-17',
+    readTime: '5 min read',
+    summary:
+      'Demystify why drive packaging uses base-1000 decimal terabytes while Windows and technical RAM specs measure base-1024 binary gibibytes.',
+    keyTakeaways: [
+      'Storage manufacturers count 1 TB as 1,000,000,000,000 bytes (10^12 decimal SI).',
+      'Dividing 10^12 bytes by 1,024^3 equals 931.32 GiB—which Windows displays as "931 GB".',
+      'IEC prefixes (KiB, MiB, GiB, TiB) remove ambiguity when writing cloud quotas, image sizes, and memory specs.',
+    ],
+    relatedToolIds: ['data-storage-converter', 'unit-converter', 'scientific-calculator'],
+    sections: [
+      {
+        heading: '1. The 2.4% Gap That Compounds Into 69 GB',
+        paragraphs: [
+          'At the kilobyte level, 1,024 bytes vs 1,000 bytes feels negligible—just 2.4%. Multiply that discrepancy across three tiers (kilo -> mega -> giga -> tera) and 1,024^4 exceeds 1,000^4 by nearly 10%.',
+          'That is why a freshly formatted 1 TB SSD (1,000,000,000,000 bytes) reports approximately 931.32 binary gigabytes inside Windows Explorer.',
+        ],
+      },
+      {
+        heading: '2. Bits vs. Bytes in Internet Speeds',
+        paragraphs: [
+          'Network speeds quote megabits per second (Mbps) while file downloads display megabytes per second (MB/s). Since 1 byte equals 8 bits, a 100 Mbps fiber plan tops out near 12.5 MB/s under ideal overhead.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my 1 TB SSD defective if Windows reports 931 GB?',
+        answer: 'No. Every byte is present—Windows simply labels binary gibibytes (powers of 1,024) as GB instead of GiB.',
+      },
+    ],
+  },
+  {
+    slug: 'redact-confidential-screenshots-pixel-blur-vs-marker-guide',
+    path: '/blog/redact-confidential-screenshots-pixel-blur-vs-marker-guide',
+    title: 'How to Redact Confidential Screenshots Safely: Pixel Mosaic vs. Highlight Marker',
+    seoTitle: 'How to Safely Redact & Blur Sensitive Screenshots | CalcQuick',
+    seoDescription:
+      'Avoid reversible black marker leaks by using solid opaque blocks or true mosaic pixelation boxes to redact API keys, addresses, and faces safely.',
+    keywords: [
+      'how to blur sensitive info in image',
+      'redact screenshot safely',
+      'pixelate face online browser',
+      'privacy blur image editor',
+    ],
+    category: 'Privacy & Security',
+    author: 'CalcQuick Editorial Team',
+    reviewer: 'Security Architecture Review',
+    publishedDate: '2026-12-17',
+    updatedDate: '2026-12-17',
+    readTime: '5 min read',
+    summary:
+      'Why semi-transparent highlighter strokes can be reversed with basic brightness edits, and how true block-averaged mosaic pixelation keeps private screenshots safe.',
+    keyTakeaways: [
+      'Never use a translucent marker brush to cover emails, tokens, or banking numbers—gamma adjustments recover underlying text.',
+      'True canvas mosaic averaging collapses character pixel grids into single solid color squares before export.',
+      'Combine redaction with PNG metadata stripping or fresh canvas re-encoding before sharing publicly.',
+    ],
+    relatedToolIds: ['image-editor', 'background-remover', 'image-compressor'],
+    sections: [
+      {
+        heading: '1. The Highlighter Redaction Trap',
+        paragraphs: [
+          'Every year, companies leak private spreadsheets or API tokens after drawing a dark semi-transparent highlighter pen over text on a phone markup tool. Increasing image exposure and contrast by 40% reveals the obscured text almost instantly.',
+        ],
+      },
+      {
+        heading: '2. Block-Averaged Mosaic Pixelation & Solid Overlays',
+        paragraphs: [
+          'Safe redaction destroys original glyph structure inside the output bitmap. Block mosaic sampling (12–20 px blocks) replaces clusters of characters with a single uniform RGBA color value, leaving zero recoverable strokes in the exported PNG or JPEG.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can mosaic pixelation be undone after downloading from CalcQuick?',
+        answer: 'No. CalcQuick flattens averaged solid mosaic blocks directly into a fresh exported bitmap without saving editable undo history inside the image.',
+      },
+    ],
+  },
   {
     slug: 'scientific-calculator-precision-guide',
     path: '/blog/scientific-calculator-precision-guide',
