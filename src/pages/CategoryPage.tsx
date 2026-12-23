@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Calculator, Layers, Search } from 'lucide-react';
+import { ArrowRight, Calculator, Layers, Search, X } from 'lucide-react';
 import { CATEGORIES, CATEGORY_BY_ID } from '../data/categories';
 import { TOOLS_REGISTRY, ToolDef } from '../data/toolsRegistry';
 import { CATEGORY_REFERENCE_BY_ID } from '../data/toolReferenceContent';
@@ -211,18 +211,33 @@ export function CategoryDirectoryPage({
         )}
       </div>
 
-      {/* Category Filter Search */}
-      <div className="max-w-md relative">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" aria-hidden="true" />
-        <label htmlFor="cat-filter" className="sr-only">Filter tools in this category</label>
-        <input
-          id="cat-filter"
-          type="search"
-          value={filterQuery}
-          onChange={(e) => setFilterQuery(e.target.value)}
-          placeholder={`Filter ${category ? category.name.toLowerCase() : section}...`}
-          className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
-        />
+      {/* Category Filter Search + Count */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="w-full max-w-md relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" aria-hidden="true" />
+          <label htmlFor="cat-filter" className="sr-only">Filter tools in this category</label>
+          <input
+            id="cat-filter"
+            type="search"
+            value={filterQuery}
+            onChange={(e) => setFilterQuery(e.target.value)}
+            placeholder={`Filter ${category ? category.name.toLowerCase() : section}...`}
+            className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+          />
+          {filterQuery && (
+            <button
+              type="button"
+              onClick={() => setFilterQuery('')}
+              aria-label="Clear filter"
+              className="absolute right-2.5 top-2.5 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+        <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          {tools.length} {tools.length === 1 ? 'tool' : 'tools'}{filterQuery.trim() ? ' matching filter' : ''}
+        </div>
       </div>
 
       {/* Tool Listings */}

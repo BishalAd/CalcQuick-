@@ -81,8 +81,14 @@ export default function App() {
     <ThemeProvider>
       <RouterProvider>
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#090D16] dark:text-slate-100">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-[#003366] focus:shadow-lg focus:ring-2 focus:ring-emerald-500 text-sm font-semibold"
+          >
+            Skip to main content
+          </a>
           <Header />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
             <RouteView />
           </main>
           <Footer />

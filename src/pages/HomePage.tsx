@@ -547,6 +547,19 @@ export function HomePage() {
               );
             })}
           </div>
+
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">More popular guides:</span>
+            {ARTICLES.slice(3, 8).map((art) => (
+              <Link
+                key={art.slug}
+                href={art.path}
+                className="text-[#003366] dark:text-slate-300 hover:text-[#23832b] dark:hover:text-emerald-400 hover:underline"
+              >
+                {art.seoTitle ? art.seoTitle.replace(/\s*\|\s*CalcQuick$/i, '') : art.title}
+              </Link>
+            ))}
+          </div>
         </section>
 
         {/* ABOUT CALCQUICK */}

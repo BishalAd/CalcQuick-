@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ToolDef, TOOLS_REGISTRY, TOOL_BY_ID } from '../data/toolsRegistry';
 import { CATEGORIES, CATEGORY_BY_ID } from '../data/categories';
+import { ARTICLES } from '../data/articles';
 import {
   getDeepReferenceForTool,
   getOfficialSourcesForTool,
@@ -182,7 +183,12 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
               {tool.shortDesc}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span>By CalcQuick Editorial &amp; Engineering</span>
+              <span>
+                By{' '}
+                <Link href="/about" className="text-[#003366] dark:text-emerald-400 hover:underline font-medium">
+                  Bishal Adhikari
+                </Link>
+              </span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
               <span className="inline-flex items-center gap-1">
                 <CalendarCheck className="w-3.5 h-3.5 text-[#23832b] dark:text-emerald-400" aria-hidden="true" />
@@ -257,6 +263,9 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
                   <span>Report Error</span>
                 </Link>
               </div>
+              <span role="status" aria-live="polite" className="sr-only">
+                {copiedResult ? 'Result copied to clipboard.' : copiedShare ? 'Link copied to clipboard.' : ''}
+              </span>
             </div>
           </div>
 
@@ -454,6 +463,45 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
                 <FaqAccordion items={tool.editorial.faqs} />
               </section>
             )}
+
+            {(() => {
+              const relatedGuides = ARTICLES.filter((a) => a.relatedToolIds.includes(tool.id)).slice(0, 3);
+              if (relatedGuides.length === 0) return null;
+              return (
+                <section className="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-[#23832b] dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                      <span>Related Guides &amp; Tutorials</span>
+                    </h2>
+                    <Link href="/blog" className="text-xs font-medium text-[#003366] dark:text-emerald-400 hover:underline whitespace-nowrap">
+                      All guides →
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {relatedGuides.map((guide) => (
+                      <Link
+                        key={guide.slug}
+                        href={guide.path}
+                        className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1624] p-4 hover:border-[#003366] dark:hover:border-emerald-500 transition-colors flex flex-col justify-between gap-2.5"
+                      >
+                        <div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
+                            {guide.category} · {guide.readTime}
+                          </div>
+                          <h3 className="mt-1 font-display text-sm font-semibold text-[#003366] dark:text-white group-hover:text-[#23832b] dark:group-hover:text-emerald-400 leading-snug">
+                            {guide.title}
+                          </h3>
+                        </div>
+                        <span className="text-xs font-medium text-[#23832b] dark:text-emerald-400">
+                          Read guide →
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
           </article>
         </div>
 

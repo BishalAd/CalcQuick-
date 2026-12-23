@@ -27,6 +27,468 @@ export interface ArticleDef {
 
 export const ARTICLES: ArticleDef[] = [
   {
+    slug: 'percentage-increase-decrease-reverse-formula-guide',
+    path: '/blog/percentage-increase-decrease-reverse-formula-guide',
+    title: 'Percentage Increase, Decrease & Reverse Percentage Formulas Explained',
+    seoTitle: 'Percentage Increase, Decrease & Reverse Guide | CalcQuick',
+    seoDescription:
+      'Master percentage change, reverse percentages after discounts or tax, and percentage points vs. percent differences with verified step-by-step examples.',
+    keywords: [
+      'percentage increase formula',
+      'reverse percentage calculator guide',
+      'percentage change vs percentage points',
+      'how to reverse a discount',
+    ],
+    category: 'Mathematics',
+    author: 'Bishal Adhikari',
+    reviewer: 'Applied Mathematics Review',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '6 min read',
+    summary:
+      'Learn how to calculate percentage increase, reverse a tax or discount back to the original price, and avoid the classic mistake of confusing relative change with percentage points.',
+    image: '/src/assets/images/blog_percentage_finance.jpg',
+    imageAlt: 'Brass fountain pen on a geometric grid notebook over a navy desk blotter with a green glass prism',
+    keyTakeaways: [
+      'To reverse a 20% discount, divide the sale price by 0.80—never multiply by 1.20.',
+      'A 25% increase followed by a 20% decrease returns you to your exact starting value.',
+      'Interest rate moves from 4% to 6% equal +2 percentage points, which is a +50% relative increase.',
+    ],
+    relatedToolIds: ['percentage-calculator', 'discount-calculator', 'sales-tax-calculator'],
+    sections: [
+      {
+        heading: '1. The Core Percentage Change Formula',
+        paragraphs: [
+          'Percentage change always compares the difference between a new value and an original baseline: ((New − Original) ÷ |Original|) × 100. For example, moving from 200 to 250 adds 50 units on a base of 200, producing a +25% increase.',
+          'Going the opposite direction from 250 back down to 200 divides −50 by the new starting base of 250, producing a −20% decrease. Because the denominator changes, forward and reverse percentages are never symmetric.',
+        ],
+      },
+      {
+        heading: '2. How to Reverse a Discount or Sales Tax',
+        paragraphs: [
+          'When an item sells for $80 after a 20% discount, $80 represents 80% (0.80) of the original price. Divide $80 by 0.80 to recover the exact original price of $100. Adding 20% back onto $80 only gives $96—understating the original price by $4.',
+          'The identical rule applies to VAT or sales tax: if a receipt totals $108 including 8% tax, divide $108 by 1.08 to find the exact $100 pre-tax subtotal.',
+        ],
+      },
+      {
+        heading: '3. Percentage Points vs. Percent Change',
+        paragraphs: [
+          'News headlines frequently confuse percentage points with relative percent change. If a mortgage or inflation rate climbs from 4% to 6%, the absolute difference is 2 percentage points (6 − 4). The relative percentage increase is (6 − 4) ÷ 4 × 100 = +50%.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why does a 50% gain followed by a 50% loss leave less than you started with?',
+        answer: 'Starting at 100, a 50% gain brings you to 150. A 50% loss takes half of 150 (75), leaving 75—a net 25% decline from your starting amount.',
+      },
+      {
+        question: 'How do I calculate percentage difference between two equal-weight values?',
+        answer: 'Divide the absolute difference |A − B| by the average ((A + B) ÷ 2), then multiply by 100. Unlike percentage change, neither number is treated as the baseline.',
+      },
+    ],
+  },
+  {
+    slug: 'strong-password-entropy-brute-force-math-guide',
+    path: '/blog/strong-password-entropy-brute-force-math-guide',
+    title: 'Strong Password Entropy: Brute-Force Math & Client-Side Generation',
+    seoTitle: 'Password Entropy & Strength Math Guide | CalcQuick',
+    seoDescription:
+      'Understand Shannon password entropy in bits, compare random strings vs. Diceware passphrases, and generate cryptographically secure passwords locally.',
+    keywords: [
+      'password entropy calculator guide',
+      'how strong is my password bits',
+      'passphrase vs random password',
+      'crypto getRandomValues password generator',
+    ],
+    category: 'Privacy & Security',
+    author: 'Bishal Adhikari',
+    reviewer: 'Security Architecture Review',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '6 min read',
+    summary:
+      'See how length and character diversity multiply logarithmically into bits of entropy, why memorable passphrases beat short symbol-heavy passwords, and why client-side Web Crypto matters.',
+    image: '/src/assets/images/blog_password_security.jpg',
+    imageAlt: 'Frosted dark slate blocks beside an anodized rotary dial lock and brushed steel key',
+    keyTakeaways: [
+      'Password entropy follows H = L × log2(N), where L is length and N is pool size.',
+      'A 16-character random password from 94 ASCII characters provides ~104.9 bits of entropy.',
+      'Always generate credentials locally with crypto.getRandomValues() rather than Math.random().',
+    ],
+    relatedToolIds: ['password-generator', 'uuid-generator', 'base64-encoder-decoder'],
+    sections: [
+      {
+        heading: '1. Measuring True Entropy in Bits',
+        paragraphs: [
+          'For uniformly random choices, entropy equals length multiplied by log base 2 of the character pool size: H = L × log2(N). Every extra bit doubles the average number of guesses required by a brute-force attacker.',
+          'An 8-character lowercase-only password (N = 26) reaches only 8 × log2(26) ≈ 37.6 bits. Expanding to 16 characters across lowercase, uppercase, digits, and symbols (N = 94) jumps to 16 × log2(94) ≈ 104.9 bits.',
+        ],
+      },
+      {
+        heading: '2. Why Length Beats Predictable Substitutions',
+        paragraphs: [
+          'Swapping "a" for "@" or appending "2026!" adds very little real entropy because cracking dictionaries automatically test common leetspeak rules. Adding genuine length multiplies possibilities exponentially.',
+          'For passwords you must type from memory—such as a device unlock or password-manager master phrase—picking 5 random words from a 7,776-word Diceware list achieves 5 × log2(7776) ≈ 64.6 bits while remaining far easier to recall.',
+        ],
+      },
+      {
+        heading: '3. Web Crypto vs. Pseudo-Random Generators',
+        paragraphs: [
+          'Browser apps should never rely on Math.random() for secrets because its internal state is designed for speed and visuals, not unpredictability. CalcQuick uses the native Web Crypto API (crypto.getRandomValues) entirely inside browser memory so generated passwords never touch a server or network request.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How many bits of entropy is recommended for an important account?',
+        answer: 'Aim for at least 75 to 100 bits for unique passwords stored in a password manager, and pair critical accounts with multi-factor authentication (MFA) or passkeys.',
+      },
+      {
+        question: 'Are passwords generated on CalcQuick logged or sent anywhere?',
+        answer: 'No. Generation happens synchronously in your browser via crypto.getRandomValues() with zero API requests.',
+      },
+    ],
+  },
+  {
+    slug: 'qr-code-error-correction-print-size-guide',
+    path: '/blog/qr-code-error-correction-print-size-guide',
+    title: 'QR Code Error Correction Levels (L, M, Q, H) & Print Sizing Guide',
+    seoTitle: 'QR Code Error Correction & Print Size Guide | CalcQuick',
+    seoDescription:
+      'Choose the right ISO/IEC 18004 QR error correction level (L, M, Q, H), preserve quiet zones, and calculate minimum print sizes so codes scan cleanly.',
+    keywords: [
+      'qr code error correction levels',
+      'minimum qr code print size',
+      'qr code quiet zone rule',
+      'svg vs png qr code for print',
+    ],
+    category: 'Design & Utilities',
+    author: 'Bishal Adhikari',
+    reviewer: 'Web Performance & Media Engineering',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '5 min read',
+    summary:
+      'Ensure business cards, flyers, and packaging QR codes scan on the first try by balancing Reed-Solomon error correction, contrast, quiet zones, and scanning distance.',
+    image: '/src/assets/images/blog_qr_print_workflow.jpg',
+    imageAlt: 'Textured cotton paper sheets beside a matte black drafting ruler and metal magnifier loupe',
+    keyTakeaways: [
+      'ISO/IEC 18004 defines four recovery tiers: L (~7%), M (~15%), Q (~25%), and H (~30%).',
+      'Always keep a solid 4-module quiet zone around all four edges of the QR matrix.',
+      'Use a 10:1 scanning-distance-to-width ratio as your baseline minimum print size.',
+    ],
+    relatedToolIds: ['qr-code-generator', 'image-resizer', 'image-format-converter'],
+    sections: [
+      {
+        heading: '1. Understanding L, M, Q, and H Error Correction',
+        paragraphs: [
+          'QR codes use Reed-Solomon error correction to stay scannable even when creased, smudged, or partially covered. Level L recovers roughly 7% of damaged data (best for dense URLs on clean screens), Level M recovers ~15% (ideal everyday default), Level Q recovers ~25% (good for outdoor signage), and Level H recovers ~30% (used on labels, packaging, or codes containing a center logo).',
+          'Higher error correction increases matrix density—so avoid choosing Level H unnecessarily when printing at very small dimensions.',
+        ],
+      },
+      {
+        heading: '2. Quiet Zones and Foreground Contrast',
+        paragraphs: [
+          'Camera scanners detect a QR code by spotting the three corner finder squares against a blank margin called the quiet zone. ISO/IEC 18004 specifies a minimum border equal to 4 small squares (modules) on all sides.',
+          'Keep strong contrast between dark modules and a light background. Inverted light-on-dark QR codes fail on older phone cameras and low-light displays.',
+        ],
+      },
+      {
+        heading: '3. Calculating Minimum Print Dimensions',
+        paragraphs: [
+          'A reliable field rule is the 10:1 ratio: divide the expected scanning distance by 10 to estimate minimum code width. A flyer scanned from 30 cm (12 in) away needs at least a 3 cm (1.2 in) code; a poster viewed from 2 meters should print at least 20 cm wide. Export high-resolution PNG or vector formats before placing codes in print layouts.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why do shorter URLs make QR codes easier to scan from afar?',
+        answer: 'Fewer characters produce larger, simpler squares inside the matrix, which cameras focus on much faster in dim light or from longer distances.',
+      },
+      {
+        question: 'Can I colorize a QR code to match my brand?',
+        answer: 'Yes, as long as the foreground stays significantly darker than the background—avoid pastel foregrounds or busy gradient backdrops behind the squares.',
+      },
+    ],
+  },
+  {
+    slug: 'credit-card-payoff-apr-avalanche-vs-snowball-guide',
+    path: '/blog/credit-card-payoff-apr-avalanche-vs-snowball-guide',
+    title: 'Credit Card Payoff Math: APR, Minimum Payments & Avalanche vs. Snowball',
+    seoTitle: 'Credit Card Payoff Math & APR Strategy | CalcQuick',
+    seoDescription:
+      'See how daily revolving interest compounds on credit cards, compare $150 vs. $250 monthly payoff costs, and choose between avalanche and snowball debt strategies.',
+    keywords: [
+      'credit card payoff formula',
+      'how much interest do i save paying extra',
+      'debt avalanche vs snowball math',
+      'credit card apr monthly interest',
+    ],
+    category: 'Personal Finance',
+    author: 'Bishal Adhikari',
+    reviewer: 'Financial Mathematics Review',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '6 min read',
+    summary:
+      'Understand why small increases above the minimum payment dramatically shorten credit card debt timelines and cut total interest paid.',
+    keyTakeaways: [
+      'At 24% APR (2% per month), a $5,000 balance racks up $100 in interest in the very first month.',
+      'Paying $150/month clears $5,000 in 56 months ($3,322.09 interest); paying $250/month clears it in 26 months ($1,449.36 interest).',
+      'Debt avalanche minimizes total interest mathematically; debt snowball delivers faster zero-balance milestones.',
+    ],
+    relatedToolIds: ['credit-card-payoff-calculator', 'loan-emi-calculator', 'compound-interest-calculator'],
+    sections: [
+      {
+        heading: '1. Worked Comparison: $150 vs. $250 Monthly on $5,000 at 24% APR',
+        paragraphs: [
+          'Suppose you carry a $5,000 balance at 24% APR (roughly 2% per month) with no new purchases. In month 1, interest alone consumes $100. If you pay $150/month, only $50 reduces your balance—taking 56 months and $3,322.09 in total interest to hit $0.',
+          'Boosting your fixed payment by $100 to $250/month triples your first-month principal reduction to $150. The balance disappears in just 26 months with $1,449.36 in total interest—saving 30 months and $1,872.73.',
+        ],
+      },
+      {
+        heading: '2. Avalanche vs. Snowball Method',
+        paragraphs: [
+          'When juggling multiple cards, pay the required minimum on every account first. With the avalanche method, direct every extra dollar toward the card with the highest APR to minimize total interest cost. With the snowball method, attack the smallest dollar balance first to eliminate individual bills quickly and build momentum.',
+        ],
+      },
+      {
+        heading: '3. Watch Out for Grace Period Loss',
+        paragraphs: [
+          'Most cards charge interest from the transaction date—not the statement due date—once you carry a revolving balance. Paying new charges on a separate debit card while paying down your revolving card prevents new purchases from compounding immediately.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What happens if my monthly payment is less than the monthly interest charge?',
+        answer: 'Your balance grows every single month (negative amortization), meaning the debt can never be paid off unless you raise payments or reduce the interest rate.',
+      },
+      {
+        question: 'Is a 0% balance transfer always cheaper?',
+        answer: 'Check the upfront transfer fee (commonly 3%–5%) and make sure you can pay off the full balance before the promotional rate expires.',
+      },
+    ],
+  },
+  {
+    slug: 'salary-to-hourly-biweekly-overtime-pay-guide',
+    path: '/blog/salary-to-hourly-biweekly-overtime-pay-guide',
+    title: 'Salary to Hourly, Biweekly & Overtime Pay Conversions Explained',
+    seoTitle: 'Salary to Hourly & Overtime Pay Guide | CalcQuick',
+    seoDescription:
+      'Convert annual salary to hourly, weekly, biweekly, semi-monthly, and monthly gross pay using the 2,080-hour standard—plus 1.5x overtime math.',
+    keywords: [
+      'salary to hourly formula 2080',
+      'biweekly vs semi-monthly pay',
+      'how to calculate 1.5x overtime pay',
+      'annual salary monthly breakdown',
+    ],
+    category: 'Personal Finance',
+    author: 'Bishal Adhikari',
+    reviewer: 'Financial Mathematics Review',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '5 min read',
+    summary:
+      'Compare job offers accurately by converting annual salaries and hourly wages onto the same gross-pay basis, accounting for 26 biweekly vs. 24 semi-monthly paychecks and overtime multipliers.',
+    keyTakeaways: [
+      'A standard full-time 40-hour schedule equals 2,080 paid hours per year (40 × 52).',
+      'Biweekly pay produces 26 paychecks per year; semi-monthly pay produces 24 slightly larger paychecks.',
+      'At $25/hour, a 45-hour week with 1.5× overtime totals $1,187.50 gross ($1,000 regular + $187.50 overtime).',
+    ],
+    relatedToolIds: ['salary-calculator', 'overtime-calculator', 'percentage-calculator'],
+    sections: [
+      {
+        heading: '1. Converting Annual Salary to Hourly Rate',
+        paragraphs: [
+          'The universal benchmark for full-time work is 40 hours × 52 weeks = 2,080 hours per year. At $52,000 per year, dividing by 2,080 equals exactly $25.00/hour—or $1,000/week and $4,333.33/month gross.',
+          'If a contract pays strictly for worked weeks with unpaid vacation, subtract unpaid weeks before dividing (for example, 49 worked weeks × 40 hours = 1,960 hours) to get your true effective hourly rate.',
+        ],
+      },
+      {
+        heading: '2. Biweekly (26) vs. Semi-Monthly (24) Paychecks',
+        paragraphs: [
+          'On $52,000/year, biweekly pay delivers $2,000.00 every two weeks (with two "three-paycheck months" each year), whereas semi-monthly pay delivers $2,166.67 twice a month on fixed dates like the 1st and 15th. Both total the exact same annual gross income.',
+        ],
+      },
+      {
+        heading: '3. How 1.5× and 2× Overtime Multiply Gross Pay',
+        paragraphs: [
+          'At a $25.00 regular hourly rate, time-and-a-half (1.5×) equals $37.50/hour and double time (2×) equals $50.00/hour. Working 45 hours with 5 hours at 1.5× earns (40 × $25) + (5 × $37.50) = $1,187.50 gross before taxes and deductions.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Are salary converter results net take-home pay or gross pay?',
+        answer: 'CalcQuick salary and overtime calculators compute gross pay before income tax, social insurance, pension contributions, and health premiums, since tax rules vary by country and filing status.',
+      },
+    ],
+  },
+  {
+    slug: 'convert-images-to-pdf-margins-dpi-size-guide',
+    path: '/blog/convert-images-to-pdf-margins-dpi-size-guide',
+    title: 'How to Convert Images to PDF With Clean Margins, DPI & Small File Sizes',
+    seoTitle: 'Convert Images to PDF: Margins & DPI Guide | CalcQuick',
+    seoDescription:
+      'Turn JPG, PNG, and WebP photos into sharp, lightweight PDFs locally in your browser by choosing A4 vs. US Letter sizing, margins, and 150 vs. 300 DPI.',
+    keywords: [
+      'convert images to pdf no upload',
+      'a4 vs us letter pdf size',
+      'best dpi for pdf scans',
+      'reduce image pdf file size',
+    ],
+    category: 'Privacy & Security',
+    author: 'Bishal Adhikari',
+    reviewer: 'Web Performance & Media Engineering',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '5 min read',
+    summary:
+      'Keep receipts, passports, and slide exports crisp and email-friendly by combining smart resolution targets, proper orientation matching, and local browser PDF assembly.',
+    keyTakeaways: [
+      'A4 (210 × 297 mm) is the international standard; US Letter (8.5 × 11 in) is standard in North America.',
+      '150 DPI is sharp for screen reading and email at one-quarter the pixel count of 300 DPI.',
+      'Pre-compress large smartphone photos before embedding them to cut final PDF size dramatically.',
+    ],
+    relatedToolIds: ['images-to-pdf', 'image-size-reducer', 'pdf-compressor'],
+    sections: [
+      {
+        heading: '1. Matching Page Size and Orientation',
+        paragraphs: [
+          'Always match page orientation to your images: landscape scans look cramped inside portrait pages, leaving wide empty bars. Use A4 (210 × 297 mm) for international forms and US Letter (8.5 × 11 in) for North American printers.',
+        ],
+      },
+      {
+        heading: '2. 150 DPI vs. 300 DPI File Size Trade-Offs',
+        paragraphs: [
+          'A full US Letter page at 300 DPI requires 2,550 × 3,300 pixels (~8.4 megapixels). Dropping to 150 DPI reduces that to 1,275 × 1,650 pixels (~2.1 megapixels)—cutting pixels by 75% while keeping text clear on laptops, tablets, and portal uploads.',
+        ],
+      },
+      {
+        heading: '3. Local Assembly Protects Personal IDs and Receipts',
+        paragraphs: [
+          'Many users convert ID cards, tax receipts, and lease photos into PDFs. Building the PDF directly in browser memory ensures sensitive scans never pass through remote server queues or temporary cloud buckets.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why is my photo PDF over 10 MB when I only combined three pictures?',
+        answer: 'Modern phone cameras capture 12–48 MP JPEGs. Run them through an image size reducer first to resize to 1,600 px wide before assembling the PDF.',
+      },
+    ],
+  },
+  {
+    slug: 'fraction-arithmetic-mixed-numbers-gcd-guide',
+    path: '/blog/fraction-arithmetic-mixed-numbers-gcd-guide',
+    title: 'Exact Fraction Arithmetic: Common Denominators, Mixed Numbers & GCD',
+    seoTitle: 'Fraction Arithmetic & GCD Step-by-Step Guide | CalcQuick',
+    seoDescription:
+      'Add, subtract, multiply, and divide fractions without decimal rounding errors, convert mixed numbers cleanly, and simplify results using Euclid’s GCD algorithm.',
+    keywords: [
+      'fraction addition formula',
+      'dividing fractions keep change flip',
+      'simplify fractions gcd euclidean algorithm',
+      'mixed number to improper fraction',
+    ],
+    category: 'Mathematics',
+    author: 'Bishal Adhikari',
+    reviewer: 'Applied Mathematics Review',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '5 min read',
+    summary:
+      'Review the exact rules for fraction operations, mixed-number conversions, and lowest-terms simplification used in math, woodworking, and recipe scaling.',
+    keyTakeaways: [
+      'Adding fractions requires a common denominator: 3/4 + 2/5 = (15 + 8)/20 = 23/20 = 1 3/20.',
+      'Divide fractions by multiplying by the reciprocal: 3/4 ÷ 2/5 = 3/4 × 5/2 = 15/8 = 1 7/8.',
+      'Euclid’s GCD algorithm reduces any fraction to lowest terms cleanly—for example, 48/18 simplifies by GCD 6 to 8/3.',
+    ],
+    relatedToolIds: ['fraction-calculator', 'scientific-calculator', 'percentage-calculator'],
+    sections: [
+      {
+        heading: '1. Adding and Subtracting With Common Denominators',
+        paragraphs: [
+          'Unlike decimals, exact fractions preserve repeating values such as 1/3 or 1/7 with zero rounding loss. To add 3/4 + 2/5, convert both to twentieths (the least common multiple of 4 and 5): 15/20 + 8/20 = 23/20, or mixed number 1 3/20.',
+        ],
+      },
+      {
+        heading: '2. Multiplying and Dividing Fractions',
+        paragraphs: [
+          'Multiplication multiplies straight across: (a/b) × (c/d) = (ac)/(bd). Division flips the second fraction (its reciprocal) and multiplies: 3/4 ÷ 2/5 = 3/4 × 5/2 = 15/8 = 1 7/8.',
+        ],
+      },
+      {
+        heading: '3. Simplifying With Euclid’s GCD Algorithm',
+        paragraphs: [
+          'To reduce 48/18 to lowest terms, repeatedly replace the larger number with the remainder: gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → gcd(6, 0) = 6. Dividing numerator and denominator by 6 yields 8/3.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'When should I convert a fraction to a mixed number vs. leave it improper?',
+        answer: 'Improper fractions (like 23/20) are preferred during algebraic steps, while mixed numbers (1 3/20) are easier to read for measurements and recipes.',
+      },
+    ],
+  },
+  {
+    slug: 'pregnancy-due-date-naegeles-rule-gestational-age-guide',
+    path: '/blog/pregnancy-due-date-naegeles-rule-gestational-age-guide',
+    title: 'How Pregnancy Due Dates Are Calculated: Naegele’s Rule & Cycle Length',
+    seoTitle: 'Pregnancy Due Date & Naegele’s Rule Guide | CalcQuick',
+    seoDescription:
+      'Learn how obstetric due dates add 280 days from the last menstrual period, adjust for non-28-day cycles, and outline standard first, second, and third trimesters.',
+    keywords: [
+      'naegeles rule due date formula',
+      'how gestational age is calculated',
+      'pregnancy due date cycle length adjustment',
+      'first second third trimester weeks',
+    ],
+    category: 'Health & Nutrition',
+    author: 'Bishal Adhikari',
+    reviewer: 'Health & Methodology Review',
+    publishedDate: '2026-12-23',
+    updatedDate: '2026-12-23',
+    readTime: '5 min read',
+    summary:
+      'Understand the standard clinical estimate used worldwide to calculate Estimated Due Date (EDD), gestational week, and trimester milestones from your Last Menstrual Period.',
+    keyTakeaways: [
+      'Standard LMP dating adds 280 days (40 weeks) to the first day of your Last Menstrual Period.',
+      'For cycles shorter or longer than 28 days, adjust the estimate by (Cycle Length − 28) days.',
+      'Only a small fraction of babies arrive on the exact predicted date—most deliver within weeks 37–41.',
+    ],
+    relatedToolIds: ['due-date-calculator', 'date-calculator', 'age-calculator'],
+    sections: [
+      {
+        heading: '1. Naegele’s Rule and the 280-Day Standard',
+        paragraphs: [
+          'Clinicians measure gestational age from the first day of the Last Menstrual Period (LMP) rather than conception, because the exact ovulation day is rarely known with certainty. Assuming a typical 28-day cycle with ovulation near day 14, standard obstetric dating adds 280 days (40 weeks) to the LMP start date.',
+        ],
+      },
+      {
+        heading: '2. Adjusting for Longer or Shorter Cycles',
+        paragraphs: [
+          'If your typical cycle lasts 32 days instead of 28, ovulation usually occurs about 4 days later—so your adjusted estimate shifts forward by +4 days. Conversely, a 25-day cycle shifts the estimate earlier by −3 days.',
+        ],
+      },
+      {
+        heading: '3. Trimester Windows and Clinical Ultrasound Dating',
+        paragraphs: [
+          'Standard clinical ranges group weeks 1–12 as the first trimester, weeks 13–26 as the second trimester, and weeks 27–40 as the third trimester. A first-trimester dating ultrasound is more accurate than calendar estimates alone, so always confirm your official due date with your healthcare provider.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is an online due date calculator a substitute for prenatal care?',
+        answer: 'No. Online calculators provide an educational estimate using LMP math. Your physician or midwife may adjust the official Estimated Due Date based on ultrasound measurements.',
+      },
+    ],
+  },
+  {
     slug: 'remove-photo-background-transparent-png-browser-guide',
     path: '/blog/remove-photo-background-transparent-png-browser-guide',
     title: 'How to Remove Photo Backgrounds Transparently in Your Browser Without Uploading',
@@ -40,7 +502,7 @@ export const ARTICLES: ArticleDef[] = [
       'cutout photo without uploading',
     ],
     category: 'Image Editing',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Web Performance & Media Engineering',
     publishedDate: '2026-12-17',
     updatedDate: '2026-12-17',
@@ -102,7 +564,7 @@ export const ARTICLES: ArticleDef[] = [
       'private pdf e-sign',
     ],
     category: 'Privacy & Security',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Security Architecture Review',
     publishedDate: '2026-12-17',
     updatedDate: '2026-12-17',
@@ -159,7 +621,7 @@ export const ARTICLES: ArticleDef[] = [
       'technical documentation workflow',
     ],
     category: 'Developer Guides',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Web Performance & Media Engineering',
     publishedDate: '2026-12-17',
     updatedDate: '2026-12-17',
@@ -216,7 +678,7 @@ export const ARTICLES: ArticleDef[] = [
       'how much to save for retirement',
     ],
     category: 'Personal Finance',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Financial Mathematics Review',
     publishedDate: '2026-12-17',
     updatedDate: '2026-12-17',
@@ -270,7 +732,7 @@ export const ARTICLES: ArticleDef[] = [
       'data storage converter guide',
     ],
     category: 'Mathematics',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Applied Mathematics Review',
     publishedDate: '2026-12-17',
     updatedDate: '2026-12-17',
@@ -319,7 +781,7 @@ export const ARTICLES: ArticleDef[] = [
       'privacy blur image editor',
     ],
     category: 'Privacy & Security',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Security Architecture Review',
     publishedDate: '2026-12-17',
     updatedDate: '2026-12-17',
@@ -361,7 +823,7 @@ export const ARTICLES: ArticleDef[] = [
     seoDescription:
       'Avoid degree vs. radian errors and see how CalcQuick resolves implicit multiplication, operator precedence, and IEEE-754 floating-point noise.',
     category: 'Mathematics',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Applied Mathematics Review',
     publishedDate: '2026-11-18',
     updatedDate: '2026-12-10',
@@ -402,7 +864,7 @@ export const ARTICLES: ArticleDef[] = [
     seoDescription:
       'Compare how JPG, PNG, and WebP compression affect file size, alpha transparency, and edge sharpness for fast websites and clean visual uploads.',
     category: 'Web Performance',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Web Performance & Media Engineering',
     publishedDate: '2026-11-24',
     updatedDate: '2026-12-08',
@@ -443,7 +905,7 @@ export const ARTICLES: ArticleDef[] = [
     seoDescription:
       'Walk through the fixed-rate amortization formula, see why early payments go mostly toward interest, and compare 15-year vs. 30-year borrowing costs.',
     category: 'Personal Finance',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Financial Mathematics Review',
     publishedDate: '2026-12-01',
     updatedDate: '2026-12-12',
@@ -481,7 +943,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'BMR vs. TDEE: Understanding Basal Metabolic Rate and Daily Energy Formulas',
     seoTitle: 'BMR vs. TDEE: Calorie & Energy Formulas | CalcQuick',
     category: 'Health & Nutrition',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Health & Methodology Review',
     publishedDate: '2026-12-03',
     updatedDate: '2026-12-11',
@@ -517,7 +979,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'How Client-Side PDF Processing Protects Sensitive Documents',
     seoTitle: 'How Client-Side PDF Processing Protects Files | CalcQuick',
     category: 'Privacy & Security',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Security Architecture Review',
     publishedDate: '2026-12-05',
     updatedDate: '2026-12-14',
@@ -547,7 +1009,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Auto Loan Term vs. Monthly Payment: Avoiding the 84-Month Interest Trap',
     seoTitle: 'Auto Loan Term vs. Monthly Payment Guide | CalcQuick',
     category: 'Personal Finance',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Financial Mathematics Review',
     publishedDate: '2026-12-08',
     updatedDate: '2026-12-15',
@@ -577,7 +1039,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Body Fat Percentage vs. BMI: What Each Metric Measures and When to Use Both',
     seoTitle: 'Body Fat Percentage vs. BMI Comparison | CalcQuick',
     category: 'Health & Nutrition',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Health & Methodology Review',
     publishedDate: '2026-12-10',
     updatedDate: '2026-12-15',
@@ -607,7 +1069,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'How to Reduce Image File Size to 50 KB or 100 KB Without Visible Blur',
     seoTitle: 'Reduce Image Size to 50 KB Without Blur | CalcQuick',
     category: 'Web Performance',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Web Performance & Media Engineering',
     publishedDate: '2026-12-11',
     updatedDate: '2026-12-16',
@@ -637,7 +1099,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Circle, Oval, Hexagon & Star Image Cropping: Preserving Transparent Corners',
     seoTitle: 'Circle & Shape Image Cropping With Alpha | CalcQuick',
     category: 'Web Performance',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Web Performance & Media Engineering',
     publishedDate: '2026-12-12',
     updatedDate: '2026-12-16',
@@ -666,7 +1128,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'WAV vs. MP3 Audio Compression: Choosing Bitrate, Sample Rate, and Mono Channels',
     seoTitle: 'WAV vs. MP3 Bitrate & Compression Guide | CalcQuick',
     category: 'Digital Media',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Web Performance & Media Engineering',
     publishedDate: '2026-12-13',
     updatedDate: '2026-12-16',
@@ -696,7 +1158,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Extracting Audio from Local MP4 and WebM Video Files Without Server Uploads',
     seoTitle: 'Extract Audio from Local MP4 & WebM Safely | CalcQuick',
     category: 'Digital Media',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Security Architecture Review',
     publishedDate: '2026-12-14',
     updatedDate: '2026-12-16',
@@ -725,7 +1187,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Complete Guide to Merging, Reordering, Watermarking & Scrubbing PDFs Privately',
     seoTitle: 'Merge, Reorder & Scrub PDFs Privately | CalcQuick',
     category: 'Privacy & Security',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Security Architecture Review',
     publishedDate: '2026-12-14',
     updatedDate: '2026-12-16',
@@ -754,7 +1216,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'How Semester and Cumulative GPA Are Calculated on a 4.0 Scale',
     seoTitle: 'How Semester & Cumulative GPA Work (4.0 Scale) | CalcQuick',
     category: 'Mathematics',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Applied Mathematics Review',
     publishedDate: '2026-12-15',
     updatedDate: '2026-12-16',
@@ -783,7 +1245,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Compound Interest Frequency and the Rule of 72 Explained With Real Numbers',
     seoTitle: 'Compound Interest & Rule of 72 Explained | CalcQuick',
     category: 'Personal Finance',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Financial Mathematics Review',
     publishedDate: '2026-12-15',
     updatedDate: '2026-12-16',
@@ -812,7 +1274,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Population (σ) vs. Sample (s) Standard Deviation: When to Divide by n−1',
     seoTitle: 'Population vs. Sample Standard Deviation Guide | CalcQuick',
     category: 'Mathematics',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Applied Mathematics Review',
     publishedDate: '2026-12-16',
     updatedDate: '2026-12-16',
@@ -842,7 +1304,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'JSON Validation, UTF-8 Base64, and URL Encoding Pitfalls for Web Engineers',
     seoTitle: 'JSON, UTF-8 Base64 & URL Encoding Pitfalls | CalcQuick',
     category: 'Developer Guides',
-    author: 'CalcQuick Editorial Team',
+    author: 'Bishal Adhikari',
     reviewer: 'Security Architecture Review',
     publishedDate: '2026-12-16',
     updatedDate: '2026-12-16',

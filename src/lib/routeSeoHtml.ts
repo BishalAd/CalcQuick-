@@ -99,6 +99,11 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
     .map((rt) => `<li><a href="${escapeAttr(rt.path)}">${escapeHtml(rt.name)}</a></li>`)
     .join('');
 
+  const relatedGuideLinks = ARTICLES.filter((a) => a.relatedToolIds.includes(tool.id))
+    .slice(0, 3)
+    .map((a) => `<li><a href="${escapeAttr(a.path)}">${escapeHtml(a.title)}</a></li>`)
+    .join('');
+
   const deepRef = getDeepReferenceForTool(tool.id, tool.categoryId);
   const sources = getOfficialSourcesForTool(tool.id, tool.categoryId);
   const formulaHtml = deepRef?.equation
@@ -120,7 +125,7 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
   } / <span>${escapeHtml(tool.name)}</span></nav>
   <h1>${escapeHtml(tool.name)}</h1>
   <p>${escapeHtml(tool.shortDesc)}</p>
-  <p>By CalcQuick Editorial &amp; Engineering · Last verified: ${LAST_VERIFIED_ISO} · <a href="/methodology">Methodology</a> · <a href="${escapeAttr(reportHref)}">Report an error</a></p>
+  <p>By <a href="/about">Bishal Adhikari</a> · Last verified: ${LAST_VERIFIED_ISO} · <a href="/methodology">Methodology</a> · <a href="${escapeAttr(reportHref)}">Report an error</a></p>
   ${formulaHtml}
   ${sourcesHtml}
   <section><h2>What This Tool Does</h2><p>${escapeHtml(tool.editorial.whatItDoes)}</p></section>
@@ -139,6 +144,7 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
           .join('')}</section>`
       : ''
   }
+  ${relatedGuideLinks ? `<section><h2>Related Guides &amp; Tutorials</h2><ul>${relatedGuideLinks}</ul></section>` : ''}
   ${relatedLinks ? `<aside><h2>Related Tools</h2><ul>${relatedLinks}</ul></aside>` : ''}
 </main>`;
 
@@ -189,6 +195,15 @@ export function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
     .join('')}
   ${faqHtml}
   ${relatedLinks ? `<aside><h2>Try Related Tools</h2><ul>${relatedLinks}</ul></aside>` : ''}
+  ${(() => {
+    const moreGuides = ARTICLES.filter(
+      (a) => a.slug !== article.slug && (a.category === article.category || a.relatedToolIds.some((id) => article.relatedToolIds.includes(id)))
+    )
+      .slice(0, 3)
+      .map((a) => `<li><a href="${escapeAttr(a.path)}">${escapeHtml(a.title)}</a></li>`)
+      .join('');
+    return moreGuides ? `<aside><h2>Related Guides</h2><ul>${moreGuides}</ul></aside>` : '';
+  })()}
 </article></main>`;
 
   const graph: Record<string, unknown>[] = [
@@ -207,7 +222,7 @@ export function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
       datePublished: article.publishedDate,
       dateModified: article.updatedDate,
       image: `${SITE_ORIGIN}${article.image || '/og-card.jpg'}`,
-      author: { '@type': 'Organization', name: article.author },
+      author: { '@type': 'Person', name: article.author, url: `${SITE_ORIGIN}/about` },
     },
   ];
 
@@ -343,7 +358,7 @@ function getStaticDirectoryConfigs(): Record<string, RouteMetaPayload> {
       title: 'About CalcQuick — Mission, Architecture & Privacy',
       desc: 'Learn why CalcQuick builds fast, privacy-respecting online calculators and browser-based file utilities.',
       h1: 'About CalcQuick',
-      body: '<p>CalcQuick (calcquick.online) provides transparent online calculators and browser-local digital utilities with zero sign-up walls.</p>',
+      body: '<p>CalcQuick (calcquick.online) is founded and developed by Bishal Adhikari to provide transparent online calculators and browser-local digital utilities with zero sign-up walls.</p>',
     },
     {
       path: '/methodology',
@@ -378,7 +393,7 @@ function getStaticDirectoryConfigs(): Record<string, RouteMetaPayload> {
       title: 'Privacy Policy — Cookies, Analytics & AdSense | CalcQuick',
       desc: 'How CalcQuick handles browser-local file processing, cookies, Google Tag Manager analytics, and Google AdSense advertising disclosures.',
       h1: 'Privacy Policy',
-      body: '<p>Calculator inputs and uploaded images, PDFs, audio, and video files stay locally inside your browser tab. CalcQuick uses Google Tag Manager (GTM-NL6TN762), Google Analytics measurement cookies, and Google AdSense (ca-pub-1772111131063937) advertising cookies; visitors may manage or opt out via Google Ads Settings.</p>',
+      body: '<p>Calculator inputs and uploaded images, PDFs, audio, and video files stay locally inside your browser tab. CalcQuick uses Google Tag Manager (GTM-NL6TN762 and GTM-KW8H52CT), Google Analytics measurement cookies, and Google AdSense (ca-pub-1772111131063937) advertising cookies; visitors may manage or opt out via Google Ads Settings.</p>',
     },
     {
       path: '/terms-of-use',

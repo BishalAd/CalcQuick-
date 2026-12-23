@@ -36,6 +36,12 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
           'Every calculator runs deterministic logic tested with automated unit assertions. Each tool page documents its underlying formula, worked examples, and real-world limitations so users know exactly how results are produced.',
         ],
       },
+      {
+        heading: 'Founder & Author',
+        body: [
+          'CalcQuick is founded, developed, and maintained by Bishal Adhikari. Articles, tool explanations, and formula documentation are reviewed for clarity and verified against published mathematical, financial, and clinical standards.',
+        ],
+      },
     ],
   },
   '/how-we-build-our-tools': {
@@ -139,7 +145,7 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
       {
         heading: 'Cookies & Google Analytics / Tag Manager',
         body: [
-          'CalcQuick uses Google Tag Manager (GTM-NL6TN762) and Google Analytics measurement tags to understand aggregate page traffic, popular calculators, and site performance.',
+          'CalcQuick uses Google Tag Manager (GTM-NL6TN762 and GTM-KW8H52CT) and Google Analytics measurement tags to understand aggregate page traffic, popular calculators, and site performance.',
           'These services may set first-party cookies or pseudonymous identifiers in your browser. You can disable cookies in your browser settings or opt out via the Google Analytics Opt-out Browser Add-on.',
         ],
       },

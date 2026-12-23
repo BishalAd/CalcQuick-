@@ -1,5 +1,8 @@
-# Permanent 301 trailing-slash removal and legacy short-slug redirects for Cloudflare Pages / static edge hosts
-/*/ /:splat 301
+# Explicit legacy short-slug 301 redirects for Cloudflare Pages / static edge hosts.
+# Do NOT add a wildcard trailing-slash rule (/*/ /:splat 301) here — it conflicts with
+# static host directory/clean-URL resolution and causes ERR_TOO_MANY_REDIRECTS loops.
+# scripts/prerender-seo.ts emits flat .html files (e.g. dist/calculators.html) so hosts
+# like Cloudflare Pages serve /calculators with 200 OK and normalize /calculators/ cleanly.
 /percentage-calculator /calculators/percentage-calculator 301
 /bmi-calculator /calculators/bmi-calculator 301
 /mortgage-calculator /calculators/mortgage-calculator 301
@@ -7,6 +10,10 @@
 /bmi /calculators/bmi-calculator 301
 /bmr /calculators/bmr-calculator 301
 /mortgage /calculators/mortgage-calculator 301
+/auto-loan /calculators/auto-loan-calculator 301
+/retirement /calculators/retirement-calculator 301
+/salary /calculators/salary-calculator 301
+/gpa /calculators/gpa-calculator 301
 /privacy /privacy-policy 301
 /terms /terms-of-use 301
 /about-us /about 301

@@ -42,10 +42,53 @@ async function startServer() {
       server: {
         middlewareMode: true,
         hmr: false,
+        ws: false,
       },
       appType: 'custom',
     });
-  } else if (fs.existsSync(DIST_DIR)) {
+
+    // Vite 8's /@vite/client still attempts a WebSocket connection to port 24678
+    // even when hmr: false and ws: false. Neutralize only transport.connect()
+    // while keeping style helpers (updateStyle/removeStyle) intact.
+    app.get('/@vite/client', async (req, res, next) => {
+      try {
+        const result = await vite!.transformRequest('/@vite/client');
+        if (!result?.code) return next();
+        const patched = result.code.replace(
+          'transport.connect(createHMRHandler(handleMessage));',
+          '/* WebSocket HMR disabled in this environment */'
+        );
+        return res
+          .status(200)
+          .set('Content-Type', 'application/javascript; charset=utf-8')
+          .set('Cache-Control', 'no-cache')
+          .send(patched);
+      } catch (err) {
+        return next(err);
+      }
+    });
+  }
+
+  // 1. Handle legacy .html / .htm extensions cleanly via 301 redirect before express.static
+  // so flat pre-rendered files (e.g. dist/calculators.html) never serve as duplicate URLs.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return next();
+    }
+    const reqPath = req.path;
+    if (/\.html?$/i.test(reqPath)) {
+      const stripped = normalizeUrlPath(reqPath);
+      const canonical = ROOT_SLUG_TO_CANONICAL[stripped] ?? stripped;
+      if (resolveRoutePayload(canonical)) {
+        const rawQueryIndex = req.originalUrl.indexOf('?');
+        const querySuffix = rawQueryIndex >= 0 ? req.originalUrl.slice(rawQueryIndex) : '';
+        return res.redirect(301, `${canonical}${querySuffix}`);
+      }
+    }
+    return next();
+  });
+
+  if (IS_PROD && fs.existsSync(DIST_DIR)) {
     app.use(
       express.static(DIST_DIR, {
         index: false,
@@ -65,15 +108,6 @@ async function startServer() {
     const rawQueryIndex = req.originalUrl.indexOf('?');
     const querySuffix = rawQueryIndex >= 0 ? req.originalUrl.slice(rawQueryIndex) : '';
 
-    // 1. Handle legacy .html / .htm extensions cleanly via 301 redirect if canonical route exists
-    if (/\.html?$/i.test(reqPath)) {
-      const stripped = normalizeUrlPath(reqPath);
-      const canonical = ROOT_SLUG_TO_CANONICAL[stripped] ?? stripped;
-      if (resolveRoutePayload(canonical)) {
-        return res.redirect(301, `${canonical}${querySuffix}`);
-      }
-    }
-
     // 2. Let Vite dev middleware / static assets serve files & modules directly
     if (isInternalOrAssetPath(reqPath)) {
       if (vite) {
@@ -83,9 +117,11 @@ async function startServer() {
     }
 
     // 3. Enforce no trailing slash on all non-root paths via 301 permanent redirect
+    // Collapse multiple leading slashes so browsers never interpret Location as protocol-relative (e.g. //calculators)
     if (reqPath.length > 1 && reqPath.endsWith('/')) {
-      const withoutSlash = reqPath.replace(/\/+$/, '') || '/';
-      const canonical = ROOT_SLUG_TO_CANONICAL[withoutSlash] ?? withoutSlash;
+      const safePath = `/${reqPath.replace(/^\/+/, '').replace(/\/+$/, '')}`;
+      const normalized = safePath === '/' ? '/' : safePath;
+      const canonical = ROOT_SLUG_TO_CANONICAL[normalized] ?? normalized;
       return res.redirect(301, `${canonical}${querySuffix}`);
     }
 
@@ -109,12 +145,17 @@ async function startServer() {
       }
 
       if (matched) {
-        const filePath =
+        const cleanRel = reqPath.replace(/^\/+/, '').replace(/\/+$/, '');
+        const flatFilePath =
           reqPath === '/'
             ? path.join(DIST_DIR, 'index.html')
-            : path.join(DIST_DIR, reqPath.replace(/^\/+/, ''), 'index.html');
-        if (fs.existsSync(filePath)) {
-          return res.status(200).sendFile(filePath);
+            : path.join(DIST_DIR, `${cleanRel}.html`);
+        const dirIndexPath = path.join(DIST_DIR, cleanRel, 'index.html');
+        if (fs.existsSync(flatFilePath)) {
+          return res.status(200).sendFile(flatFilePath);
+        }
+        if (fs.existsSync(dirIndexPath)) {
+          return res.status(200).sendFile(dirIndexPath);
         }
       } else {
         const notFoundPath = path.join(DIST_DIR, '404.html');
