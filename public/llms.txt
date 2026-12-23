@@ -1,0 +1,117 @@
+# CalcQuick
+
+> Free, privacy-first online calculators and browser-local utilities for math, finance, health, images, PDFs, audio, video, and developer workflows. Zero sign-up required; inputs and files stay in the user browser.
+
+- Website: https://calcquick.online
+- Author: Bishal Adhikari (https://calcquick.online/about)
+- Methodology: https://calcquick.online/methodology
+- Sitemap: https://calcquick.online/sitemap.xml
+- Last Verified: 2026-12-17
+
+## Calculators (26)
+- [Scientific & All-In-One Solver](https://calcquick.online/calculators/scientific-calculator): Full expression evaluator, DEG/RAD/GRAD trig, equation solver, calculus, matrices, stats & base-N.
+- [Age Calculator](https://calcquick.online/calculators/age-calculator): Calculate exact chronological age in years, months, days, weeks, and next birthday countdown.
+- [BMI Calculator](https://calcquick.online/calculators/bmi-calculator): Compute Body Mass Index, WHO classification, Ponderal Index, and healthy weight range.
+- [BMR Calculator](https://calcquick.online/calculators/bmr-calculator): Estimate Basal Metabolic Rate using Mifflin-St Jeor and Harris-Benedict formulas.
+- [Calorie Calculator](https://calcquick.online/calculators/calorie-calculator): Calculate daily calorie targets for weight maintenance, mild/steady loss, or lean gain.
+- [TDEE Calculator](https://calcquick.online/calculators/tdee-calculator): Calculate Total Daily Energy Expenditure across 5 activity tiers and macronutrient splits.
+- [Water Intake Calculator](https://calcquick.online/calculators/water-intake-calculator): Estimate daily hydration needs in liters, fluid ounces, and 250 mL cups.
+- [Due Date Calculator](https://calcquick.online/calculators/due-date-calculator): Estimate pregnancy due date, current gestational week, and trimester using Naegele’s rule.
+- [Mortgage Calculator](https://calcquick.online/calculators/mortgage-calculator): Estimate monthly P&I, property tax, insurance, HOA, total interest, and 30-year amortization.
+- [Loan EMI Calculator](https://calcquick.online/calculators/loan-emi-calculator): Compute Equated Monthly Installment (EMI), total interest payable, and principal ratio.
+- [Compound Interest Calculator](https://calcquick.online/calculators/compound-interest-calculator): Project investment growth with monthly contributions, compounding frequency, and yearly ledger.
+- [Credit Card Payoff Calculator](https://calcquick.online/calculators/credit-card-payoff-calculator): Calculate months to debt freedom, total interest paid, and minimum viable payment warning.
+- [Annuity Calculator](https://calcquick.online/calculators/annuity-calculator): Estimate fixed periodic payouts from a retirement lump sum over a defined payout horizon.
+- [Tip Calculator](https://calcquick.online/calculators/tip-calculator): Split restaurant bills fairly and calculate exact tip and per-person totals.
+- [Overtime Calculator](https://calcquick.online/calculators/overtime-calculator): Calculate regular wages, 1.5× or 2× overtime hourly rates, and gross period pay.
+- [Percentage Calculator](https://calcquick.online/calculators/percentage-calculator): Three-mode percentage solver: X% of Y, X is what % of Y, and percentage increase/decrease.
+- [Auto Loan Calculator](https://calcquick.online/calculators/auto-loan-calculator): Estimate monthly car loan payment, sales tax, trade-in credit, total interest, and total vehicle cost.
+- [Retirement & 401(k) Calculator](https://calcquick.online/calculators/retirement-calculator): Project retirement nest egg, inflation-adjusted purchasing power, and 4% rule monthly income.
+- [Salary & Paycheck Converter](https://calcquick.online/calculators/salary-calculator): Convert seamlessly between hourly, daily, weekly, biweekly, monthly, and annual gross salary.
+- [Body Fat Percentage Calculator](https://calcquick.online/calculators/body-fat-calculator): Estimate body fat percentage, fat mass, and lean mass using the U.S. Navy tape-measure method.
+- [Ideal Weight Calculator](https://calcquick.online/calculators/ideal-weight-calculator): Compare Ideal Body Weight across Robinson, Miller, Devine, Hamwi, and healthy WHO BMI range.
+- [Fraction Calculator](https://calcquick.online/calculators/fraction-calculator): Add, subtract, multiply, and divide fractions with exact reduced form, mixed numbers, and decimals.
+- [GPA Calculator](https://calcquick.online/calculators/gpa-calculator): Compute weighted semester GPA and cumulative 4.0-scale GPA across custom course credits.
+- [Discount Calculator](https://calcquick.online/calculators/discount-calculator): Calculate sale price, stacked promo-code discounts, total savings, and final price after sales tax.
+- [Sales Tax & Reverse Tax Calculator](https://calcquick.online/calculators/sales-tax-calculator): Add sales tax or VAT to a pre-tax subtotal, or reverse-extract pre-tax price from a gross receipt.
+- [Standard Deviation & Statistics Calculator](https://calcquick.online/calculators/standard-deviation-calculator): Compute sample (s) and population (σ) standard deviation, variance, mean, median, and range.
+
+## Browser Tools & Utilities (46)
+- [Word & Character Counter](https://calcquick.online/tools/word-counter): Live word count, character count (with/without spaces), sentences, reading time, and top keywords.
+- [Character Counter](https://calcquick.online/tools/character-counter): Check exact character limits for SEO titles, meta descriptions, social posts, and SMS.
+- [Pomodoro Timer](https://calcquick.online/tools/pomodoro-timer): Customizable focus, short break, and long break intervals with Web Audio notification.
+- [Countdown Timer](https://calcquick.online/tools/countdown-timer): Set hours, minutes, and seconds for presentations, cooking, workouts, or exams.
+- [Stopwatch](https://calcquick.online/tools/stopwatch): High-precision stopwatch with centisecond display, lap splits, and CSV copy.
+- [Online Ruler](https://calcquick.online/tools/online-ruler): Calibrated on-screen centimeter and inch ruler with credit-card / PPI calibration.
+- [Image Compressor](https://calcquick.online/tools/image-compressor): Compress JPG, PNG, and WebP locally with quality slider, batch queue, and ZIP export.
+- [Image Resizer](https://calcquick.online/tools/image-resizer): Resize images by exact pixels or percentage while locking aspect ratio.
+- [Image Cropper](https://calcquick.online/tools/image-cropper): Crop images cleanly into rectangles, circles, stars, hearts, ovals, hexagons, or rounded frames.
+- [Image Format Converter](https://calcquick.online/tools/image-format-converter): Convert between PNG, JPG, and WebP instantly with transparent-to-white background option.
+- [Image Rotator](https://calcquick.online/tools/image-rotator): Rotate images 90°, 180°, 270°, or any angle and flip horizontally or vertically.
+- [PDF Merger](https://calcquick.online/tools/pdf-merger): Combine multiple PDF documents in custom order locally with page count verification.
+- [PDF Splitter](https://calcquick.online/tools/pdf-splitter): Split a PDF into individual single-page PDFs or custom page ranges, downloaded as ZIP.
+- [PDF Compressor](https://calcquick.online/tools/pdf-compressor): Optimize PDF structure, enable object streams, and strip redundant metadata locally.
+- [PDF Page Extractor](https://calcquick.online/tools/pdf-page-extractor): Select specific pages (e.g., 1, 3, 5-8) and export them into a clean new PDF.
+- [PDF Rotator](https://calcquick.online/tools/pdf-rotator): Rotate all PDF pages or specific pages by 90°, 180°, or 270° permanently.
+- [Audio Trimmer & Inspector](https://calcquick.online/tools/audio-tools): Visualize audio waveforms, inspect sample rate/channels, trim start/end, and export WAV.
+- [Video Frame Extractor & Inspector](https://calcquick.online/tools/video-tools): Inspect video resolution/duration, scrub timeline, extract HD frames, and record trimmed clips.
+- [JSON Formatter & Validator](https://calcquick.online/tools/json-formatter): Pretty-print, minify, sort keys alphabetically, and pinpoint JSON syntax errors locally.
+- [Base64 Encoder / Decoder](https://calcquick.online/tools/base64-encoder-decoder): UTF-8 safe Base64 text encoding/decoding plus local file-to-Base64 data URI conversion.
+- [URL Encoder / Decoder](https://calcquick.online/tools/url-encoder-decoder): Encode/decode URI components and inspect parsed query string parameters in a table.
+- [HTML Formatter](https://calcquick.online/tools/html-formatter): Indent messy HTML markup cleanly or minify whitespace between tags.
+- [UUID Generator](https://calcquick.online/tools/uuid-generator): Generate 1 to 100 cryptographic RFC 4122 v4 UUIDs with uppercase/hyphen options.
+- [QR Code Generator](https://calcquick.online/tools/qr-code-generator): Generate crisp PNG & vector SVG QR codes for URLs, text, or Wi-Fi with error correction.
+- [Password Generator](https://calcquick.online/tools/password-generator): Cryptographically random passwords with Shannon entropy calculation and character controls.
+- [Color Palette Generator](https://calcquick.online/tools/color-palette-generator): Generate complementary, analogous, triadic, and tonal palettes with WCAG contrast ratios.
+- [Unit Converter](https://calcquick.online/tools/unit-converter): Convert across 8 physical categories: Length, Weight, Temperature, Data, Area, Volume, Speed, Time.
+- [Length Converter](https://calcquick.online/tools/length-converter): Convert meters, kilometers, centimeters, millimeters, miles, yards, feet, inches, and nautical miles.
+- [Weight Converter](https://calcquick.online/tools/weight-converter): Convert kilograms, grams, milligrams, metric tons, pounds, ounces, and stones.
+- [Temperature Converter](https://calcquick.online/tools/temperature-converter): Convert between Celsius (°C), Fahrenheit (°F), and Kelvin (K) with reference points.
+- [Data Storage Converter](https://calcquick.online/tools/data-storage-converter): Convert Bits, Bytes, Decimal SI (KB/MB/GB/TB) and Binary IEC (KiB/MiB/GiB) units.
+- [Date Duration Calculator](https://calcquick.online/calculators/date-calculator): Count exact years, months, days, business weekdays, and weekend days between any two dates.
+- [Image Size Reducer (Target KB)](https://calcquick.online/tools/image-size-reducer): Shrink JPG, PNG, or WebP images down to an exact target KB size (20KB, 50KB, 100KB) in-browser.
+- [Image Filters & Adjustments](https://calcquick.online/tools/image-filters): Adjust brightness, contrast, saturation, grayscale, sepia, and blur with instant Canvas export.
+- [PDF Organizer (Reorder & Delete Pages)](https://calcquick.online/tools/pdf-organizer): Visually reorder, rotate, and delete unwanted pages from any PDF document inside browser memory.
+- [PDF Watermark & Page Numbers](https://calcquick.online/tools/pdf-watermark): Stamp custom diagonal text watermarks and automatic “Page X of Y” footers across every PDF page.
+- [Images to PDF Converter](https://calcquick.online/tools/images-to-pdf): Combine JPG, PNG, and WebP images into a clean A4, US Letter, or fit-to-image PDF packet.
+- [PDF Metadata Inspector & Editor](https://calcquick.online/tools/pdf-metadata-editor): Inspect, edit, or completely scrub hidden Title, Author, Subject, Creator, and Keywords metadata from PDFs.
+- [WAV to MP3 & Audio Format Converter](https://calcquick.online/tools/audio-converter): Convert WAV, OGG, M4A, or MP3 recordings between MP3 (64–320 kbps) and uncompressed WAV locally.
+- [Audio Size Reducer (MP3 & WAV Compressor)](https://calcquick.online/tools/audio-size-reducer): Compress oversized MP3 or WAV audio files with bitrate tuning, sample-rate scaling, and mono mixdown.
+- [Video to MP3 Audio Extractor](https://calcquick.online/tools/video-to-mp3): Extract clean MP3 or WAV audio tracks directly from local MP4, WebM, and MOV video files in-browser.
+- [Background Remover & Backdrop Studio](https://calcquick.online/tools/background-remover): Remove image backgrounds live in-browser with edge flood-fill, eyedropper key, erase/restore brushes, and custom backdrops.
+- [Image Watermark, Blur & Annotator](https://calcquick.online/tools/image-editor): Live layered photo editor to add tiled watermarks, mosaic privacy blur boxes, callout highlights, and text labels.
+- [PDF Signature & E-Sign Tool](https://calcquick.online/tools/pdf-signer): Draw or type electronic signatures with optional date stamps, live placement preview, and instant local PDF download.
+- [Live Markdown & HTML Preview Editor](https://calcquick.online/tools/markdown-editor): Split-pane Markdown editor with live sanitized HTML preview, GitHub checklists, tables, word count, and .md/.html export.
+- [CSS Gradient, Shadow & Glassmorphism Studio](https://calcquick.online/tools/css-gradient-editor): Visual CSS generator for linear/radial gradients, layered box shadows, and frosted glassmorphism cards with live copyable CSS.
+
+## Guides & Formula Documentation (30)
+- [Percentage Increase, Decrease & Reverse Percentage Formulas Explained](https://calcquick.online/blog/percentage-increase-decrease-reverse-formula-guide): Learn how to calculate percentage increase, reverse a tax or discount back to the original price, and avoid the classic mistake of confusing relative change with percentage points.
+- [Strong Password Entropy: Brute-Force Math & Client-Side Generation](https://calcquick.online/blog/strong-password-entropy-brute-force-math-guide): See how length and character diversity multiply logarithmically into bits of entropy, why memorable passphrases beat short symbol-heavy passwords, and why client-side Web Crypto matters.
+- [QR Code Error Correction Levels (L, M, Q, H) & Print Sizing Guide](https://calcquick.online/blog/qr-code-error-correction-print-size-guide): Ensure business cards, flyers, and packaging QR codes scan on the first try by balancing Reed-Solomon error correction, contrast, quiet zones, and scanning distance.
+- [Credit Card Payoff Math: APR, Minimum Payments & Avalanche vs. Snowball](https://calcquick.online/blog/credit-card-payoff-apr-avalanche-vs-snowball-guide): Understand why small increases above the minimum payment dramatically shorten credit card debt timelines and cut total interest paid.
+- [Salary to Hourly, Biweekly & Overtime Pay Conversions Explained](https://calcquick.online/blog/salary-to-hourly-biweekly-overtime-pay-guide): Compare job offers accurately by converting annual salaries and hourly wages onto the same gross-pay basis, accounting for 26 biweekly vs. 24 semi-monthly paychecks and overtime multipliers.
+- [How to Convert Images to PDF With Clean Margins, DPI & Small File Sizes](https://calcquick.online/blog/convert-images-to-pdf-margins-dpi-size-guide): Keep receipts, passports, and slide exports crisp and email-friendly by combining smart resolution targets, proper orientation matching, and local browser PDF assembly.
+- [Exact Fraction Arithmetic: Common Denominators, Mixed Numbers & GCD](https://calcquick.online/blog/fraction-arithmetic-mixed-numbers-gcd-guide): Review the exact rules for fraction operations, mixed-number conversions, and lowest-terms simplification used in math, woodworking, and recipe scaling.
+- [How Pregnancy Due Dates Are Calculated: Naegele’s Rule & Cycle Length](https://calcquick.online/blog/pregnancy-due-date-naegeles-rule-gestational-age-guide): Understand the standard clinical estimate used worldwide to calculate Estimated Due Date (EDD), gestational week, and trimester milestones from your Last Menstrual Period.
+- [How to Remove Photo Backgrounds Transparently in Your Browser Without Uploading](https://calcquick.online/blog/remove-photo-background-transparent-png-browser-guide): A practical guide to isolating products, logos, and portraits locally inside browser memory using edge flood-fill segmentation, eyedropper keying, and soft alpha feathering.
+- [How to Sign a PDF Electronically Without Uploading Contracts to the Cloud](https://calcquick.online/blog/sign-pdf-electronically-without-cloud-upload-guide): Protect NDAs, lease agreements, and tax forms by embedding crisp typed or hand-drawn transparent signatures onto vector PDF pages entirely on your own device.
+- [Markdown to Clean HTML & CSS Glassmorphism: A Practical Front-End Workflow](https://calcquick.online/blog/markdown-to-html-and-css-glassmorphism-guide): Best practices for authoring XSS-safe Markdown documentation with tables and checklists alongside tuning backdrop-filter glassmorphism and soft multi-layer CSS shadows.
+- [Retirement Math Explained: How Contribution Rate, Employer Match & Inflation Shape Wealth](https://calcquick.online/blog/retirement-401k-compound-growth-inflation-guide): Why nominal portfolio balances overstate retirement readiness, how monthly compounding rewards early consistency, and how to model real inflation-adjusted income.
+- [KB vs. KiB and TB vs. GiB: Why a 1 TB Hard Drive Shows 931 GB in Your OS](https://calcquick.online/blog/binary-vs-decimal-storage-kb-kib-tb-gib-explained): Demystify why drive packaging uses base-1000 decimal terabytes while Windows and technical RAM specs measure base-1024 binary gibibytes.
+- [How to Redact Confidential Screenshots Safely: Pixel Mosaic vs. Highlight Marker](https://calcquick.online/blog/redact-confidential-screenshots-pixel-blur-vs-marker-guide): Why semi-transparent highlighter strokes can be reversed with basic brightness edits, and how true block-averaged mosaic pixelation keeps private screenshots safe.
+- [Order of Operations, Angle Modes, and Floating-Point Precision in Scientific Calculators](https://calcquick.online/blog/scientific-calculator-precision-guide): Why switching between degrees and radians causes the most common engineering calculation errors, and how CalcQuick resolves implicit multiplication and IEEE-754 rounding artifacts.
+- [Lossy vs. Lossless Image Compression: Choosing Between JPG, PNG, and WebP](https://calcquick.online/blog/lossy-vs-lossless-image-compression): How image compression affects file size, alpha transparency, and visual sharpness—plus practical quality settings for websites, documentation, and social platforms.
+- [How Mortgage Amortization Works and Why Early Principal Payments Save So Much Interest](https://calcquick.online/blog/mortgage-amortization-and-interest-explained): A clear walkthrough of the fixed-rate amortization formula, why early payments go mostly toward interest, and how loan term length alters lifetime borrowing cost.
+- [BMR vs. TDEE: Understanding Basal Metabolic Rate and Daily Energy Formulas](https://calcquick.online/blog/bmr-vs-tdee-explained): What the Mifflin-St Jeor and Harris-Benedict formulas actually measure, how activity multipliers work, and realistic limitations of calorie calculators.
+- [How Client-Side PDF Processing Protects Sensitive Documents](https://calcquick.online/blog/client-side-pdf-privacy-guide): Why uploading tax forms, contracts, and medical records to remote PDF servers creates unnecessary exposure—and how browser-local parsing solves it.
+- [Auto Loan Term vs. Monthly Payment: Avoiding the 84-Month Interest Trap](https://calcquick.online/blog/auto-loan-term-and-total-cost-guide): Why stretching a car loan to 72 or 84 months lowers monthly bills at the expense of thousands in extra interest and prolonged negative equity.
+- [Body Fat Percentage vs. BMI: What Each Metric Measures and When to Use Both](https://calcquick.online/blog/body-fat-percentage-vs-bmi-guide): A practical comparison between the Quetelet BMI ratio and the U.S. Navy circumference body fat method, including measurement tips and clinical limitations.
+- [How to Reduce Image File Size to 50 KB or 100 KB Without Visible Blur](https://calcquick.online/blog/how-to-reduce-image-file-size-without-losing-quality): A practical guide to hitting strict portal KB limits (20 KB, 50 KB, 100 KB) by pairing WebP or JPEG quality search with smart pixel resizing.
+- [Circle, Oval, Hexagon & Star Image Cropping: Preserving Transparent Corners](https://calcquick.online/blog/circle-star-heart-image-cropping-alpha-transparency-guide): How Canvas clipping masks create circle avatars, rounded cards, stars, and hearts—and why exporting to PNG or WebP preserves invisible corners.
+- [WAV vs. MP3 Audio Compression: Choosing Bitrate, Sample Rate, and Mono Channels](https://calcquick.online/blog/wav-vs-mp3-audio-compression-bitrate-guide): Why uncompressed CD-quality WAV files consume 10 MB per minute, and how 64–192 kbps MP3 encoding and mono mixdown reduce file sizes up to 90%.
+- [Extracting Audio from Local MP4 and WebM Video Files Without Server Uploads](https://calcquick.online/blog/extracting-audio-from-local-video-files-safely): How browser Web Audio decoding pulls standalone MP3 or WAV soundtracks from authorized local video clips while respecting copyright law.
+- [Complete Guide to Merging, Reordering, Watermarking & Scrubbing PDFs Privately](https://calcquick.online/blog/how-to-merge-split-watermark-and-organize-pdfs-privately): Build submission packets from images, reorder pages, stamp draft watermarks, and scrub hidden author metadata entirely in browser RAM.
+- [How Semester and Cumulative GPA Are Calculated on a 4.0 Scale](https://calcquick.online/blog/how-cumulative-gpa-is-calculated-4-point-scale): Why credit weights turn A- vs B+ courses into unequal quality points, and how prior completed credits anchor your cumulative average.
+- [Compound Interest Frequency and the Rule of 72 Explained With Real Numbers](https://calcquick.online/blog/compound-interest-and-rule-of-72-guide): Compare annual, monthly, and daily compounding alongside the Rule of 72 shortcut for estimating how fast invested savings double.
+- [Population (σ) vs. Sample (s) Standard Deviation: When to Divide by n−1](https://calcquick.online/blog/population-vs-sample-standard-deviation-explained): A clear explanation of Bessel’s correction (n−1) in statistics, why sample variance differs from population variance, and worked numerical steps.
+- [JSON Validation, UTF-8 Base64, and URL Encoding Pitfalls for Web Engineers](https://calcquick.online/blog/json-base64-url-encoding-best-practices-for-developers): Avoid broken multibyte Base64 strings, invalid trailing JSON commas, and unescaped query delimiters with RFC-compliant browser encoding tools.

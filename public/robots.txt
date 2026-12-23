@@ -1,7 +1,9 @@
 User-agent: *
 Allow: /
-
+Allow: /src/assets/
+Allow: /assets/
 Disallow: /search
 Disallow: /api/
 
 Sitemap: https://calcquick.online/sitemap.xml
+Host: https://calcquick.online

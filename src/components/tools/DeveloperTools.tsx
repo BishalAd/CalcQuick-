@@ -207,7 +207,7 @@ export function UrlEncoderTool() {
 }
 
 export function HtmlFormatterTool() {
-  const [input, setInput] = useState('<section style="font-family:sans-serif;padding:16px"><h2>CalcQuick HTML Live Preview</h2><p>Edit raw markup on the left to inspect formatted code and live browser output.</p></section>');
+  const [input, setInput] = useState('');
   const [indent, setIndent] = useState(2);
   const [outputTab, setOutputTab] = useState<'formatted' | 'preview'>('formatted');
   const formatted = useMemo(() => (input.trim() ? formatHtml(input, indent) : ''), [input, indent]);

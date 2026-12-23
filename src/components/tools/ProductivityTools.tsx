@@ -235,10 +235,10 @@ export function PomodoroTimerTool() {
 }
 
 export function CountdownTimerTool() {
-  const [hours, setHours] = useState('0');
-  const [minutes, setMinutes] = useState('5');
-  const [seconds, setSeconds] = useState('0');
-  const [remaining, setRemaining] = useState(300);
+  const [hours, setHours] = useState('');
+  const [minutes, setMinutes] = useState('');
+  const [seconds, setSeconds] = useState('');
+  const [remaining, setRemaining] = useState(0);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const targetRef = useRef<number | null>(null);
@@ -274,15 +274,15 @@ export function CountdownTimerTool() {
       <div className="grid grid-cols-3 gap-4">
         <div>
           <label htmlFor="cd-h" className="block text-xs text-slate-500 mb-1">Hours</label>
-          <input id="cd-h" type="number" min="0" max="99" value={hours} onChange={(e) => { setHours(e.target.value); applyCustom(Number(e.target.value), Number(minutes), Number(seconds)); }} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input id="cd-h" type="number" min="0" max="99" placeholder="00" value={hours} onChange={(e) => { setHours(e.target.value); applyCustom(Number(e.target.value) || 0, Number(minutes) || 0, Number(seconds) || 0); }} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums placeholder:text-slate-400" />
         </div>
         <div>
           <label htmlFor="cd-m" className="block text-xs text-slate-500 mb-1">Minutes</label>
-          <input id="cd-m" type="number" min="0" max="59" value={minutes} onChange={(e) => { setMinutes(e.target.value); applyCustom(Number(hours), Number(e.target.value), Number(seconds)); }} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input id="cd-m" type="number" min="0" max="59" placeholder="05" value={minutes} onChange={(e) => { setMinutes(e.target.value); applyCustom(Number(hours) || 0, Number(e.target.value) || 0, Number(seconds) || 0); }} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums placeholder:text-slate-400" />
         </div>
         <div>
           <label htmlFor="cd-s" className="block text-xs text-slate-500 mb-1">Seconds</label>
-          <input id="cd-s" type="number" min="0" max="59" value={seconds} onChange={(e) => { setSeconds(e.target.value); applyCustom(Number(hours), Number(minutes), Number(e.target.value)); }} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input id="cd-s" type="number" min="0" max="59" placeholder="00" value={seconds} onChange={(e) => { setSeconds(e.target.value); applyCustom(Number(hours) || 0, Number(minutes) || 0, Number(e.target.value) || 0); }} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums placeholder:text-slate-400" />
         </div>
       </div>
 

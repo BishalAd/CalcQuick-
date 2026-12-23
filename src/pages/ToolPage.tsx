@@ -24,6 +24,7 @@ import {
   getDeepReferenceForTool,
   getOfficialSourcesForTool,
   LAST_VERIFIED_DISPLAY,
+  LAST_VERIFIED_ISO,
 } from '../data/toolReferenceContent';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ToolRenderer } from '../components/ToolRenderer';
@@ -43,6 +44,7 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
   const sectionPath = tool.section === 'calculators' ? '/calculators' : '/tools';
 
   useEffect(() => {
+    const canonicalUrl = `https://calcquick.online${tool.path}`;
     applyPageMeta({
       title: tool.seoTitle,
       description: tool.seoDescription,
@@ -56,13 +58,43 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
       ],
       jsonLdExtra: [
         {
+          '@type': 'WebPage',
+          '@id': `${canonicalUrl}#webpage`,
+          url: canonicalUrl,
+          name: tool.seoTitle,
+          description: tool.seoDescription,
+          inLanguage: 'en',
+          dateModified: LAST_VERIFIED_ISO,
+          author: { '@type': 'Person', name: 'Bishal Adhikari', url: 'https://calcquick.online/about' },
+          isPartOf: { '@type': 'WebSite', name: 'CalcQuick', url: 'https://calcquick.online' },
+        },
+        {
           '@type': 'SoftwareApplication',
           name: tool.name,
           applicationCategory: tool.section === 'calculators' ? 'UtilitiesApplication' : 'WebApplication',
           operatingSystem: 'All',
+          browserRequirements: 'Requires JavaScript. Modern browser (Chrome, Firefox, Safari, Edge, Brave).',
+          isAccessibleForFree: true,
+          url: canonicalUrl,
           description: tool.seoDescription,
+          keywords: tool.keywords.join(', '),
+          dateModified: LAST_VERIFIED_ISO,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         },
+        ...(tool.editorial.howToUse.length > 0
+          ? [
+              {
+                '@type': 'HowTo',
+                name: `How to Use ${tool.name}`,
+                description: tool.shortDesc,
+                step: tool.editorial.howToUse.map((text, idx) => ({
+                  '@type': 'HowToStep',
+                  position: idx + 1,
+                  text,
+                })),
+              },
+            ]
+          : []),
         ...(tool.editorial.faqs.length > 0
           ? [
               {

@@ -4,6 +4,8 @@ import { CATEGORIES } from '../data/categories';
 export const STATIC_ALIASES: Record<string, string> = {
   '/scientific': '/calculators/scientific-calculator',
   '/bmi': '/calculators/bmi-calculator',
+  '/bim': '/calculators/bmi-calculator',
+  '/bim-calculator': '/calculators/bmi-calculator',
   '/bmr': '/calculators/bmr-calculator',
   '/mortgage': '/calculators/mortgage-calculator',
   '/auto-loan': '/calculators/auto-loan-calculator',

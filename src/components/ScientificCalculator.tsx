@@ -131,9 +131,9 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
   };
 
   // Equations state
-  const [qa, setQa] = useState('2');
-  const [qb, setQb] = useState('-5');
-  const [qc, setQc] = useState('2');
+  const [qa, setQa] = useState('');
+  const [qb, setQb] = useState('');
+  const [qc, setQc] = useState('');
   const quadSolution = useMemo(() => {
     if ([qa, qb, qc].some((s) => s.trim() === '')) return null;
     const a = Number(qa), b = Number(qb), c = Number(qc);
@@ -141,12 +141,12 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
     return solveQuadratic(a, b, c);
   }, [qa, qb, qc]);
 
-  const [sa1, setSa1] = useState('2');
-  const [sb1, setSb1] = useState('1');
-  const [sc1, setSc1] = useState('5');
-  const [sa2, setSa2] = useState('1');
-  const [sb2, setSb2] = useState('-1');
-  const [sc2, setSc2] = useState('1');
+  const [sa1, setSa1] = useState('');
+  const [sb1, setSb1] = useState('');
+  const [sc1, setSc1] = useState('');
+  const [sa2, setSa2] = useState('');
+  const [sb2, setSb2] = useState('');
+  const [sc2, setSc2] = useState('');
   const sysSolution = useMemo(() => {
     const raw = [sa1, sb1, sc1, sa2, sb2, sc2];
     if (raw.some((s) => s.trim() === '')) return null;
@@ -156,24 +156,24 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
   }, [sa1, sb1, sc1, sa2, sb2, sc2]);
 
   // Calculus & Stats state
-  const [calcExpr, setCalcExpr] = useState('x^2 + 3*x');
-  const [derivPoint, setDerivPoint] = useState('2');
-  const [intA, setIntA] = useState('0');
-  const [intB, setIntB] = useState('3');
+  const [calcExpr, setCalcExpr] = useState('');
+  const [derivPoint, setDerivPoint] = useState('');
+  const [intA, setIntA] = useState('');
+  const [intB, setIntB] = useState('');
   const derivResult = useMemo(() => {
-    if (derivPoint.trim() === '') return 'Enter a valid number for x₀';
+    if (calcExpr.trim() === '' || derivPoint.trim() === '') return 'Enter f(x) and x₀';
     const x0 = Number(derivPoint);
     if (!Number.isFinite(x0)) return 'Enter a valid number for x₀';
     return numericalDerivative(calcExpr, x0, 'RAD');
   }, [calcExpr, derivPoint]);
   const integralResult = useMemo(() => {
-    if (intA.trim() === '' || intB.trim() === '') return 'Enter valid bounds [a, b]';
+    if (calcExpr.trim() === '' || intA.trim() === '' || intB.trim() === '') return 'Enter f(x) and [a, b]';
     const a = Number(intA), b = Number(intB);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return 'Enter valid bounds [a, b]';
     return numericalIntegral(calcExpr, a, b, 'RAD');
   }, [calcExpr, intA, intB]);
 
-  const [statsInput, setStatsInput] = useState('12, 15, 18, 18, 22, 27, 34');
+  const [statsInput, setStatsInput] = useState('');
   const statsResult = useMemo(() => {
     const nums = statsInput
       .split(/[\s,;]+/)
@@ -184,11 +184,7 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
     return computeStatistics(nums);
   }, [statsInput]);
 
-  const [mat, setMat] = useState<string[]>([
-    '1', '2', '3',
-    '0', '4', '5',
-    '1', '0', '6',
-  ]);
+  const [mat, setMat] = useState<string[]>(['', '', '', '', '', '', '', '', '']);
   const matDet = useMemo(() => {
     if (mat.some((s) => s.trim() === '')) return null;
     const nums = mat.map(Number);
@@ -201,11 +197,11 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
   }, [mat]);
 
   // Programmer Base-N state
-  const [baseInput, setBaseInput] = useState('255');
+  const [baseInput, setBaseInput] = useState('');
   const [activeBase, setActiveBase] = useState<2 | 8 | 10 | 16>(10);
-  const baseConverted = useMemo(() => convertBase(baseInput, activeBase), [baseInput, activeBase]);
-  const [bitA, setBitA] = useState('42');
-  const [bitB, setBitB] = useState('15');
+  const baseConverted = useMemo(() => (baseInput.trim() === '' ? null : convertBase(baseInput, activeBase)), [baseInput, activeBase]);
+  const [bitA, setBitA] = useState('');
+  const [bitB, setBitB] = useState('');
   const bitwiseResults = useMemo(() => {
     const a = parseInt(bitA, 10);
     const b = parseInt(bitB, 10);
@@ -625,9 +621,9 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
 
             <div className="grid grid-cols-3 gap-3">
               {[
-                { label: 'a (x²)', val: qa, set: setQa, id: 'quad-a' },
-                { label: 'b (x)', val: qb, set: setQb, id: 'quad-b' },
-                { label: 'c (const)', val: qc, set: setQc, id: 'quad-c' },
+                { label: 'a (x²)', val: qa, set: setQa, id: 'quad-a', ph: 'e.g. 2' },
+                { label: 'b (x)', val: qb, set: setQb, id: 'quad-b', ph: 'e.g. -5' },
+                { label: 'c (const)', val: qc, set: setQc, id: 'quad-c', ph: 'e.g. 2' },
               ].map((f) => (
                 <div key={f.id}>
                   <label htmlFor={f.id} className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
@@ -637,9 +633,10 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
                     id={f.id}
                     type="number"
                     step="any"
+                    placeholder={f.ph}
                     value={f.val}
                     onChange={(e) => f.set(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums text-slate-900 dark:text-white"
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums text-slate-900 dark:text-white placeholder:text-slate-400"
                   />
                 </div>
               ))}
@@ -677,14 +674,14 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
 
             <div className="space-y-2.5">
               <div className="grid grid-cols-3 gap-2 items-center">
-                <input type="number" step="any" aria-label="a1" value={sa1} onChange={(e) => setSa1(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
-                <input type="number" step="any" aria-label="b1" value={sb1} onChange={(e) => setSb1(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
-                <input type="number" step="any" aria-label="c1" value={sc1} onChange={(e) => setSc1(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
+                <input type="number" step="any" aria-label="a1" placeholder="a₁" value={sa1} onChange={(e) => setSa1(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
+                <input type="number" step="any" aria-label="b1" placeholder="b₁" value={sb1} onChange={(e) => setSb1(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
+                <input type="number" step="any" aria-label="c1" placeholder="c₁" value={sc1} onChange={(e) => setSc1(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
               </div>
               <div className="grid grid-cols-3 gap-2 items-center">
-                <input type="number" step="any" aria-label="a2" value={sa2} onChange={(e) => setSa2(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
-                <input type="number" step="any" aria-label="b2" value={sb2} onChange={(e) => setSb2(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
-                <input type="number" step="any" aria-label="c2" value={sc2} onChange={(e) => setSc2(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
+                <input type="number" step="any" aria-label="a2" placeholder="a₂" value={sa2} onChange={(e) => setSa2(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
+                <input type="number" step="any" aria-label="b2" placeholder="b₂" value={sb2} onChange={(e) => setSb2(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
+                <input type="number" step="any" aria-label="c2" placeholder="c₂" value={sc2} onChange={(e) => setSc2(e.target.value)} className="h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
               </div>
             </div>
 
@@ -723,28 +720,29 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
               <input
                 id="calc-fx"
                 type="text"
+                placeholder="e.g. x^2 + 3*x"
                 value={calcExpr}
                 onChange={(e) => setCalcExpr(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm"
+                className="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400"
               />
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <label htmlFor="calc-x0" className="block text-xs text-slate-500 mb-1">x₀ (deriv)</label>
-                <input id="calc-x0" type="number" step="any" value={derivPoint} onChange={(e) => setDerivPoint(e.target.value)} className="w-full h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs tabular-nums" />
+                <input id="calc-x0" type="number" step="any" placeholder="2" value={derivPoint} onChange={(e) => setDerivPoint(e.target.value)} className="w-full h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs tabular-nums placeholder:text-slate-400" />
               </div>
               <div>
                 <label htmlFor="calc-a" className="block text-xs text-slate-500 mb-1">From a</label>
-                <input id="calc-a" type="number" step="any" value={intA} onChange={(e) => setIntA(e.target.value)} className="w-full h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs tabular-nums" />
+                <input id="calc-a" type="number" step="any" placeholder="0" value={intA} onChange={(e) => setIntA(e.target.value)} className="w-full h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs tabular-nums placeholder:text-slate-400" />
               </div>
               <div>
                 <label htmlFor="calc-b" className="block text-xs text-slate-500 mb-1">To b</label>
-                <input id="calc-b" type="number" step="any" value={intB} onChange={(e) => setIntB(e.target.value)} className="w-full h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs tabular-nums" />
+                <input id="calc-b" type="number" step="any" placeholder="3" value={intB} onChange={(e) => setIntB(e.target.value)} className="w-full h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs tabular-nums placeholder:text-slate-400" />
               </div>
             </div>
             <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-1 font-mono text-xs tabular-nums">
-              <div>f′({derivPoint || '0'}) ≈ <strong className="text-slate-950 dark:text-white">{String(derivResult)}</strong></div>
-              <div>∫[{intA || '0'}, {intB || '0'}] f(x)dx ≈ <strong className="text-slate-950 dark:text-white">{String(integralResult)}</strong></div>
+              <div>f′({derivPoint || 'x₀'}) ≈ <strong className="text-slate-950 dark:text-white">{String(derivResult)}</strong></div>
+              <div>∫[{intA || 'a'}, {intB || 'b'}] f(x)dx ≈ <strong className="text-slate-950 dark:text-white">{String(integralResult)}</strong></div>
             </div>
           </div>
 
@@ -760,18 +758,19 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
                   type="number"
                   step="any"
                   aria-label={`Matrix cell ${Math.floor(idx / 3) + 1},${(idx % 3) + 1}`}
+                  placeholder="0"
                   value={val}
                   onChange={(e) => {
                     const next = [...mat];
                     next[idx] = e.target.value;
                     setMat(next);
                   }}
-                  className="h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm text-center tabular-nums"
+                  className="h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm text-center tabular-nums placeholder:text-slate-400"
                 />
               ))}
             </div>
             <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-mono text-sm tabular-nums">
-              det(A) = <strong className="text-slate-950 dark:text-white">{matDet ?? 'Invalid'}</strong>
+              det(A) = <strong className="text-slate-950 dark:text-white">{matDet ?? '—'}</strong>
             </div>
           </div>
 
@@ -785,9 +784,10 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
               <input
                 id="stats-data"
                 type="text"
+                placeholder="e.g. 12, 15, 18, 22, 27"
                 value={statsInput}
                 onChange={(e) => setStatsInput(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs"
+                className="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs placeholder:text-slate-400"
               />
             </div>
             {statsResult ? (
@@ -828,18 +828,19 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
               <input
                 type="text"
                 aria-label="Base-N input value"
+                placeholder="e.g. 255"
                 value={baseInput}
                 onChange={(e) => setBaseInput(e.target.value)}
-                className="flex-1 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm"
+                className="flex-1 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400"
               />
             </div>
 
             <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800 font-mono text-sm tabular-nums">
               {[
-                { label: 'HEX', val: baseConverted.hex },
-                { label: 'DEC', val: baseConverted.dec },
-                { label: 'OCT', val: baseConverted.oct },
-                { label: 'BIN', val: baseConverted.bin },
+                { label: 'HEX', val: baseConverted?.hex ?? '—' },
+                { label: 'DEC', val: baseConverted?.dec ?? '—' },
+                { label: 'OCT', val: baseConverted?.oct ?? '—' },
+                { label: 'BIN', val: baseConverted?.bin ?? '—' },
               ].map((row) => (
                 <div key={row.label} className="px-4 py-2.5 flex items-center justify-between gap-4">
                   <span className="text-xs text-slate-500 font-semibold">{row.label}</span>
@@ -856,11 +857,11 @@ export function ScientificCalculator({ compact = false }: { compact?: boolean })
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="bit-a" className="block text-xs text-slate-500 mb-1">Integer A (decimal)</label>
-                <input id="bit-a" type="number" value={bitA} onChange={(e) => setBitA(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
+                <input id="bit-a" type="number" placeholder="e.g. 42" value={bitA} onChange={(e) => setBitA(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
               </div>
               <div>
                 <label htmlFor="bit-b" className="block text-xs text-slate-500 mb-1">Integer B / Shift</label>
-                <input id="bit-b" type="number" value={bitB} onChange={(e) => setBitB(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums" />
+                <input id="bit-b" type="number" placeholder="e.g. 15" value={bitB} onChange={(e) => setBitB(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400" />
               </div>
             </div>
             {bitwiseResults && (

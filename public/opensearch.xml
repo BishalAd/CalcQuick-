@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>CalcQuick</ShortName>
+  <Description>Search free online calculators, converters, PDF, image, and developer tools on CalcQuick.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="16" height="16" type="image/svg+xml">https://calcquick.online/favicon.svg</Image>
+  <Url type="text/html" method="get" template="https://calcquick.online/calculators?q={searchTerms}" />
+  <Developer>CalcQuick (Bishal Adhikari)</Developer>
+  <Language>en</Language>
+</OpenSearchDescription>

@@ -11,7 +11,7 @@ import {
 import { convertUnit, UNIT_CATEGORIES, UnitCategoryKey } from '../../lib/calculators/converters';
 
 export function QrCodeGeneratorTool() {
-  const [text, setText] = useState('https://calcquick.online');
+  const [text, setText] = useState('');
   const [ecc, setEcc] = useState<'L' | 'M' | 'Q' | 'H'>('M');
   const [fg, setFg] = useState('#0F172A');
   const [bg, setBg] = useState('#FFFFFF');
@@ -19,7 +19,12 @@ export function QrCodeGeneratorTool() {
   const [svgMarkup, setSvgMarkup] = useState<string>('');
 
   useEffect(() => {
-    const content = text.trim() || 'https://calcquick.online';
+    const content = text.trim();
+    if (!content) {
+      setPngUrl('');
+      setSvgMarkup('');
+      return;
+    }
     let cancelled = false;
     QRCode.toDataURL(content, {
       errorCorrectionLevel: ecc,
@@ -93,13 +98,17 @@ export function QrCodeGeneratorTool() {
       </div>
 
       <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-6 flex flex-col items-center gap-4">
-        {pngUrl && (
+        {pngUrl ? (
           <img
             src={pngUrl}
             alt="Generated QR code"
             data-testid="qr-preview-img"
             className="w-52 h-52 rounded-lg border border-slate-200 dark:border-slate-700 bg-white p-2"
           />
+        ) : (
+          <div className="w-52 h-52 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+            Enter a URL or text to generate your QR code preview.
+          </div>
         )}
         <div className="flex flex-wrap gap-2">
           {pngUrl && (
@@ -283,7 +292,7 @@ export function UnitConverterTool({ fixedCategory }: { fixedCategory?: UnitCateg
 
   const [fromId, setFromId] = useState(units[0].id);
   const [toId, setToId] = useState(units[1]?.id ?? units[0].id);
-  const [value, setValue] = useState('1');
+  const [value, setValue] = useState('');
 
   useEffect(() => {
     const list = UNIT_CATEGORIES[activeCat].units;
@@ -326,9 +335,10 @@ export function UnitConverterTool({ fixedCategory }: { fixedCategory?: UnitCateg
               id="uc-val"
               type="number"
               step="any"
+              placeholder="e.g. 1"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              className="w-1/2 h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums"
+              className="w-1/2 h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm tabular-nums placeholder:text-slate-400"
             />
             <select
               aria-label="From unit"
@@ -394,6 +404,10 @@ export function UnitConverterTool({ fixedCategory }: { fixedCategory?: UnitCateg
               );
             })}
           </div>
+        </div>
+      ) : value.trim() === '' ? (
+        <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-5 text-sm text-slate-500 dark:text-slate-400 text-center">
+          Enter a value above to convert instantly across all {UNIT_CATEGORIES[activeCat].label.toLowerCase()} units.
         </div>
       ) : (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">

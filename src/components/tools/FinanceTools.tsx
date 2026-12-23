@@ -14,51 +14,54 @@ import {
 } from '../../lib/calculators/finance';
 
 const inputCls =
-  'w-full h-11 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-mono tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2E7D32]';
+  'w-full h-11 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-mono tabular-nums text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#2E7D32]';
 const labelCls = 'block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5';
 const fmtMoney = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const resultPanelCls =
   'rounded-xl border border-[#B8D4A6] dark:border-emerald-800/70 bg-[#F3F8EF] dark:bg-emerald-950/25 overflow-hidden';
 const resultHeaderCls =
   'bg-[#3A7520] dark:bg-emerald-900/80 text-white px-4 sm:px-5 py-2.5 text-sm font-display font-semibold flex flex-wrap items-center justify-between gap-2';
+const emptyStateCls =
+  'rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-5 text-sm text-slate-500 dark:text-slate-400 text-center';
 
 export function MortgageCalculatorTool() {
-  const [homePrice, setHomePrice] = useState('500000');
-  const [downPayment, setDownPayment] = useState('100000');
-  const [rate, setRate] = useState('6.5');
+  const [homePrice, setHomePrice] = useState('');
+  const [downPayment, setDownPayment] = useState('');
+  const [rate, setRate] = useState('');
   const [years, setYears] = useState('30');
-  const [tax, setTax] = useState('4800');
-  const [insurance, setInsurance] = useState('1500');
-  const [hoa, setHoa] = useState('0');
+  const [tax, setTax] = useState('');
+  const [insurance, setInsurance] = useState('');
+  const [hoa, setHoa] = useState('');
   const [showSchedule, setShowSchedule] = useState(false);
 
+  const isEmpty = homePrice.trim() === '' || rate.trim() === '';
   const res = useMemo(() => {
-    if (homePrice.trim() === '' || downPayment.trim() === '' || rate.trim() === '' || years.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateMortgage({
       homePrice: Number(homePrice),
-      downPayment: Number(downPayment),
+      downPayment: Number(downPayment) || 0,
       annualRatePct: Number(rate),
       years: Number(years),
       annualPropertyTax: Number(tax) || 0,
       annualInsurance: Number(insurance) || 0,
       monthlyHoa: Number(hoa) || 0,
     });
-  }, [homePrice, downPayment, rate, years, tax, insurance, hoa]);
+  }, [isEmpty, homePrice, downPayment, rate, years, tax, insurance, hoa]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label htmlFor="mort-price" className={labelCls}>Home Price ($)</label>
-          <input id="mort-price" type="number" min="1000" value={homePrice} onChange={(e) => setHomePrice(e.target.value)} className={inputCls} />
+          <input id="mort-price" type="number" min="1000" placeholder="e.g. 500000" value={homePrice} onChange={(e) => setHomePrice(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="mort-down" className={labelCls}>Down Payment ($)</label>
-          <input id="mort-down" type="number" min="0" value={downPayment} onChange={(e) => setDownPayment(e.target.value)} className={inputCls} />
+          <input id="mort-down" type="number" min="0" placeholder="e.g. 100000" value={downPayment} onChange={(e) => setDownPayment(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="mort-rate" className={labelCls}>Interest Rate (%/yr)</label>
-          <input id="mort-rate" type="number" min="0" step="0.05" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
+          <input id="mort-rate" type="number" min="0" step="0.05" placeholder="e.g. 6.5" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="mort-years" className={labelCls}>Loan Term (years)</label>
@@ -71,31 +74,34 @@ export function MortgageCalculatorTool() {
         </div>
         <div>
           <label htmlFor="mort-tax" className={labelCls}>Annual Property Tax ($)</label>
-          <input id="mort-tax" type="number" min="0" value={tax} onChange={(e) => setTax(e.target.value)} className={inputCls} />
+          <input id="mort-tax" type="number" min="0" placeholder="e.g. 4800" value={tax} onChange={(e) => setTax(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="mort-ins" className={labelCls}>Annual Insurance ($)</label>
-          <input id="mort-ins" type="number" min="0" value={insurance} onChange={(e) => setInsurance(e.target.value)} className={inputCls} />
+          <input id="mort-ins" type="number" min="0" placeholder="e.g. 1500" value={insurance} onChange={(e) => setInsurance(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="mort-hoa" className={labelCls}>Monthly HOA ($)</label>
-          <input id="mort-hoa" type="number" min="0" value={hoa} onChange={(e) => setHoa(e.target.value)} className={inputCls} />
+          <input id="mort-hoa" type="number" min="0" placeholder="e.g. 0" value={hoa} onChange={(e) => setHoa(e.target.value)} className={inputCls} />
         </div>
         <div className="flex items-end">
           <button
             type="button"
             onClick={() => {
-              setHomePrice('500000'); setDownPayment('100000'); setRate('6.5');
-              setYears('30'); setTax('4800'); setInsurance('1500'); setHoa('0');
+              setHomePrice(''); setDownPayment(''); setRate('');
+              setYears('30'); setTax(''); setInsurance(''); setHoa('');
+              setShowSchedule(false);
             }}
             className="w-full h-11 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
-            Reset Defaults
+            Clear
           </button>
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter a home price and interest rate above to calculate your monthly payment.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           Ensure home price exceeds down payment and rate/term are valid positive values.
         </p>
@@ -170,32 +176,35 @@ export function MortgageCalculatorTool() {
 }
 
 export function LoanEmiCalculatorTool() {
-  const [principal, setPrincipal] = useState('25000');
-  const [rate, setRate] = useState('7.5');
-  const [months, setMonths] = useState('60');
+  const [principal, setPrincipal] = useState('');
+  const [rate, setRate] = useState('');
+  const [months, setMonths] = useState('');
 
+  const isEmpty = principal.trim() === '' || rate.trim() === '' || months.trim() === '';
   const res = useMemo(() => {
-    if (principal.trim() === '' || rate.trim() === '' || months.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateLoanEmi(Number(principal), Number(rate), Number(months));
-  }, [principal, rate, months]);
+  }, [isEmpty, principal, rate, months]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label htmlFor="emi-p" className={labelCls}>Loan Principal ($)</label>
-          <input id="emi-p" type="number" min="1" value={principal} onChange={(e) => setPrincipal(e.target.value)} className={inputCls} />
+          <input id="emi-p" type="number" min="1" placeholder="e.g. 25000" value={principal} onChange={(e) => setPrincipal(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="emi-r" className={labelCls}>Annual Rate (%)</label>
-          <input id="emi-r" type="number" min="0" step="0.1" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
+          <input id="emi-r" type="number" min="0" step="0.1" placeholder="e.g. 7.5" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="emi-m" className={labelCls}>Tenure (months)</label>
-          <input id="emi-m" type="number" min="1" max="600" value={months} onChange={(e) => setMonths(e.target.value)} className={inputCls} />
+          <input id="emi-m" type="number" min="1" max="600" placeholder="e.g. 60" value={months} onChange={(e) => setMonths(e.target.value)} className={inputCls} />
         </div>
       </div>
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter loan principal, annual interest rate, and tenure to calculate EMI.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter positive loan amount and duration.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-5">
@@ -218,41 +227,42 @@ export function LoanEmiCalculatorTool() {
 }
 
 export function CompoundInterestTool() {
-  const [principal, setPrincipal] = useState('10000');
-  const [monthly, setMonthly] = useState('250');
-  const [rate, setRate] = useState('8');
-  const [years, setYears] = useState('15');
+  const [principal, setPrincipal] = useState('');
+  const [monthly, setMonthly] = useState('');
+  const [rate, setRate] = useState('');
+  const [years, setYears] = useState('');
   const [freq, setFreq] = useState('12');
 
+  const isEmpty = principal.trim() === '' || rate.trim() === '' || years.trim() === '';
   const res = useMemo(() => {
-    if (principal.trim() === '' || monthly.trim() === '' || rate.trim() === '' || years.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateCompoundInterest({
       principal: Number(principal),
-      monthlyContribution: Number(monthly),
+      monthlyContribution: Number(monthly) || 0,
       annualRatePct: Number(rate),
       years: Number(years),
       compoundsPerYear: Number(freq),
     });
-  }, [principal, monthly, rate, years, freq]);
+  }, [isEmpty, principal, monthly, rate, years, freq]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div>
           <label htmlFor="ci-p" className={labelCls}>Initial Principal ($)</label>
-          <input id="ci-p" type="number" min="0" value={principal} onChange={(e) => setPrincipal(e.target.value)} className={inputCls} />
+          <input id="ci-p" type="number" min="0" placeholder="e.g. 10000" value={principal} onChange={(e) => setPrincipal(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ci-m" className={labelCls}>Monthly Deposit ($)</label>
-          <input id="ci-m" type="number" min="0" value={monthly} onChange={(e) => setMonthly(e.target.value)} className={inputCls} />
+          <input id="ci-m" type="number" min="0" placeholder="e.g. 250" value={monthly} onChange={(e) => setMonthly(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ci-r" className={labelCls}>Annual Rate (%)</label>
-          <input id="ci-r" type="number" step="0.1" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
+          <input id="ci-r" type="number" step="0.1" placeholder="e.g. 8" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ci-y" className={labelCls}>Years</label>
-          <input id="ci-y" type="number" min="1" max="80" value={years} onChange={(e) => setYears(e.target.value)} className={inputCls} />
+          <input id="ci-y" type="number" min="1" max="80" placeholder="e.g. 15" value={years} onChange={(e) => setYears(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ci-f" className={labelCls}>Compounding</label>
@@ -265,7 +275,9 @@ export function CompoundInterestTool() {
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter initial principal, annual rate, and years to project compound growth.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter valid non-negative inputs.</p>
       ) : (
         <div className="space-y-4">
@@ -313,33 +325,36 @@ export function CompoundInterestTool() {
 }
 
 export function CreditCardPayoffTool() {
-  const [balance, setBalance] = useState('5000');
-  const [apr, setApr] = useState('21.9');
-  const [payment, setPayment] = useState('200');
+  const [balance, setBalance] = useState('');
+  const [apr, setApr] = useState('');
+  const [payment, setPayment] = useState('');
 
+  const isEmpty = balance.trim() === '' || apr.trim() === '' || payment.trim() === '';
   const res = useMemo(() => {
-    if (balance.trim() === '' || apr.trim() === '' || payment.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateCreditCardPayoff(Number(balance), Number(apr), Number(payment));
-  }, [balance, apr, payment]);
+  }, [isEmpty, balance, apr, payment]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label htmlFor="cc-bal" className={labelCls}>Card Balance ($)</label>
-          <input id="cc-bal" type="number" min="1" value={balance} onChange={(e) => setBalance(e.target.value)} className={inputCls} />
+          <input id="cc-bal" type="number" min="1" placeholder="e.g. 5000" value={balance} onChange={(e) => setBalance(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="cc-apr" className={labelCls}>APR (%)</label>
-          <input id="cc-apr" type="number" min="0" step="0.1" value={apr} onChange={(e) => setApr(e.target.value)} className={inputCls} />
+          <input id="cc-apr" type="number" min="0" step="0.1" placeholder="e.g. 21.9" value={apr} onChange={(e) => setApr(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="cc-pay" className={labelCls}>Monthly Payment ($)</label>
-          <input id="cc-pay" type="number" min="1" value={payment} onChange={(e) => setPayment(e.target.value)} className={inputCls} />
+          <input id="cc-pay" type="number" min="1" placeholder="e.g. 200" value={payment} onChange={(e) => setPayment(e.target.value)} className={inputCls} />
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter your card balance, APR, and monthly payment to estimate payoff time.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter positive balance and payment amounts.</p>
       ) : res.impossible ? (
         <div role="alert" className="rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-rose-700 dark:text-rose-300">
@@ -369,35 +384,36 @@ export function CreditCardPayoffTool() {
 }
 
 export function AnnuityCalculatorTool() {
-  const [principal, setPrincipal] = useState('250000');
-  const [rate, setRate] = useState('5');
-  const [years, setYears] = useState('20');
+  const [principal, setPrincipal] = useState('');
+  const [rate, setRate] = useState('');
+  const [years, setYears] = useState('');
   const [freq, setFreq] = useState<'1' | '4' | '12'>('12');
 
+  const isEmpty = principal.trim() === '' || rate.trim() === '' || years.trim() === '';
   const res = useMemo(() => {
-    if (principal.trim() === '' || rate.trim() === '' || years.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateAnnuity({
       startingPrincipal: Number(principal),
       annualRatePct: Number(rate),
       years: Number(years),
       payoutFrequency: Number(freq) as 1 | 4 | 12,
     });
-  }, [principal, rate, years, freq]);
+  }, [isEmpty, principal, rate, years, freq]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div>
           <label htmlFor="ann-p" className={labelCls}>Starting Principal ($)</label>
-          <input id="ann-p" type="number" min="1" value={principal} onChange={(e) => setPrincipal(e.target.value)} className={inputCls} />
+          <input id="ann-p" type="number" min="1" placeholder="e.g. 250000" value={principal} onChange={(e) => setPrincipal(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ann-r" className={labelCls}>Annual Return (%)</label>
-          <input id="ann-r" type="number" min="0" step="0.1" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
+          <input id="ann-r" type="number" min="0" step="0.1" placeholder="e.g. 5" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ann-y" className={labelCls}>Payout Duration (yrs)</label>
-          <input id="ann-y" type="number" min="1" max="60" value={years} onChange={(e) => setYears(e.target.value)} className={inputCls} />
+          <input id="ann-y" type="number" min="1" max="60" placeholder="e.g. 20" value={years} onChange={(e) => setYears(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ann-f" className={labelCls}>Payout Frequency</label>
@@ -408,7 +424,9 @@ export function AnnuityCalculatorTool() {
           </select>
         </div>
       </div>
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter starting principal, annual return, and payout duration above.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter positive starting principal and duration.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-5">
@@ -431,29 +449,31 @@ export function AnnuityCalculatorTool() {
 }
 
 export function TipCalculatorTool() {
-  const [bill, setBill] = useState('84.50');
-  const [tipPct, setTipPct] = useState('18');
-  const [split, setSplit] = useState('2');
+  const [bill, setBill] = useState('');
+  const [tipPct, setTipPct] = useState('');
+  const [split, setSplit] = useState('');
 
+  const isEmpty = bill.trim() === '' || tipPct.trim() === '';
   const res = useMemo(() => {
-    if (bill.trim() === '' || tipPct.trim() === '' || split.trim() === '') return null;
-    return calculateTip(Number(bill), Number(tipPct), Number(split));
-  }, [bill, tipPct, split]);
+    if (isEmpty) return null;
+    const people = split.trim() === '' ? 1 : Number(split);
+    return calculateTip(Number(bill), Number(tipPct), people);
+  }, [isEmpty, bill, tipPct, split]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label htmlFor="tip-bill" className={labelCls}>Bill Subtotal ($)</label>
-          <input id="tip-bill" type="number" min="0" step="0.01" value={bill} onChange={(e) => setBill(e.target.value)} className={inputCls} />
+          <input id="tip-bill" type="number" min="0" step="0.01" placeholder="e.g. 84.50" value={bill} onChange={(e) => setBill(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="tip-pct" className={labelCls}>Tip Percentage (%)</label>
-          <input id="tip-pct" type="number" min="0" step="1" value={tipPct} onChange={(e) => setTipPct(e.target.value)} className={inputCls} />
+          <input id="tip-pct" type="number" min="0" step="1" placeholder="e.g. 18" value={tipPct} onChange={(e) => setTipPct(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="tip-split" className={labelCls}>Split Between (people)</label>
-          <input id="tip-split" type="number" min="1" step="1" value={split} onChange={(e) => setSplit(e.target.value)} className={inputCls} />
+          <input id="tip-split" type="number" min="1" step="1" placeholder="1 (default)" value={split} onChange={(e) => setSplit(e.target.value)} className={inputCls} />
         </div>
       </div>
 
@@ -464,7 +484,7 @@ export function TipCalculatorTool() {
             type="button"
             onClick={() => setTipPct(String(pct))}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border cursor-pointer ${
-              Number(tipPct) === pct
+              tipPct.trim() !== '' && Number(tipPct) === pct
                 ? 'bg-blue-600 text-white border-blue-600'
                 : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
@@ -474,7 +494,9 @@ export function TipCalculatorTool() {
         ))}
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter your bill amount and tip percentage (or tap a preset) to split instantly.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter valid non-negative bill/tip and at least 1 person.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 sm:p-5">
@@ -501,35 +523,36 @@ export function TipCalculatorTool() {
 }
 
 export function OvertimeCalculatorTool() {
-  const [rate, setRate] = useState('28');
-  const [regHours, setRegHours] = useState('40');
-  const [otHours, setOtHours] = useState('8');
+  const [rate, setRate] = useState('');
+  const [regHours, setRegHours] = useState('');
+  const [otHours, setOtHours] = useState('');
   const [mult, setMult] = useState('1.5');
 
+  const isEmpty = rate.trim() === '' || regHours.trim() === '';
   const res = useMemo(() => {
-    if (rate.trim() === '' || regHours.trim() === '' || otHours.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateOvertime({
       hourlyRate: Number(rate),
       regularHours: Number(regHours),
-      overtimeHours: Number(otHours),
+      overtimeHours: Number(otHours) || 0,
       overtimeMultiplier: Number(mult),
     });
-  }, [rate, regHours, otHours, mult]);
+  }, [isEmpty, rate, regHours, otHours, mult]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div>
           <label htmlFor="ot-rate" className={labelCls}>Hourly Rate ($)</label>
-          <input id="ot-rate" type="number" min="0" step="0.25" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
+          <input id="ot-rate" type="number" min="0" step="0.25" placeholder="e.g. 28" value={rate} onChange={(e) => setRate(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ot-reg" className={labelCls}>Regular Hours</label>
-          <input id="ot-reg" type="number" min="0" step="0.5" value={regHours} onChange={(e) => setRegHours(e.target.value)} className={inputCls} />
+          <input id="ot-reg" type="number" min="0" step="0.5" placeholder="e.g. 40" value={regHours} onChange={(e) => setRegHours(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ot-hrs" className={labelCls}>Overtime Hours</label>
-          <input id="ot-hrs" type="number" min="0" step="0.5" value={otHours} onChange={(e) => setOtHours(e.target.value)} className={inputCls} />
+          <input id="ot-hrs" type="number" min="0" step="0.5" placeholder="e.g. 8" value={otHours} onChange={(e) => setOtHours(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ot-mult" className={labelCls}>Multiplier</label>
@@ -540,7 +563,9 @@ export function OvertimeCalculatorTool() {
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter your hourly rate and regular hours above to calculate gross pay.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter valid non-negative hours and rate.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 sm:p-5">
@@ -567,12 +592,12 @@ export function OvertimeCalculatorTool() {
 }
 
 export function PercentageCalculatorTool() {
-  const [p1, setP1] = useState('15');
-  const [v1, setV1] = useState('240');
-  const [x2, setX2] = useState('45');
-  const [y2, setY2] = useState('180');
-  const [from3, setFrom3] = useState('80');
-  const [to3, setTo3] = useState('100');
+  const [p1, setP1] = useState('');
+  const [v1, setV1] = useState('');
+  const [x2, setX2] = useState('');
+  const [y2, setY2] = useState('');
+  const [from3, setFrom3] = useState('');
+  const [to3, setTo3] = useState('');
 
   const r1 = p1.trim() !== '' && v1.trim() !== '' ? (Number(p1) / 100) * Number(v1) : null;
   const r2 = x2.trim() !== '' && y2.trim() !== '' && Number(y2) !== 0 ? (Number(x2) / Number(y2)) * 100 : null;
@@ -581,42 +606,53 @@ export function PercentageCalculatorTool() {
       ? ((Number(to3) - Number(from3)) / Math.abs(Number(from3))) * 100
       : null;
 
+  const boxInputCls =
+    'w-24 sm:w-28 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums placeholder:text-slate-400 dark:placeholder:text-slate-500';
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4 bg-slate-50/50 dark:bg-slate-900/40">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>What is</span>
-          <input type="number" aria-label="Percentage" value={p1} onChange={(e) => setP1(e.target.value)} className="w-24 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input type="number" aria-label="Percentage" placeholder="e.g. 15" value={p1} onChange={(e) => setP1(e.target.value)} className={boxInputCls} />
           <span>% of</span>
-          <input type="number" aria-label="Base value" value={v1} onChange={(e) => setV1(e.target.value)} className="w-28 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input type="number" aria-label="Base value" placeholder="e.g. 240" value={v1} onChange={(e) => setV1(e.target.value)} className={boxInputCls} />
           <span>?</span>
         </div>
         <div className="text-xl font-mono font-bold tabular-nums text-blue-600 dark:text-blue-400">
-          {r1 !== null && Number.isFinite(r1) ? Number(r1.toPrecision(10)) : 'Enter values'}
+          {r1 !== null && Number.isFinite(r1) ? Number(r1.toPrecision(10)) : '—'}
         </div>
       </div>
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4 bg-slate-50/50 dark:bg-slate-900/40">
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <input type="number" aria-label="Part value" value={x2} onChange={(e) => setX2(e.target.value)} className="w-24 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input type="number" aria-label="Part value" placeholder="e.g. 45" value={x2} onChange={(e) => setX2(e.target.value)} className={boxInputCls} />
           <span>is what % of</span>
-          <input type="number" aria-label="Whole value" value={y2} onChange={(e) => setY2(e.target.value)} className="w-28 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input type="number" aria-label="Whole value" placeholder="e.g. 180" value={y2} onChange={(e) => setY2(e.target.value)} className={boxInputCls} />
           <span>?</span>
         </div>
         <div className="text-xl font-mono font-bold tabular-nums text-blue-600 dark:text-blue-400">
-          {r2 !== null && Number.isFinite(r2) ? `${Number(r2.toPrecision(8))}%` : 'Undefined'}
+          {x2.trim() === '' || y2.trim() === ''
+            ? '—'
+            : r2 !== null && Number.isFinite(r2)
+              ? `${Number(r2.toPrecision(8))}%`
+              : 'Undefined'}
         </div>
       </div>
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4 bg-slate-50/50 dark:bg-slate-900/40">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>% Change from</span>
-          <input type="number" aria-label="Initial value" value={from3} onChange={(e) => setFrom3(e.target.value)} className="w-24 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input type="number" aria-label="Initial value" placeholder="e.g. 80" value={from3} onChange={(e) => setFrom3(e.target.value)} className={boxInputCls} />
           <span>to</span>
-          <input type="number" aria-label="New value" value={to3} onChange={(e) => setTo3(e.target.value)} className="w-28 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono tabular-nums" />
+          <input type="number" aria-label="New value" placeholder="e.g. 100" value={to3} onChange={(e) => setTo3(e.target.value)} className={boxInputCls} />
         </div>
         <div className="text-xl font-mono font-bold tabular-nums text-[#2E7D32] dark:text-emerald-400">
-          {r3 !== null && Number.isFinite(r3) ? `${r3 > 0 ? '+' : ''}${Number(r3.toPrecision(8))}%` : 'Undefined'}
+          {from3.trim() === '' || to3.trim() === ''
+            ? '—'
+            : r3 !== null && Number.isFinite(r3)
+              ? `${r3 > 0 ? '+' : ''}${Number(r3.toPrecision(8))}%`
+              : 'Undefined'}
         </div>
       </div>
     </div>
@@ -624,16 +660,17 @@ export function PercentageCalculatorTool() {
 }
 
 export function AutoLoanCalculatorTool() {
-  const [price, setPrice] = useState('35000');
-  const [down, setDown] = useState('5000');
-  const [tradeIn, setTradeIn] = useState('4000');
-  const [taxPct, setTaxPct] = useState('7.0');
-  const [apr, setApr] = useState('5.9');
+  const [price, setPrice] = useState('');
+  const [down, setDown] = useState('');
+  const [tradeIn, setTradeIn] = useState('');
+  const [taxPct, setTaxPct] = useState('');
+  const [apr, setApr] = useState('');
   const [months, setMonths] = useState('60');
-  const [fees, setFees] = useState('600');
+  const [fees, setFees] = useState('');
 
+  const isEmpty = price.trim() === '';
   const res = useMemo(() => {
-    if (price.trim() === '' || months.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateAutoLoan({
       vehiclePrice: Number(price),
       downPayment: Number(down) || 0,
@@ -643,22 +680,22 @@ export function AutoLoanCalculatorTool() {
       months: Number(months),
       titleFees: Number(fees) || 0,
     });
-  }, [price, down, tradeIn, taxPct, apr, months, fees]);
+  }, [isEmpty, price, down, tradeIn, taxPct, apr, months, fees]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label htmlFor="auto-price" className={labelCls}>Auto Price ($)</label>
-          <input id="auto-price" type="number" min="100" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
+          <input id="auto-price" type="number" min="100" placeholder="e.g. 35000" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="auto-down" className={labelCls}>Down Payment ($)</label>
-          <input id="auto-down" type="number" min="0" value={down} onChange={(e) => setDown(e.target.value)} className={inputCls} />
+          <input id="auto-down" type="number" min="0" placeholder="e.g. 5000" value={down} onChange={(e) => setDown(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="auto-trade" className={labelCls}>Trade-in Value ($)</label>
-          <input id="auto-trade" type="number" min="0" value={tradeIn} onChange={(e) => setTradeIn(e.target.value)} className={inputCls} />
+          <input id="auto-trade" type="number" min="0" placeholder="e.g. 4000" value={tradeIn} onChange={(e) => setTradeIn(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="auto-term" className={labelCls}>Loan Term (months)</label>
@@ -672,19 +709,21 @@ export function AutoLoanCalculatorTool() {
         </div>
         <div>
           <label htmlFor="auto-apr" className={labelCls}>Interest Rate (% APR)</label>
-          <input id="auto-apr" type="number" min="0" step="0.1" value={apr} onChange={(e) => setApr(e.target.value)} className={inputCls} />
+          <input id="auto-apr" type="number" min="0" step="0.1" placeholder="e.g. 5.9" value={apr} onChange={(e) => setApr(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="auto-tax" className={labelCls}>Sales Tax (%)</label>
-          <input id="auto-tax" type="number" min="0" step="0.1" value={taxPct} onChange={(e) => setTaxPct(e.target.value)} className={inputCls} />
+          <input id="auto-tax" type="number" min="0" step="0.1" placeholder="e.g. 7.0" value={taxPct} onChange={(e) => setTaxPct(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="auto-fees" className={labelCls}>Title &amp; Doc Fees ($)</label>
-          <input id="auto-fees" type="number" min="0" value={fees} onChange={(e) => setFees(e.target.value)} className={inputCls} />
+          <input id="auto-fees" type="number" min="0" placeholder="e.g. 600" value={fees} onChange={(e) => setFees(e.target.value)} className={inputCls} />
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter a vehicle price above to estimate your monthly car payment.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter a valid vehicle price and loan term.</p>
       ) : (
         <div className={resultPanelCls}>
@@ -717,15 +756,16 @@ export function AutoLoanCalculatorTool() {
 }
 
 export function RetirementCalculatorTool() {
-  const [curAge, setCurAge] = useState('32');
-  const [retAge, setRetAge] = useState('65');
-  const [savings, setSavings] = useState('45000');
-  const [monthly, setMonthly] = useState('900');
-  const [retPct, setRetPct] = useState('7.5');
-  const [infPct, setInfPct] = useState('2.5');
+  const [curAge, setCurAge] = useState('');
+  const [retAge, setRetAge] = useState('');
+  const [savings, setSavings] = useState('');
+  const [monthly, setMonthly] = useState('');
+  const [retPct, setRetPct] = useState('');
+  const [infPct, setInfPct] = useState('');
 
+  const isEmpty = curAge.trim() === '' || retAge.trim() === '';
   const res = useMemo(() => {
-    if (curAge.trim() === '' || retAge.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateRetirement({
       currentAge: Number(curAge),
       retirementAge: Number(retAge),
@@ -734,38 +774,40 @@ export function RetirementCalculatorTool() {
       annualReturnPct: Number(retPct) || 0,
       inflationPct: Number(infPct) || 0,
     });
-  }, [curAge, retAge, savings, monthly, retPct, infPct]);
+  }, [isEmpty, curAge, retAge, savings, monthly, retPct, infPct]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <div>
           <label htmlFor="ret-cage" className={labelCls}>Current Age</label>
-          <input id="ret-cage" type="number" min="18" max="90" value={curAge} onChange={(e) => setCurAge(e.target.value)} className={inputCls} />
+          <input id="ret-cage" type="number" min="18" max="90" placeholder="e.g. 32" value={curAge} onChange={(e) => setCurAge(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ret-rage" className={labelCls}>Retire Age</label>
-          <input id="ret-rage" type="number" min="25" max="100" value={retAge} onChange={(e) => setRetAge(e.target.value)} className={inputCls} />
+          <input id="ret-rage" type="number" min="25" max="100" placeholder="e.g. 65" value={retAge} onChange={(e) => setRetAge(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ret-sav" className={labelCls}>Current Savings ($)</label>
-          <input id="ret-sav" type="number" min="0" value={savings} onChange={(e) => setSavings(e.target.value)} className={inputCls} />
+          <input id="ret-sav" type="number" min="0" placeholder="e.g. 45000" value={savings} onChange={(e) => setSavings(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ret-mon" className={labelCls}>Monthly Contrib ($)</label>
-          <input id="ret-mon" type="number" min="0" value={monthly} onChange={(e) => setMonthly(e.target.value)} className={inputCls} />
+          <input id="ret-mon" type="number" min="0" placeholder="e.g. 900" value={monthly} onChange={(e) => setMonthly(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ret-pct" className={labelCls}>Annual Return (%)</label>
-          <input id="ret-pct" type="number" step="0.1" value={retPct} onChange={(e) => setRetPct(e.target.value)} className={inputCls} />
+          <input id="ret-pct" type="number" step="0.1" placeholder="e.g. 7.5" value={retPct} onChange={(e) => setRetPct(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="ret-inf" className={labelCls}>Inflation (%)</label>
-          <input id="ret-inf" type="number" step="0.1" value={infPct} onChange={(e) => setInfPct(e.target.value)} className={inputCls} />
+          <input id="ret-inf" type="number" step="0.1" placeholder="e.g. 2.5" value={infPct} onChange={(e) => setInfPct(e.target.value)} className={inputCls} />
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter your current age, retirement age, and savings details to project your nest egg.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Retirement age must exceed current age.</p>
       ) : (
         <div className={resultPanelCls}>
@@ -798,31 +840,34 @@ export function RetirementCalculatorTool() {
 }
 
 export function SalaryCalculatorTool() {
-  const [amount, setAmount] = useState('45');
+  const [amount, setAmount] = useState('');
   const [basis, setBasis] = useState<'hourly' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'annual'>('hourly');
-  const [hoursPerWeek, setHoursPerWeek] = useState('40');
-  const [daysPerWeek, setDaysPerWeek] = useState('5');
-  const [weeksPerYear, setWeeksPerYear] = useState('52');
+  const [hoursPerWeek, setHoursPerWeek] = useState('');
+  const [daysPerWeek, setDaysPerWeek] = useState('');
+  const [weeksPerYear, setWeeksPerYear] = useState('');
+
+  const isEmpty = amount.trim() === '';
+  const effHours = hoursPerWeek.trim() === '' ? 40 : Number(hoursPerWeek);
+  const effDays = daysPerWeek.trim() === '' ? 5 : Number(daysPerWeek);
+  const effWeeks = weeksPerYear.trim() === '' ? 52 : Number(weeksPerYear);
 
   const res = useMemo(() => {
-    if (amount.trim() === '' || hoursPerWeek.trim() === '' || daysPerWeek.trim() === '' || weeksPerYear.trim() === '') {
-      return null;
-    }
+    if (isEmpty) return null;
     return calculateSalaryConversions({
       amount: Number(amount),
       basis,
-      hoursPerWeek: Number(hoursPerWeek),
-      daysPerWeek: Number(daysPerWeek),
-      weeksPerYear: Number(weeksPerYear),
+      hoursPerWeek: effHours,
+      daysPerWeek: effDays,
+      weeksPerYear: effWeeks,
     });
-  }, [amount, basis, hoursPerWeek, daysPerWeek, weeksPerYear]);
+  }, [isEmpty, amount, basis, effHours, effDays, effWeeks]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div>
           <label htmlFor="sal-amt" className={labelCls}>Salary Amount ($)</label>
-          <input id="sal-amt" type="number" min="0" step="0.5" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} />
+          <input id="sal-amt" type="number" min="0" step="0.5" placeholder="e.g. 45" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="sal-basis" className={labelCls}>Pay Period</label>
@@ -837,25 +882,27 @@ export function SalaryCalculatorTool() {
         </div>
         <div>
           <label htmlFor="sal-hrs" className={labelCls}>Hours / Week</label>
-          <input id="sal-hrs" type="number" min="1" max="100" value={hoursPerWeek} onChange={(e) => setHoursPerWeek(e.target.value)} className={inputCls} />
+          <input id="sal-hrs" type="number" min="1" max="100" placeholder="40 (default)" value={hoursPerWeek} onChange={(e) => setHoursPerWeek(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="sal-days" className={labelCls}>Days / Week</label>
-          <input id="sal-days" type="number" min="1" max="7" value={daysPerWeek} onChange={(e) => setDaysPerWeek(e.target.value)} className={inputCls} />
+          <input id="sal-days" type="number" min="1" max="7" placeholder="5 (default)" value={daysPerWeek} onChange={(e) => setDaysPerWeek(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label htmlFor="sal-wks" className={labelCls}>Paid Weeks / Year</label>
-          <input id="sal-wks" type="number" min="1" max="52" value={weeksPerYear} onChange={(e) => setWeeksPerYear(e.target.value)} className={inputCls} />
+          <input id="sal-wks" type="number" min="1" max="52" placeholder="52 (default)" value={weeksPerYear} onChange={(e) => setWeeksPerYear(e.target.value)} className={inputCls} />
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter your pay amount above to convert between hourly, weekly, monthly, and annual pay.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter positive pay schedule values.</p>
       ) : (
         <div className={resultPanelCls}>
           <div className={resultHeaderCls}>
             <span>Annual Gross Salary: {fmtMoney(res.annual)}</span>
-            <span className="font-mono text-xs opacity-90">{weeksPerYear} weeks × {hoursPerWeek} hrs</span>
+            <span className="font-mono text-xs opacity-90">{effWeeks} weeks × {effHours} hrs</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-4 p-4 sm:p-5">
             {[
@@ -879,24 +926,25 @@ export function SalaryCalculatorTool() {
 }
 
 export function FractionCalculatorTool() {
-  const [n1, setN1] = useState('3');
-  const [d1, setD1] = useState('4');
+  const [n1, setN1] = useState('');
+  const [d1, setD1] = useState('');
   const [op, setOp] = useState<'+' | '-' | '*' | '/'>('+');
-  const [n2, setN2] = useState('2');
-  const [d2, setD2] = useState('5');
+  const [n2, setN2] = useState('');
+  const [d2, setD2] = useState('');
 
+  const isEmpty = n1.trim() === '' || d1.trim() === '' || n2.trim() === '' || d2.trim() === '';
   const res = useMemo(
-    () => calculateFractionOp(Number(n1), Number(d1), Number(n2), Number(d2), op),
-    [n1, d1, n2, d2, op]
+    () => (isEmpty ? null : calculateFractionOp(Number(n1), Number(d1), Number(n2), Number(d2), op)),
+    [isEmpty, n1, d1, n2, d2, op]
   );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-6">
         <div className="flex flex-col items-center gap-1.5 w-24">
-          <input type="number" step="1" aria-label="First numerator" value={n1} onChange={(e) => setN1(e.target.value)} className={`${inputCls} text-center`} />
+          <input type="number" step="1" aria-label="First numerator" placeholder="3" value={n1} onChange={(e) => setN1(e.target.value)} className={`${inputCls} text-center`} />
           <div className="w-full h-0.5 bg-slate-700 dark:bg-slate-300" />
-          <input type="number" step="1" aria-label="First denominator" value={d1} onChange={(e) => setD1(e.target.value)} className={`${inputCls} text-center`} />
+          <input type="number" step="1" aria-label="First denominator" placeholder="4" value={d1} onChange={(e) => setD1(e.target.value)} className={`${inputCls} text-center`} />
         </div>
 
         <select aria-label="Fraction operator" value={op} onChange={(e) => setOp(e.target.value as typeof op)} className="w-20 h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-lg text-center font-bold">
@@ -907,13 +955,15 @@ export function FractionCalculatorTool() {
         </select>
 
         <div className="flex flex-col items-center gap-1.5 w-24">
-          <input type="number" step="1" aria-label="Second numerator" value={n2} onChange={(e) => setN2(e.target.value)} className={`${inputCls} text-center`} />
+          <input type="number" step="1" aria-label="Second numerator" placeholder="2" value={n2} onChange={(e) => setN2(e.target.value)} className={`${inputCls} text-center`} />
           <div className="w-full h-0.5 bg-slate-700 dark:bg-slate-300" />
-          <input type="number" step="1" aria-label="Second denominator" value={d2} onChange={(e) => setD2(e.target.value)} className={`${inputCls} text-center`} />
+          <input type="number" step="1" aria-label="Second denominator" placeholder="5" value={d2} onChange={(e) => setD2(e.target.value)} className={`${inputCls} text-center`} />
         </div>
       </div>
 
-      {!res ? (
+      {isEmpty ? (
+        <div className={emptyStateCls}>Enter both fractions above to simplify and convert to mixed number and decimal.</div>
+      ) : !res ? (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">Enter non-zero integer denominators (and non-zero divisor numerator when dividing).</p>
       ) : (
         <div className={resultPanelCls}>
@@ -940,4 +990,3 @@ export function FractionCalculatorTool() {
     </div>
   );
 }
-

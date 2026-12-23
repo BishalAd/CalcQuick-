@@ -15,16 +15,19 @@ function money(val: number): string {
 
 export function GpaCalculatorTool() {
   const [courses, setCourses] = useState<Array<{ id: string; name: string; credits: string; grade: string }>>([
-    { id: 'c1', name: 'Calculus II', credits: '4', grade: 'A' },
-    { id: 'c2', name: 'Physics I', credits: '4', grade: 'B+' },
-    { id: 'c3', name: 'Data Structures', credits: '3', grade: 'A-' },
-    { id: 'c4', name: 'Technical Writing', credits: '3', grade: 'B' },
+    { id: 'c1', name: '', credits: '', grade: 'A' },
+    { id: 'c2', name: '', credits: '', grade: 'B+' },
+    { id: 'c3', name: '', credits: '', grade: 'A-' },
+    { id: 'c4', name: '', credits: '', grade: 'B' },
   ]);
   const [priorGpa, setPriorGpa] = useState('');
   const [priorCredits, setPriorCredits] = useState('');
 
+  const allCreditsEmpty = courses.every((c) => c.credits.trim() === '');
   const result = useMemo(() => {
-    const mapped = courses.map((c) => ({ credits: Number(c.credits), grade: c.grade }));
+    const filled = courses.filter((c) => c.credits.trim() !== '');
+    if (filled.length === 0) return null;
+    const mapped = filled.map((c) => ({ credits: Number(c.credits), grade: c.grade }));
     const pGpa = priorGpa.trim() === '' ? 0 : Number(priorGpa);
     const pCred = priorCredits.trim() === '' ? 0 : Number(priorCredits);
     return calculateGpa(mapped, pGpa, pCred);
@@ -33,7 +36,7 @@ export function GpaCalculatorTool() {
   const addCourse = () => {
     setCourses((prev) => [
       ...prev,
-      { id: `c-${Date.now()}-${prev.length}`, name: `Course ${prev.length + 1}`, credits: '3', grade: 'A' },
+      { id: `c-${Date.now()}-${prev.length}`, name: '', credits: '', grade: 'A' },
     ]);
   };
 
@@ -52,22 +55,24 @@ export function GpaCalculatorTool() {
             <input
               type="text"
               aria-label={`Course ${idx + 1} name`}
+              placeholder={`e.g. Course ${idx + 1}`}
               value={c.name}
               onChange={(e) =>
                 setCourses((prev) => prev.map((row) => (row.id === c.id ? { ...row, name: e.target.value } : row)))
               }
-              className="col-span-5 sm:col-span-6 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+              className="col-span-5 sm:col-span-6 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm placeholder:text-slate-400"
             />
             <input
               type="number"
               min="0.5"
               step="0.5"
               aria-label={`Course ${idx + 1} credits`}
+              placeholder="e.g. 3"
               value={c.credits}
               onChange={(e) =>
                 setCourses((prev) => prev.map((row) => (row.id === c.id ? { ...row, credits: e.target.value } : row)))
               }
-              className="col-span-3 sm:col-span-2 h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm"
+              className="col-span-3 sm:col-span-2 h-10 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400"
             />
             <select
               aria-label={`Course ${idx + 1} grade`}
@@ -158,6 +163,10 @@ export function GpaCalculatorTool() {
             <div className="mt-1 text-lg font-semibold font-mono tabular-nums">{result.semesterQualityPoints.toFixed(1)}</div>
           </div>
         </div>
+      ) : allCreditsEmpty ? (
+        <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-5 text-sm text-slate-500 dark:text-slate-400 text-center">
+          Enter course credits above to calculate your semester and cumulative GPA.
+        </div>
       ) : (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           Enter valid positive course credits and a prior GPA between 0.0 and 4.0.
@@ -168,34 +177,35 @@ export function GpaCalculatorTool() {
 }
 
 export function DiscountCalculatorTool() {
-  const [price, setPrice] = useState('120');
-  const [discount1, setDiscount1] = useState('25');
-  const [discount2, setDiscount2] = useState('10');
-  const [taxRate, setTaxRate] = useState('8');
+  const [price, setPrice] = useState('');
+  const [discount1, setDiscount1] = useState('');
+  const [discount2, setDiscount2] = useState('');
+  const [taxRate, setTaxRate] = useState('');
 
+  const isEmpty = price.trim() === '' || discount1.trim() === '';
   const res = useMemo(() => {
-    if (price.trim() === '' || discount1.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateDiscount(Number(price), Number(discount1), Number(discount2) || 0, Number(taxRate) || 0);
-  }, [price, discount1, discount2, taxRate]);
+  }, [isEmpty, price, discount1, discount2, taxRate]);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label htmlFor="disc-price" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Original Price ($)</label>
-          <input id="disc-price" type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+          <input id="disc-price" type="number" min="0" step="0.01" placeholder="e.g. 120" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400" />
         </div>
         <div>
           <label htmlFor="disc-1" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Discount 1 (%)</label>
-          <input id="disc-1" type="number" min="0" max="100" step="0.5" value={discount1} onChange={(e) => setDiscount1(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+          <input id="disc-1" type="number" min="0" max="100" step="0.5" placeholder="e.g. 25" value={discount1} onChange={(e) => setDiscount1(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400" />
         </div>
         <div>
           <label htmlFor="disc-2" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Extra Stacked Discount (%)</label>
-          <input id="disc-2" type="number" min="0" max="100" step="0.5" value={discount2} onChange={(e) => setDiscount2(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+          <input id="disc-2" type="number" min="0" max="100" step="0.5" placeholder="e.g. 10 (optional)" value={discount2} onChange={(e) => setDiscount2(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400" />
         </div>
         <div>
           <label htmlFor="disc-tax" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Sales Tax (%)</label>
-          <input id="disc-tax" type="number" min="0" max="100" step="0.1" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+          <input id="disc-tax" type="number" min="0" max="100" step="0.1" placeholder="e.g. 8 (optional)" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400" />
         </div>
       </div>
 
@@ -218,6 +228,10 @@ export function DiscountCalculatorTool() {
             <div className="mt-1 text-lg font-semibold font-mono tabular-nums">{money(res.taxAmount)}</div>
           </div>
         </div>
+      ) : isEmpty ? (
+        <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-5 text-sm text-slate-500 dark:text-slate-400 text-center">
+          Enter an original price and discount percentage above to see your final total.
+        </div>
       ) : (
         <p className="text-sm text-rose-600 dark:text-rose-400">Enter a valid non-negative price and percentages between 0% and 100%.</p>
       )}
@@ -226,14 +240,15 @@ export function DiscountCalculatorTool() {
 }
 
 export function SalesTaxCalculatorTool() {
-  const [amount, setAmount] = useState('250');
-  const [rate, setRate] = useState('8.25');
+  const [amount, setAmount] = useState('');
+  const [rate, setRate] = useState('');
   const [mode, setMode] = useState<'add' | 'reverse'>('add');
 
+  const isEmpty = amount.trim() === '' || rate.trim() === '';
   const res = useMemo(() => {
-    if (amount.trim() === '' || rate.trim() === '') return null;
+    if (isEmpty) return null;
     return calculateSalesTax(Number(amount), Number(rate), mode);
-  }, [amount, rate, mode]);
+  }, [isEmpty, amount, rate, mode]);
 
   return (
     <div className="space-y-6">
@@ -263,11 +278,11 @@ export function SalesTaxCalculatorTool() {
           <label htmlFor="st-amount" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
             {mode === 'add' ? 'Pre-Tax Price ($)' : 'Tax-Inclusive Total ($)'}
           </label>
-          <input id="st-amount" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+          <input id="st-amount" type="number" min="0" step="0.01" placeholder="e.g. 250" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400" />
         </div>
         <div>
           <label htmlFor="st-rate" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Sales Tax / VAT Rate (%)</label>
-          <input id="st-rate" type="number" min="0" max="100" step="0.05" value={rate} onChange={(e) => setRate(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+          <input id="st-rate" type="number" min="0" max="100" step="0.05" placeholder="e.g. 8.25" value={rate} onChange={(e) => setRate(e.target.value)} className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400" />
         </div>
       </div>
 
@@ -286,6 +301,10 @@ export function SalesTaxCalculatorTool() {
             <div className="mt-1 text-xl font-bold font-mono tabular-nums">{money(res.grossPrice)}</div>
           </div>
         </div>
+      ) : isEmpty ? (
+        <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-5 text-sm text-slate-500 dark:text-slate-400 text-center">
+          Enter an amount and tax rate above to calculate net, tax, and gross total.
+        </div>
       ) : (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           Enter a valid non-negative amount and tax rate between 0% and 100%.
@@ -296,7 +315,7 @@ export function SalesTaxCalculatorTool() {
 }
 
 export function StandardDeviationCalculatorTool() {
-  const [rawInput, setRawInput] = useState('12, 15, 18, 22, 24, 29, 31, 35');
+  const [rawInput, setRawInput] = useState('');
 
   const stats = useMemo(() => {
     const nums = parseNumericDataset(rawInput);
@@ -312,9 +331,10 @@ export function StandardDeviationCalculatorTool() {
         <textarea
           id="sd-data"
           rows={4}
+          placeholder="e.g. 12, 15, 18, 22, 24, 29, 31, 35"
           value={rawInput}
           onChange={(e) => setRawInput(e.target.value)}
-          className="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm"
+          className="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm placeholder:text-slate-400"
         />
       </div>
 

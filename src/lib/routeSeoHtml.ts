@@ -63,6 +63,18 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
 
   const jsonLdGraph: Record<string, unknown>[] = [
     {
+      '@type': 'WebPage',
+      '@id': `${SITE_ORIGIN}${tool.path}#webpage`,
+      url: `${SITE_ORIGIN}${tool.path}`,
+      name: tool.seoTitle,
+      description: tool.seoDescription,
+      inLanguage: 'en',
+      dateModified: LAST_VERIFIED_ISO,
+      author: { '@type': 'Person', name: 'Bishal Adhikari', url: `${SITE_ORIGIN}/about` },
+      isPartOf: { '@type': 'WebSite', name: 'CalcQuick', url: SITE_ORIGIN },
+      primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/og-card.jpg` },
+    },
+    {
       '@type': 'BreadcrumbList',
       itemListElement: breadcrumbs.map((b, idx) => ({
         '@type': 'ListItem',
@@ -76,11 +88,28 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
       name: tool.name,
       applicationCategory: tool.section === 'calculators' ? 'UtilitiesApplication' : 'WebApplication',
       operatingSystem: 'All',
+      browserRequirements: 'Requires JavaScript. Modern browser (Chrome, Firefox, Safari, Edge, Brave).',
+      isAccessibleForFree: true,
       url: `${SITE_ORIGIN}${tool.path}`,
       description: tool.seoDescription,
+      keywords: tool.keywords.join(', '),
+      dateModified: LAST_VERIFIED_ISO,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
   ];
+
+  if (tool.editorial.howToUse.length > 0) {
+    jsonLdGraph.push({
+      '@type': 'HowTo',
+      name: `How to Use ${tool.name}`,
+      description: tool.shortDesc,
+      step: tool.editorial.howToUse.map((text, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        text,
+      })),
+    });
+  }
 
   if (tool.editorial.faqs.length > 0) {
     jsonLdGraph.push({
@@ -555,7 +584,11 @@ export function buildRouteHtml(template: string, payload: RouteMetaPayload): str
   );
   html = html.replace(
     /<meta\s+name="robots"[\s\S]*?\/?>/i,
-    `<meta name="robots" content="${payload.noindex ? 'noindex, follow' : 'index, follow'}" />`
+    `<meta name="robots" content="${
+      payload.noindex
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    }" />`
   );
   html = html.replace(
     /<link\s+rel="canonical"[\s\S]*?\/?>/i,
@@ -582,6 +615,10 @@ export function buildRouteHtml(template: string, payload: RouteMetaPayload): str
     /<meta\s+property="og:image"[\s\S]*?\/?>/i,
     `<meta property="og:image" content="${escapeAttr(ogImageUrl)}" />`
   );
+  html = html.replace(
+    /<meta\s+property="og:image:alt"[\s\S]*?\/?>/i,
+    `<meta property="og:image:alt" content="${escapeAttr(payload.title)}" />`
+  );
 
   html = html.replace(
     /<meta\s+name="twitter:title"[\s\S]*?\/?>/i,
@@ -594,6 +631,10 @@ export function buildRouteHtml(template: string, payload: RouteMetaPayload): str
   html = html.replace(
     /<meta\s+name="twitter:image"[\s\S]*?\/?>/i,
     `<meta name="twitter:image" content="${escapeAttr(ogImageUrl)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image:alt"[\s\S]*?\/?>/i,
+    `<meta name="twitter:image:alt" content="${escapeAttr(payload.title)}" />`
   );
 
   // Remove any previously injected route-level ld+json if transforming an already built template

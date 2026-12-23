@@ -40,17 +40,25 @@ export function applyPageMeta(meta: PageSeoMeta) {
   if (meta.keywords && meta.keywords.length > 0) {
     setMetaTag('meta[name="keywords"]', 'name', 'keywords', meta.keywords.join(', '));
   }
-  setMetaTag('meta[name="robots"]', 'name', 'robots', meta.noindex ? 'noindex, follow' : 'index, follow');
+  setMetaTag(
+    'meta[name="robots"]',
+    'name',
+    'robots',
+    meta.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  );
 
   setMetaTag('meta[property="og:type"]', 'property', 'og:type', meta.ogType ?? 'website');
+  setMetaTag('meta[property="og:locale"]', 'property', 'og:locale', 'en_US');
   setMetaTag('meta[property="og:title"]', 'property', 'og:title', meta.title);
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.description);
   setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
   setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
+  setMetaTag('meta[property="og:image:alt"]', 'property', 'og:image:alt', meta.title);
 
   setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
   setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
   setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImageUrl);
+  setMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', meta.title);
 
   let canonical = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
   if (!canonical) {

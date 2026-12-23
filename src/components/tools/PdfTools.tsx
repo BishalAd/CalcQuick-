@@ -586,7 +586,7 @@ export function PdfOrganizerTool() {
 export function PdfWatermarkAndPageNumbersTool() {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL');
+  const [watermarkText, setWatermarkText] = useState('');
   const [fontSize, setFontSize] = useState(44);
   const [opacity, setOpacity] = useState(0.25);
   const [addPageNumbers, setAddPageNumbers] = useState(true);
@@ -692,7 +692,7 @@ export function PdfWatermarkAndPageNumbersTool() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-3">
               <label htmlFor="wm-text" className="block text-xs text-slate-500 mb-1">Watermark Text</label>
-              <input id="wm-text" type="text" value={watermarkText} onChange={(e) => setWatermarkText(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+              <input id="wm-text" type="text" placeholder="e.g. CONFIDENTIAL" value={watermarkText} onChange={(e) => setWatermarkText(e.target.value)} className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm placeholder:text-slate-400" />
             </div>
             <div className="sm:col-span-1">
               <label htmlFor="wm-size" className="block text-xs text-slate-500 mb-1">Size: {fontSize}pt</label>
@@ -1086,7 +1086,7 @@ export function PdfSignerTool() {
   const [pageCount, setPageCount] = useState(0);
   const [targetPage, setTargetPage] = useState<'all' | number>(1);
   const [sigMode, setSigMode] = useState<'draw' | 'type'>('type');
-  const [typedName, setTypedName] = useState('Jordan Taylor');
+  const [typedName, setTypedName] = useState('');
   const [inkColor, setInkColor] = useState('#0f172a');
   const [includeDate, setIncludeDate] = useState(true);
   const [posX, setPosX] = useState(62);
@@ -1250,9 +1250,10 @@ export function PdfSignerTool() {
               <input
                 id="sig-typed"
                 type="text"
+                placeholder="Type your full name"
                 value={typedName}
                 onChange={(e) => setTypedName(e.target.value)}
-                className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg italic font-serif"
+                className="w-full h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg italic font-serif placeholder:text-slate-400 placeholder:not-italic"
               />
             </div>
           ) : (
