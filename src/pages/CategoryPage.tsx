@@ -109,6 +109,7 @@ export function CategoryDirectoryPage({
         title: category.seoTitle,
         description: category.seoDescription,
         canonicalPath: category.path,
+        ogImage: category.ogImage,
         breadcrumbs: [
           { name: 'Home', path: '/' },
           { name: sectionLabel, path: sectionPath },
@@ -120,7 +121,7 @@ export function CategoryDirectoryPage({
         title:
           section === 'calculators'
             ? 'Online Calculators — Math, Finance & Health | CalcQuick'
-            : 'Free Online Tools — Image, PDF, Audio, Video & Developer | CalcQuick',
+            : 'Free Online Tools — PDF, Image, Audio & Dev | CalcQuick',
         description:
           section === 'calculators'
             ? 'Explore free online calculators for scientific math, loans, mortgages, retirement, compound interest, BMI, body fat, BMR, and daily nutrition.'

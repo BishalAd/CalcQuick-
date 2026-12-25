@@ -137,6 +137,9 @@ async function compressSingleFile(file: File, s: CompressSettings): Promise<Comp
     s.compressMode === 'targetKb' && s.format === 'image/png' ? 'image/webp' : s.format;
 
   const img = await loadImageElement(file);
+  if (!img.naturalWidth || !img.naturalHeight) {
+    throw new Error(`Could not determine dimensions for "${file.name}". Please upload a valid raster image (JPG, PNG, or WebP).`);
+  }
   let targetW = img.naturalWidth;
   let targetH = img.naturalHeight;
   let blob: Blob;

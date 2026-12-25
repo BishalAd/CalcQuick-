@@ -32,7 +32,15 @@ export function calculateGpa(
   priorGpa = 0,
   priorCredits = 0
 ): GpaResult | null {
-  if (priorGpa < 0 || priorGpa > 4.0 || priorCredits < 0) return null;
+  if (
+    !Number.isFinite(priorGpa) ||
+    !Number.isFinite(priorCredits) ||
+    priorGpa < 0 ||
+    priorGpa > 4.0 ||
+    priorCredits < 0
+  ) {
+    return null;
+  }
   let semesterCredits = 0;
   let semesterQualityPoints = 0;
 
@@ -74,7 +82,7 @@ export function calculateDiscount(
   taxPct = 0
 ): DiscountResult | null {
   if (
-    !Number.isFinite(price) ||
+    ![price, discount1Pct, discount2Pct, taxPct].every(Number.isFinite) ||
     price < 0 ||
     discount1Pct < 0 ||
     discount1Pct > 100 ||

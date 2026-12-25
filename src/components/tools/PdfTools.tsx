@@ -48,9 +48,21 @@ export function PdfMergerTool() {
   const [error, setError] = useState<string | null>(null);
   const [mergedUrl, setMergedUrl] = useState<string | null>(null);
   const [mergedSize, setMergedSize] = useState(0);
+  const mergedUrlRef = useRef<string | null>(null);
+  mergedUrlRef.current = mergedUrl;
+
+  useEffect(() => {
+    return () => {
+      if (mergedUrlRef.current) URL.revokeObjectURL(mergedUrlRef.current);
+    };
+  }, []);
 
   const addFiles = async (list: FileList | File[]) => {
     setError(null);
+    if (mergedUrlRef.current) {
+      URL.revokeObjectURL(mergedUrlRef.current);
+      mergedUrlRef.current = null;
+    }
     setMergedUrl(null);
     const added: Array<{ id: string; file: File; pages: number }> = [];
     for (const file of Array.from(list)) {
@@ -178,9 +190,21 @@ export function SinglePdfProcessorTool({ mode }: { mode: 'split' | 'extract' | '
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadName, setDownloadName] = useState('output.pdf');
   const [resultInfo, setResultInfo] = useState<string | null>(null);
+  const downloadUrlRef = useRef<string | null>(null);
+  downloadUrlRef.current = downloadUrl;
+
+  useEffect(() => {
+    return () => {
+      if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current);
+    };
+  }, []);
 
   const loadPdf = async (f: File) => {
     setError(null);
+    if (downloadUrlRef.current) {
+      URL.revokeObjectURL(downloadUrlRef.current);
+      downloadUrlRef.current = null;
+    }
     setDownloadUrl(null);
     setResultInfo(null);
     try {

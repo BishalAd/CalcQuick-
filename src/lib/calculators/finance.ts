@@ -70,10 +70,14 @@ export function calculateMortgage(params: {
   const schedule: AmortizationRow[] = [];
   let totalInterest = 0;
 
-  for (let year = 1; year <= years; year++) {
+  const scheduleYears = Math.ceil(totalMonths / 12);
+  let remainingMonths = totalMonths;
+
+  for (let year = 1; year <= scheduleYears; year++) {
     let yearPrincipal = 0;
     let yearInterest = 0;
-    for (let m = 0; m < 12; m++) {
+    const monthsThisYear = Math.min(12, remainingMonths);
+    for (let m = 0; m < monthsThisYear; m++) {
       if (balance <= 0) break;
       const interest = balance * monthlyRate;
       const paidPrincipal = Math.min(balance, monthlyPI - interest);
@@ -82,6 +86,7 @@ export function calculateMortgage(params: {
       yearPrincipal += paidPrincipal;
       totalInterest += interest;
     }
+    remainingMonths -= monthsThisYear;
     schedule.push({
       year,
       principalPaid: Number(yearPrincipal.toFixed(2)),
@@ -182,11 +187,17 @@ export function calculateCompoundInterest(params: {
   const monthlyRate = Math.pow(1 + effectiveAnnual, 1 / 12) - 1;
   if (!Number.isFinite(monthlyRate)) return null;
 
-  for (let y = 1; y <= years; y++) {
-    for (let m = 0; m < 12; m++) {
+  const totalMonths = Math.max(1, Math.round(years * 12));
+  const totalYears = Math.ceil(totalMonths / 12);
+  let remainingMonths = totalMonths;
+
+  for (let y = 1; y <= totalYears; y++) {
+    const monthsThisYear = Math.min(12, remainingMonths);
+    for (let m = 0; m < monthsThisYear; m++) {
       balance = balance * (1 + monthlyRate) + monthlyContribution;
       totalContributions += monthlyContribution;
     }
+    remainingMonths -= monthsThisYear;
     if (!Number.isFinite(balance)) return null;
     yearly.push({
       year: y,
@@ -239,6 +250,16 @@ export function calculateCreditCardPayoff(
     months++;
   }
 
+  if (rem > 0.005) {
+    return {
+      months: Infinity,
+      totalInterest: Infinity,
+      totalPaid: Infinity,
+      impossible: true,
+      minRequiredPayment: Number((firstMonthInterest + 1).toFixed(2)),
+    };
+  }
+
   return {
     months,
     totalInterest: Number(totalInterest.toFixed(2)),
@@ -269,7 +290,7 @@ export function calculateAnnuity(params: {
   ) {
     return null;
   }
-  const n = years * payoutFrequency;
+  const n = Math.max(1, Math.round(years * payoutFrequency));
   const r = annualRatePct / 100 / payoutFrequency;
   const periodicPayout = r === 0 ? startingPrincipal / n : (startingPrincipal * r) / (1 - Math.pow(1 + r, -n));
   const totalPayouts = periodicPayout * n;

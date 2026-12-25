@@ -8,24 +8,52 @@ export interface AgeResult {
   nextBirthdayDays: number;
 }
 
+function parseIsoUtc(dateStr: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+    return null;
+  }
+  return dt;
+}
+
+function formatIsoUtc(dt: Date): string {
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
 export function calculateAge(birthDateStr: string, targetDateStr?: string): AgeResult | null {
   if (!birthDateStr) return null;
-  const birth = new Date(birthDateStr + 'T00:00:00');
-  const target = targetDateStr ? new Date(targetDateStr + 'T00:00:00') : new Date();
-  target.setHours(0, 0, 0, 0);
+  const birth = parseIsoUtc(birthDateStr);
+  const target = targetDateStr
+    ? parseIsoUtc(targetDateStr)
+    : (() => {
+        const now = new Date();
+        return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      })();
 
-  if (Number.isNaN(birth.getTime()) || Number.isNaN(target.getTime()) || birth > target) {
+  if (!birth || !target || birth.getTime() > target.getTime()) {
     return null;
   }
 
-  let years = target.getFullYear() - birth.getFullYear();
-  let months = target.getMonth() - birth.getMonth();
-  let days = target.getDate() - birth.getDate();
+  let years = target.getUTCFullYear() - birth.getUTCFullYear();
+  let months = target.getUTCMonth() - birth.getUTCMonth();
+  let days = target.getUTCDate() - birth.getUTCDate();
 
   if (days < 0) {
     months--;
-    const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0);
-    days += prevMonth.getDate();
+    const prevMonthDays = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), 0)).getUTCDate();
+    days += prevMonthDays;
   }
   if (months < 0) {
     years--;
@@ -37,9 +65,19 @@ export function calculateAge(birthDateStr: string, targetDateStr?: string): AgeR
   const totalWeeks = Math.floor(totalDays / 7);
   const totalHours = totalDays * 24;
 
-  const nextBday = new Date(target.getFullYear(), birth.getMonth(), birth.getDate());
-  if (nextBday < target) {
-    nextBday.setFullYear(target.getFullYear() + 1);
+  const makeBirthdayUtc = (year: number) => {
+    const bm = birth.getUTCMonth();
+    const bd = birth.getUTCDate();
+    // For Feb 29 birthdays in non-leap years, celebrate on Feb 28 rather than overflowing to Mar 1
+    if (bm === 1 && bd === 29 && !isLeapYear(year)) {
+      return new Date(Date.UTC(year, 1, 28));
+    }
+    return new Date(Date.UTC(year, bm, bd));
+  };
+
+  let nextBday = makeBirthdayUtc(target.getUTCFullYear());
+  if (nextBday.getTime() < target.getTime()) {
+    nextBday = makeBirthdayUtc(target.getUTCFullYear() + 1);
   }
   const nextBirthdayDays = Math.round((nextBday.getTime() - target.getTime()) / 86400000);
 
@@ -158,12 +196,17 @@ export interface DueDateResult {
 
 export function calculateDueDate(lmpDateStr: string, cycleLength = 28, todayStr?: string): DueDateResult | null {
   if (!lmpDateStr || !Number.isFinite(cycleLength) || cycleLength < 18 || cycleLength > 45) return null;
-  const lmp = new Date(lmpDateStr + 'T00:00:00');
-  if (Number.isNaN(lmp.getTime())) return null;
-  const today = todayStr ? new Date(todayStr + 'T00:00:00') : new Date();
-  today.setHours(0, 0, 0, 0);
+  const lmp = parseIsoUtc(lmpDateStr);
+  if (!lmp) return null;
+  const today = todayStr
+    ? parseIsoUtc(todayStr)
+    : (() => {
+        const now = new Date();
+        return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      })();
+  if (!today) return null;
 
-  const cycleAdjustment = cycleLength - 28;
+  const cycleAdjustment = Math.round(cycleLength - 28);
   const edd = new Date(lmp.getTime() + (280 + cycleAdjustment) * 86400000);
 
   const elapsedDays = Math.max(0, Math.floor((today.getTime() - lmp.getTime()) / 86400000));
@@ -173,7 +216,7 @@ export function calculateDueDate(lmpDateStr: string, cycleLength = 28, todayStr?
   const daysRemaining = Math.max(0, Math.round((edd.getTime() - today.getTime()) / 86400000));
 
   return {
-    estimatedDueDate: edd.toISOString().slice(0, 10),
+    estimatedDueDate: formatIsoUtc(edd),
     gestationalWeeks,
     gestationalDays,
     trimester,
@@ -279,15 +322,13 @@ export function calculateDateDifference(startStr: string, endStr: string): {
   weekendDays: number;
 } | null {
   if (!startStr || !endStr) return null;
-  const d1 = new Date(startStr + 'T00:00:00');
-  const d2 = new Date(endStr + 'T00:00:00');
-  if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return null;
+  const d1 = parseIsoUtc(startStr);
+  const d2 = parseIsoUtc(endStr);
+  if (!d1 || !d2) return null;
 
-  const start = d1 <= d2 ? d1 : d2;
-  const end = d1 <= d2 ? d2 : d1;
-  const startIso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
-  const endIso = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
-  const ageRes = calculateAge(startIso, endIso);
+  const start = d1.getTime() <= d2.getTime() ? d1 : d2;
+  const end = d1.getTime() <= d2.getTime() ? d2 : d1;
+  const ageRes = calculateAge(formatIsoUtc(start), formatIsoUtc(end));
   if (!ageRes) return null;
 
   const totalDays = ageRes.totalDays;
@@ -295,7 +336,7 @@ export function calculateDateDifference(startStr: string, endStr: string): {
   const remDays = totalDays % 7;
   let weekdays = fullWeeks * 5;
   let weekendDays = fullWeeks * 2;
-  const startDow = start.getDay();
+  const startDow = start.getUTCDay();
   for (let i = 0; i < remDays; i++) {
     const dow = (startDow + i) % 7;
     if (dow === 0 || dow === 6) weekendDays++;

@@ -3,6 +3,18 @@ export interface ArticleFaq {
   answer: string;
 }
 
+export interface ArticleTable {
+  caption: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface ArticleSource {
+  label: string;
+  citation: string;
+  url: string;
+}
+
 export interface ArticleDef {
   slug: string;
   path: string;
@@ -21,6 +33,8 @@ export interface ArticleDef {
   imageAlt?: string;
   keyTakeaways?: string[];
   sections: Array<{ heading: string; paragraphs: string[] }>;
+  tables?: ArticleTable[];
+  sources?: ArticleSource[];
   faqs?: ArticleFaq[];
   relatedToolIds: string[];
 }
@@ -218,7 +232,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Credit Card Payoff Math: APR, Minimum Payments & Avalanche vs. Snowball',
     seoTitle: 'Credit Card Payoff Math & APR Strategy | CalcQuick',
     seoDescription:
-      'See how daily revolving interest compounds on credit cards, compare $150 vs. $250 monthly payoff costs, and choose between avalanche and snowball debt strategies.',
+      'See how daily credit card interest compounds, compare $150 vs. $250 monthly payoffs, and pick between avalanche and snowball debt strategies.',
     keywords: [
       'credit card payoff formula',
       'how much interest do i save paying extra',
@@ -386,7 +400,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Exact Fraction Arithmetic: Common Denominators, Mixed Numbers & GCD',
     seoTitle: 'Fraction Arithmetic & GCD Step-by-Step Guide | CalcQuick',
     seoDescription:
-      'Add, subtract, multiply, and divide fractions without decimal rounding errors, convert mixed numbers cleanly, and simplify results using Euclid’s GCD algorithm.',
+      'Add, subtract, multiply, and divide fractions without rounding errors, convert mixed numbers cleanly, and simplify with Euclid’s GCD algorithm.',
     keywords: [
       'fraction addition formula',
       'dividing fractions keep change flip',
@@ -440,7 +454,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'How Pregnancy Due Dates Are Calculated: Naegele’s Rule & Cycle Length',
     seoTitle: 'Pregnancy Due Date & Naegele’s Rule Guide | CalcQuick',
     seoDescription:
-      'Learn how obstetric due dates add 280 days from the last menstrual period, adjust for non-28-day cycles, and outline standard first, second, and third trimesters.',
+      'Learn how due dates add 280 days from the last menstrual period, adjust for non-28-day cycles, and map first, second, and third trimesters.',
     keywords: [
       'naegeles rule due date formula',
       'how gestational age is calculated',
@@ -494,7 +508,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'How to Remove Photo Backgrounds Transparently in Your Browser Without Uploading',
     seoTitle: 'Remove Photo Backgrounds Free — Private Guide | CalcQuick',
     seoDescription:
-      'Learn how client-side edge flood segmentation, color tolerance, and feathering remove backgrounds cleanly and export transparent PNGs without server uploads.',
+      'See how edge flood segmentation, color tolerance, and feathering remove backgrounds cleanly and export transparent PNGs locally with zero uploads.',
     keywords: [
       'remove background from image free',
       'transparent png maker',
@@ -613,7 +627,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'Markdown to Clean HTML & CSS Glassmorphism: A Practical Front-End Workflow',
     seoTitle: 'Markdown to HTML & CSS Glassmorphism Guide | CalcQuick',
     seoDescription:
-      'Write clean READMEs and technical docs in Markdown, sanitize untrusted HTML safely, and craft accessible CSS gradients, box shadows, and frosted glass surfaces.',
+      'Write clean READMEs in Markdown, sanitize untrusted HTML safely, and build accessible CSS gradients, layered shadows, and frosted glass surfaces.',
     keywords: [
       'markdown to html safe xss',
       'css glassmorphism backdrop filter',
@@ -724,7 +738,7 @@ export const ARTICLES: ArticleDef[] = [
     title: 'KB vs. KiB and TB vs. GiB: Why a 1 TB Hard Drive Shows 931 GB in Your OS',
     seoTitle: 'KB vs KiB & Why 1 TB Shows 931 GB Explained | CalcQuick',
     seoDescription:
-      'Clear explanation of decimal SI bytes (powers of 1,000) vs binary IEC bytes (powers of 1,024) used by SSD manufacturers, cloud providers, and operating systems.',
+      'Clear guide to decimal SI bytes (powers of 1,000) vs binary IEC bytes (powers of 1,024) used by SSD makers, cloud hosts, and operating systems.',
     keywords: [
       'kb vs kib difference',
       'why 1tb drive shows 931gb',
@@ -771,7 +785,7 @@ export const ARTICLES: ArticleDef[] = [
     slug: 'redact-confidential-screenshots-pixel-blur-vs-marker-guide',
     path: '/blog/redact-confidential-screenshots-pixel-blur-vs-marker-guide',
     title: 'How to Redact Confidential Screenshots Safely: Pixel Mosaic vs. Highlight Marker',
-    seoTitle: 'How to Safely Redact & Blur Sensitive Screenshots | CalcQuick',
+    seoTitle: 'Safely Redact & Blur Sensitive Screenshots | CalcQuick',
     seoDescription:
       'Avoid reversible black marker leaks by using solid opaque blocks or true mosaic pixelation boxes to redact API keys, addresses, and faces safely.',
     keywords: [
@@ -855,6 +869,21 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'Always verify the active angle mode (DEG, RAD, or GRAD) before computing trigonometric functions.',
+      'Use explicit parentheses when combining negative signs, exponents, and implicit multiplication like 2pi.',
+      'CalcQuick filters IEEE-754 rounding noise below 1e-14 and converts clean decimals to exact fractions.',
+    ],
+    faqs: [
+      {
+        question: 'Why does sin(30) give −0.988 instead of 0.5?',
+        answer: 'Your calculator is set to Radians (RAD) instead of Degrees (DEG). Switch to DEG mode so sin(30) evaluates to exactly 0.5.',
+      },
+      {
+        question: 'Why do computers turn 0.1 + 0.2 into 0.30000000000000004?',
+        answer: 'Base-2 IEEE-754 floating-point cannot represent 0.1 or 0.2 exactly in binary, so CalcQuick trims trailing rounding noise below 10⁻¹⁴ for clean display.',
+      },
+    ],
   },
   {
     slug: 'lossy-vs-lossless-image-compression',
@@ -896,6 +925,21 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'Lossless PNG preserves razor-sharp text, UI screenshots, and logos with zero artifacts.',
+      'WebP handles both photographs and alpha transparency at roughly 25–35% smaller sizes than equivalent JPEGs.',
+      'Converting transparent images to JPEG permanently discards transparency.',
+    ],
+    faqs: [
+      {
+        question: 'Which format is best for fast website images?',
+        answer: 'WebP is the best default for modern web pages because it supports both lossy photo compression and transparency at smaller byte counts.',
+      },
+      {
+        question: 'When should I keep PNG instead of JPEG or WebP?',
+        answer: 'Keep PNG for diagrams, logos, and crisp interface screenshots where pixel-exact lossless edges matter more than minimal file size.',
+      },
+    ],
   },
   {
     slug: 'mortgage-amortization-and-interest-explained',
@@ -926,7 +970,7 @@ export const ARTICLES: ArticleDef[] = [
       {
         heading: '2. Comparing 30-Year vs. 15-Year Terms',
         paragraphs: [
-          'Because interest compounds against remaining balance every month, shortening a $400,000 loan at 6.5% from 30 years to 15 years raises the monthly P&I payment from $2,528 to $3,484, while slashing total lifetime interest from $510,178 down to $227,198.',
+          'Because interest compounds against remaining balance every month, shortening a $400,000 loan at 6.5% from 30 years to 15 years raises the monthly P&I payment from $2,528.27 to $3,484.43, while slashing total lifetime interest from $510,177.95 down to $227,197.30—saving $282,980.65.',
         ],
       },
       {
@@ -936,40 +980,147 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'In month 1 of a $400,000 loan at 6.5% (30 yr), $2,166.67 goes to interest and only $361.60 reduces principal.',
+      'A 15-year term raises monthly P&I substantially (+37.8%) while cutting lifetime interest by over half ($282,980.65 saved).',
+      'Always budget for full PITI (principal, interest, taxes, insurance, HOA/PMI) rather than P&I alone.',
+    ],
+    faqs: [
+      {
+        question: 'Why does most of my early mortgage payment go to interest?',
+        answer: 'Monthly interest is computed on the full remaining principal balance, which is largest at the start of the loan. As the balance falls, a bigger slice goes toward equity.',
+      },
+      {
+        question: 'How much interest does a 15-year vs. 30-year $400,000 mortgage save at 6.5%?',
+        answer: '15 years costs $227,197.30 in total interest ($3,484.43/mo) versus $510,177.95 on 30 years ($2,528.27/mo)—saving $282,980.65 in interest.',
+      },
+    ],
   },
   {
     slug: 'bmr-vs-tdee-explained',
     path: '/blog/bmr-vs-tdee-explained',
     title: 'BMR vs. TDEE: Understanding Basal Metabolic Rate and Daily Energy Formulas',
-    seoTitle: 'BMR vs. TDEE: Calorie & Energy Formulas | CalcQuick',
+    seoTitle: 'BMR vs. TDEE: Formulas, Examples & Activity Factors',
+    seoDescription:
+      'Compare BMR and TDEE using Mifflin-St Jeor vs. revised Harris-Benedict formulas, with worked examples, activity tables, and primary citations.',
+    keywords: [
+      'bmr vs tdee',
+      'mifflin st jeor formula',
+      'revised harris benedict equation',
+      'tdee activity multipliers',
+      'basal metabolic rate worked example',
+    ],
     category: 'Health & Nutrition',
     author: 'Bishal Adhikari',
-    reviewer: 'Health & Methodology Review',
+    reviewer: 'Health & Methodology Review (pending author review)',
     publishedDate: '2026-12-03',
-    updatedDate: '2026-12-11',
-    readTime: '5 min read',
+    updatedDate: '2026-12-23',
+    readTime: '8 min read',
     summary:
-      'What the Mifflin-St Jeor and Harris-Benedict formulas actually measure, how activity multipliers work, and realistic limitations of calorie calculators.',
+      'A clear comparison of BMR vs. TDEE, exact Mifflin-St Jeor and revised Harris-Benedict (Roza & Shizgal, 1984) equations, worked calorie examples verified against CalcQuick, and primary peer-reviewed references.',
+    image: '/src/assets/images/og_health.jpg',
+    imageAlt: 'Coiled measuring tape beside a glass water carafe, herbs, and slate-indigo notebook representing health and nutrition tracking',
+    keyTakeaways: [
+      'BMR estimates energy needed at complete physiological rest; TDEE multiplies BMR by a physical activity factor to estimate total 24-hour calorie burn.',
+      'CalcQuick computes BMR using both Mifflin-St Jeor (1990) and revised Harris-Benedict (Roza & Shizgal, 1984), and defaults TDEE multipliers to Mifflin-St Jeor.',
+      'Predictive equations carry individual error margins (~±10% in systematic reviews) and serve as starting estimates rather than medical prescriptions.',
+    ],
     relatedToolIds: ['bmr-calculator', 'tdee-calculator', 'calorie-calculator'],
     sections: [
       {
-        heading: '1. Basal Metabolic Rate vs. Total Daily Expenditure',
+        heading: '1. Basal Metabolic Rate vs. Total Daily Energy Expenditure',
         paragraphs: [
-          'Basal Metabolic Rate (BMR) represents the energy your body expends solely to maintain vital organ function, circulation, and cellular repair at complete rest.',
-          'Total Daily Energy Expenditure (TDEE) multiplies BMR by a Physical Activity Level (PAL) factor ranging from 1.2 (sedentary desk routine) to 1.9 (physically demanding labor or twice-daily athletic training).',
+          'Basal Metabolic Rate (BMR) is the minimum energy required to sustain vital involuntary functions—breathing, circulation, brain activity, temperature regulation, and cellular repair—at complete rest in a thermoneutral, fasted state.',
+          'Total Daily Energy Expenditure (TDEE) builds on BMR by accounting for everyday movement, structured exercise, and digestion. In standard factorial calculators, TDEE is approximated as BMR × an activity multiplier (Physical Activity Level, or PAL).',
+          'Because BMR excludes daily movement, eating below your BMR for extended periods is generally not a realistic maintenance target. Calorie goals are typically framed relative to TDEE, not BMR alone.',
         ],
       },
       {
-        heading: '2. Why CalcQuick Defaults to Mifflin-St Jeor',
+        heading: '2. Exact Equations Used by CalcQuick',
         paragraphs: [
-          'While we report both equations for transparency, comparative clinical studies consistently find the 1990 Mifflin-St Jeor equation estimates resting expenditure more reliably across contemporary body compositions than the 1919 Harris-Benedict formula.',
+          'Mifflin-St Jeor (1990), derived from indirect calorimetry measurements in 498 healthy adults aged 19–78: Male BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age in years) + 5; Female BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age in years) − 161.',
+          'Revised Harris-Benedict (Roza & Shizgal, 1984), which re-evaluated the original 1919 Harris-Benedict dataset: Male BMR = (13.397 × weight in kg) + (4.799 × height in cm) − (5.677 × age in years) + 88.362; Female BMR = (9.247 × weight in kg) + (3.098 × height in cm) − (4.330 × age in years) + 447.593.',
+          'In a 2005 systematic review comparing Harris-Benedict, Mifflin-St Jeor, Owen, and WHO/FAO/UNU equations, Frankenfield, Roth-Yousey, and Compher found that Mifflin-St Jeor predicted resting metabolic rate within 10% of measured values more frequently than the other equations tested and had the narrowest error range. For that reason, CalcQuick uses Mifflin-St Jeor as the base for TDEE while displaying revised Harris-Benedict alongside it for comparison.',
         ],
       },
       {
-        heading: '3. Estimates Are Starting Points, Not Medical Prescriptions',
+        heading: '3. Worked Example (Verified Against CalcQuick)',
         paragraphs: [
-          'No equation measures individual thyroid status, lean muscle proportion, or daily step variation. Treat calculated TDEE as an educated starting estimate and consult a physician or registered dietitian before making major dietary changes.',
+          'Example A — 30-year-old male, 75 kg (165.3 lb), 180 cm (5 ft 11 in): Mifflin-St Jeor BMR = (10 × 75) + (6.25 × 180) − (5 × 30) + 5 = 750 + 1,125 − 150 + 5 = 1,730 kcal/day. Revised Harris-Benedict BMR = (13.397 × 75) + (4.799 × 180) − (5.677 × 30) + 88.362 = 1,786.65 → 1,787 kcal/day. A difference of 57 kcal/day separates the two formulas here.',
+          'Applying CalcQuick’s standard activity multipliers to the 1,730 kcal/day Mifflin-St Jeor BMR yields: Sedentary (× 1.2) = 2,076 kcal/day, Lightly Active (× 1.375) = 2,379 kcal/day, Moderately Active (× 1.55) = 2,682 kcal/day, Active (× 1.725) = 2,984 kcal/day, and Very Active (× 1.9) = 3,287 kcal/day.',
+          'Example B — 30-year-old female, 65 kg (143.3 lb), 165 cm (5 ft 5 in): Mifflin-St Jeor BMR = (10 × 65) + (6.25 × 165) − (5 × 30) − 161 = 650 + 1,031.25 − 150 − 161 = 1,370.25 → 1,370 kcal/day. Revised Harris-Benedict BMR = 1,430 kcal/day. At Moderately Active (× 1.55), estimated TDEE is 2,124 kcal/day.',
         ],
+      },
+      {
+        heading: '4. Activity Multipliers vs. FAO/WHO/UNU (2004) Context',
+        paragraphs: [
+          'Consumer fitness calculators commonly apply five standard multipliers (1.2, 1.375, 1.55, 1.725, and 1.9). The 2004 FAO/WHO/UNU Human Energy Requirements report frames sustainable adult Physical Activity Levels (PAL) slightly differently: sedentary or light activity lifestyles range from 1.40 to 1.69 (using 1.53 as a typical sedentary example), active or moderately active lifestyles span 1.70 to 1.99, and vigorous lifestyles span 2.00 to 2.40.',
+          'In practice, choosing a multiplier one tier too high is one of the most common reasons calculated TDEE overshoots real-world maintenance intake. Track average body weight trend and intake over several weeks if you need higher personal precision.',
+        ],
+      },
+      {
+        heading: '5. Limitations & When to Seek Professional Guidance',
+        paragraphs: [
+          'No height-weight-age equation directly measures lean muscle mass, thyroid or endocrine conditions, adaptive thermogenesis, medication effects, pregnancy, illness, or clinical malnutrition. Notably, Roza and Shizgal (1984) specifically showed that standard Harris-Benedict equations are unreliable in malnourished clinical patients.',
+          'Note: This educational guide summarizes published formulas and should be reviewed by a qualified health professional before making significant dietary changes, especially if you have medical conditions, are pregnant, or are recovering from illness.',
+        ],
+      },
+    ],
+    tables: [
+      {
+        caption: 'BMR vs. TDEE at a Glance',
+        headers: ['Metric', 'What It Measures', 'Typical Share of Daily Burn', 'Best Used For'],
+        rows: [
+          ['BMR', 'Energy burned at complete rest (vital organs)', 'Roughly 60%–75% (varies by activity)', 'Understanding baseline resting needs'],
+          ['TDEE', 'BMR × Physical Activity Level (PAL)', '100% of total 24-hour energy burn', 'Estimating daily maintenance calories'],
+        ],
+      },
+      {
+        caption: 'CalcQuick TDEE Multipliers (Verified Examples: 30 yr Male 75 kg / 180 cm & Female 65 kg / 165 cm)',
+        headers: ['Activity Tier', 'Multiplier', 'Example A (BMR 1,730)', 'Example B (BMR 1,370)', 'FAO/WHO/UNU (2004) Context'],
+        rows: [
+          ['Sedentary', '1.200', '2,076 kcal/day', '1,644 kcal/day', 'Near minimal / bed-rest bound (1.1–1.2)'],
+          ['Lightly Active', '1.375', '2,379 kcal/day', '1,884 kcal/day', 'Just below 1.40–1.69 light-activity band'],
+          ['Moderately Active', '1.550', '2,682 kcal/day', '2,124 kcal/day', 'Inside 1.40–1.69 band (1.53 example)'],
+          ['Active', '1.725', '2,984 kcal/day', '2,364 kcal/day', 'Lower edge of 1.70–1.99 active band'],
+          ['Very Active', '1.900', '3,287 kcal/day', '2,603 kcal/day', 'Upper half of 1.70–1.99 active band'],
+        ],
+      },
+    ],
+    sources: [
+      {
+        label: 'Mifflin et al. (1990) — PubMed PMID 2305711',
+        citation: 'Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247.',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
+      },
+      {
+        label: 'Roza & Shizgal (1984) — PubMed PMID 6741850',
+        citation: 'Roza AM, Shizgal HM. The Harris Benedict equation reevaluated: resting energy requirements and the body cell mass. Am J Clin Nutr. 1984;40(1):168–182.',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/6741850/',
+      },
+      {
+        label: 'Frankenfield, Roth-Yousey & Compher (2005) — PubMed PMID 15883556',
+        citation: 'Frankenfield D, Roth-Yousey L, Compher C. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. J Am Diet Assoc. 2005;105(5):775–789.',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/15883556/',
+      },
+      {
+        label: 'FAO/WHO/UNU (2004) — Human Energy Requirements',
+        citation: 'Joint FAO/WHO/UNU Expert Consultation. Human energy requirements. FAO Food and Nutrition Technical Report Series No. 1, Rome, 2004.',
+        url: 'https://www.fao.org/4/y5686e/y5686e00.htm',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why does CalcQuick show slightly different numbers for Mifflin-St Jeor and Harris-Benedict?',
+        answer: 'They were fitted using different sample populations and coefficients. In Example A (30 yr male, 75 kg, 180 cm), Mifflin-St Jeor gives 1,730 kcal/day while revised Harris-Benedict (Roza & Shizgal, 1984) gives 1,787 kcal/day—about a 3.3% difference.',
+      },
+      {
+        question: 'Should I eat at my BMR or my TDEE?',
+        answer: 'BMR only covers resting survival needs without daily movement or digestion. Calorie targets are normally set relative to TDEE; consult a physician or registered dietitian before choosing an aggressive deficit or surplus.',
+      },
+      {
+        question: 'Are TDEE activity multipliers exact?',
+        answer: 'No. Multipliers like 1.2 to 1.9 are population averages. Two people who both describe themselves as “lightly active” can burn hundreds of calories differently based on daily steps, job demands, and lean mass.',
       },
     ],
   },
@@ -986,6 +1137,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '5 min read',
     summary:
       'Why uploading tax forms, contracts, and medical records to remote PDF servers creates unnecessary exposure—and how browser-local parsing solves it.',
+    seoDescription:
+      'Learn how client-side browser PDF processing merges, splits, and rotates contracts and tax forms in local memory with zero remote server uploads.',
     relatedToolIds: ['pdf-merger', 'pdf-splitter', 'pdf-page-extractor', 'pdf-rotator'],
     sections: [
       {
@@ -1002,6 +1155,21 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'Server-based PDF tools transmit sensitive documents over the internet even if they promise auto-deletion.',
+      'Browser-local libraries like pdf-lib manipulate PDF page trees inside your device’s own RAM.',
+      'Closing or refreshing the tab clears processed document data immediately.',
+    ],
+    faqs: [
+      {
+        question: 'How can I verify a PDF tool processes files locally?',
+        answer: 'Open your browser DevTools Network tab while merging or splitting—no large PDF POST requests should leave your device.',
+      },
+      {
+        question: 'Does CalcQuick store copies of uploaded PDFs?',
+        answer: 'No. Every PDF utility runs entirely in browser memory and never uploads files to CalcQuick servers.',
+      },
+    ],
   },
   {
     slug: 'auto-loan-term-and-total-cost-guide',
@@ -1016,12 +1184,14 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '6 min read',
     summary:
       'Why stretching a car loan to 72 or 84 months lowers monthly bills at the expense of thousands in extra interest and prolonged negative equity.',
+    seoDescription:
+      'Compare 48-month vs. 84-month auto loan payments, exact lifetime interest costs, and depreciation risks before choosing your next car financing term.',
     relatedToolIds: ['auto-loan-calculator', 'loan-emi-calculator', 'salary-calculator'],
     sections: [
       {
         heading: '1. Monthly Payment Focus vs. Out-the-Door Cost',
         paragraphs: [
-          'Dealership worksheets frequently highlight only a target monthly payment while extending loan duration from 48 to 72 or 84 months. On a $30,000 auto loan at 6.5% APR, switching from 48 months to 84 months lowers monthly payment from $711 to $445—yet increases total interest paid from $4,151 to $7,420.',
+          'Dealership worksheets frequently highlight only a target monthly payment while extending loan duration from 48 to 72 or 84 months. On a $30,000 auto loan at 6.5% APR, switching from 48 months to 84 months lowers monthly payment from $711.45 to $445.48—yet increases total interest paid from $4,149.53 to $7,420.58.',
           'Evaluating the financed principal, state sales tax credit on trade-ins, title fees, and cumulative interest together gives you the true ownership picture.',
         ],
       },
@@ -1030,6 +1200,21 @@ export const ARTICLES: ArticleDef[] = [
         paragraphs: [
           'New vehicles typically lose 20% to 35% of market value in the first two years. Long-term auto loans amortize principal slowly at the outset, which can leave borrowers owing more than the vehicle’s market value ("negative equity") if they trade or sell early.',
         ],
+      },
+    ],
+    keyTakeaways: [
+      'A $30,000 auto loan at 6.5% APR costs $3,271.05 more in interest over 84 months than 48 months.',
+      'Long terms lower monthly payments but increase the chance of owing more than the car is worth.',
+      'Always negotiate out-the-door vehicle price separately from the monthly payment target.',
+    ],
+    faqs: [
+      {
+        question: 'What is negative equity on a car loan?',
+        answer: 'Negative equity happens when your remaining loan balance exceeds your vehicle’s current market value—common with small down payments and 72–84 month terms.',
+      },
+      {
+        question: 'What auto loan term keeps interest reasonable?',
+        answer: 'Shorter 36- to 60-month terms balance monthly affordability with much lower lifetime interest than 72- or 84-month loans.',
       },
     ],
   },
@@ -1046,6 +1231,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '5 min read',
     summary:
       'A practical comparison between the Quetelet BMI ratio and the U.S. Navy circumference body fat method, including measurement tips and clinical limitations.',
+    seoDescription:
+      'Compare BMI vs. U.S. Navy body fat percentage formulas, see why athletes need circumference estimates, and learn consistent tape-measurement habits.',
     relatedToolIds: ['body-fat-calculator', 'bmi-calculator', 'ideal-weight-calculator'],
     sections: [
       {
@@ -1062,6 +1249,21 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'BMI screens weight relative to height; it cannot tell muscle apart from body fat.',
+      'The U.S. Navy circumference method adds neck, waist, and hip measurements to estimate body composition.',
+      'Measure at the same time of day and track multi-week averages instead of single readings.',
+    ],
+    faqs: [
+      {
+        question: 'Can a fit person have an “overweight” BMI?',
+        answer: 'Yes. High lean muscle mass raises total body weight relative to height, so pairing BMI with waist or body-fat estimates gives better context.',
+      },
+      {
+        question: 'Which is more accurate: tape body-fat formulas or DEXA scans?',
+        answer: 'Clinical DEXA scans are more precise, while tape-based circumference equations offer a fast, free, repeatable home trend estimator.',
+      },
+    ],
   },
   {
     slug: 'how-to-reduce-image-file-size-without-losing-quality',
@@ -1076,6 +1278,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '6 min read',
     summary:
       'A practical guide to hitting strict portal KB limits (20 KB, 50 KB, 100 KB) by pairing WebP or JPEG quality search with smart pixel resizing.',
+    seoDescription:
+      'Hit strict 20 KB, 50 KB, or 100 KB image upload limits without blurry artifacts by combining smart dimension resizing with WebP or JPEG compression.',
     relatedToolIds: ['image-size-reducer', 'image-compressor', 'image-resizer'],
     sections: [
       {
@@ -1092,6 +1296,21 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'Resizing oversized smartphone dimensions cuts pixel area dramatically before quality compression even starts.',
+      'WebP typically achieves 25–35% smaller files than JPEG at comparable visual sharpness.',
+      'Use CalcQuick’s Image Size Reducer to target exact KB limits locally without server uploads.',
+    ],
+    faqs: [
+      {
+        question: 'Why does a 100 KB photo look blurry if I only lower quality?',
+        answer: 'Compressing a full 12 MP image down to 100 KB forces severe lossy quantization. Reducing pixel dimensions first keeps text and facial details much sharper.',
+      },
+      {
+        question: 'Should I choose JPEG or WebP for government and job portals?',
+        answer: 'Pick WebP whenever accepted for maximum sharpness per KB; choose JPEG if a portal strictly requires .jpg or .jpeg uploads.',
+      },
+    ],
   },
   {
     slug: 'circle-star-heart-image-cropping-alpha-transparency-guide',
@@ -1106,6 +1325,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '5 min read',
     summary:
       'How Canvas clipping masks create circle avatars, rounded cards, stars, and hearts—and why exporting to PNG or WebP preserves invisible corners.',
+    seoDescription:
+      'Create crisp circle, oval, hexagon, star, and heart image crops in your browser while preserving transparent PNG or WebP corners with zero uploads.',
     relatedToolIds: ['image-cropper', 'image-filters', 'image-format-converter'],
     sections: [
       {
@@ -1119,6 +1340,21 @@ export const ARTICLES: ArticleDef[] = [
         paragraphs: [
           'Because JPEG cannot store an alpha channel, CalcQuick automatically switches transparent shape crops to PNG or WebP so your circular profile avatar or sticker drops cleanly onto light or dark backgrounds without white corners.',
         ],
+      },
+    ],
+    keyTakeaways: [
+      'Non-rectangular image shapes rely on an alpha transparency channel outside the clipped shape.',
+      'JPEG does not support transparency—export shaped cutouts as PNG or WebP.',
+      'HTML5 Canvas clipping runs locally in your browser without sending photos to any server.',
+    ],
+    faqs: [
+      {
+        question: 'Why did my circle image show white corners after saving?',
+        answer: 'White corners appear when a transparent shape is exported as JPEG. Save as PNG or WebP to keep the outer corners fully transparent.',
+      },
+      {
+        question: 'Can I make a transparent profile avatar for dark-mode apps?',
+        answer: 'Yes. Crop as a circle in PNG or WebP so it blends cleanly onto both light and dark UI backgrounds.',
       },
     ],
   },
@@ -1135,6 +1371,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '6 min read',
     summary:
       'Why uncompressed CD-quality WAV files consume 10 MB per minute, and how 64–192 kbps MP3 encoding and mono mixdown reduce file sizes up to 90%.',
+    seoDescription:
+      'Understand WAV vs. MP3 file sizes per minute, pick the right 64–320 kbps bitrate for music or speech, and save bandwidth with mono audio mixdown.',
     relatedToolIds: ['audio-converter', 'audio-size-reducer', 'audio-tools'],
     sections: [
       {
@@ -1151,6 +1389,21 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'Uncompressed CD-quality stereo WAV uses roughly 10.1 MB per minute of audio.',
+      '128 kbps stereo MP3 cuts storage roughly 91% down to ~960 KB per minute.',
+      'Mono mixdown doubles efficiency for single-microphone speech, lectures, and voice notes.',
+    ],
+    faqs: [
+      {
+        question: 'What MP3 bitrate is best for podcasts and lectures?',
+        answer: '64–96 kbps Mono sounds crisp for spoken voice while keeping hour-long episodes compact and fast to download.',
+      },
+      {
+        question: 'Does converting MP3 back to WAV restore lost quality?',
+        answer: 'No. Decoding MP3 to WAV creates a larger lossless container, but audio detail discarded during earlier lossy encoding cannot be recovered.',
+      },
+    ],
   },
   {
     slug: 'extracting-audio-from-local-video-files-safely',
@@ -1165,6 +1418,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '5 min read',
     summary:
       'How browser Web Audio decoding pulls standalone MP3 or WAV soundtracks from authorized local video clips while respecting copyright law.',
+    seoDescription:
+      'Extract MP3 or WAV audio from authorized local MP4 and WebM videos directly in your browser using Web Audio decoding with zero cloud uploads.',
     relatedToolIds: ['video-to-mp3', 'video-tools', 'audio-size-reducer'],
     sections: [
       {
@@ -1178,6 +1433,21 @@ export const ARTICLES: ArticleDef[] = [
         paragraphs: [
           'Third-party video platform ripping violates creator terms of service and advertising safety policies. Always restrict format conversion to recordings you created, own, or hold explicit reuse permission for.',
         ],
+      },
+    ],
+    keyTakeaways: [
+      'Local browser decoding extracts audio instantly without uploading large video files.',
+      'Export as MP3 for compact sharing or WAV when editing in audio software.',
+      'Only extract audio from recordings you own or have permission to reuse.',
+    ],
+    faqs: [
+      {
+        question: 'Which video formats work best for browser audio extraction?',
+        answer: 'MP4, MOV, and WebM files using codecs supported by your browser decode quickly inside local memory.',
+      },
+      {
+        question: 'Is my video uploaded to CalcQuick servers?',
+        answer: 'No. Audio decoding and encoding run strictly inside your browser tab.',
       },
     ],
   },
@@ -1194,6 +1464,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '6 min read',
     summary:
       'Build submission packets from images, reorder pages, stamp draft watermarks, and scrub hidden author metadata entirely in browser RAM.',
+    seoDescription:
+      'Merge, reorder, watermark, convert images to PDF, and scrub hidden author metadata locally inside browser memory while keeping text crisp and searchable.',
     relatedToolIds: ['pdf-organizer', 'images-to-pdf', 'pdf-watermark', 'pdf-metadata-editor'],
     sections: [
       {
@@ -1207,6 +1479,21 @@ export const ARTICLES: ArticleDef[] = [
         paragraphs: [
           'Before publishing contracts, handbooks, or bids online, inspect Title, Author, Subject, and Creator metadata—word processors routinely embed internal employee names and system software versions.',
         ],
+      },
+    ],
+    keyTakeaways: [
+      'Direct PDF page copying preserves searchable text and crisp vector graphics unlike raster screenshots.',
+      'Scrub Title, Author, Subject, and Creator metadata before sharing public contracts or bids.',
+      'All CalcQuick PDF editing runs inside your browser tab without cloud uploads.',
+    ],
+    faqs: [
+      {
+        question: 'Does reordering or merging pages blur PDF text?',
+        answer: 'No. Copying PDF page objects preserves vector fonts, embedded links, and crisp searchable text.',
+      },
+      {
+        question: 'Why should I clear PDF metadata before publishing?',
+        answer: 'Word processors and scanners often embed usernames, company labels, or software versions inside hidden document properties.',
       },
     ],
   },
@@ -1223,6 +1510,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '5 min read',
     summary:
       'Why credit weights turn A- vs B+ courses into unequal quality points, and how prior completed credits anchor your cumulative average.',
+    seoDescription:
+      'Learn how semester and cumulative GPA work on a 4.0 scale using credit-weighted quality points, prior earned credits, and non-GPA pass/fail rules.',
     relatedToolIds: ['gpa-calculator', 'percentage-calculator', 'standard-deviation-calculator'],
     sections: [
       {
@@ -1236,6 +1525,21 @@ export const ARTICLES: ArticleDef[] = [
         paragraphs: [
           'Cumulative GPA equals (Prior GPA × Prior Credits + Current Term Quality Points) ÷ (Prior Credits + Current Credits). As total earned credits grow, raising or lowering a cumulative average takes progressively stronger semester grades.',
         ],
+      },
+    ],
+    keyTakeaways: [
+      'Multiply each course’s grade value by its credit hours to compute quality points.',
+      'Higher-credit core classes and labs move your GPA more than 1-credit seminars.',
+      'Pass/Fail and Audit classes are normally excluded from GPA divisor credits.',
+    ],
+    faqs: [
+      {
+        question: 'How do you combine a new semester with your existing GPA?',
+        answer: 'Multiply prior GPA by prior GPA credits, add this term’s quality points, and divide by combined attempted GPA credits.',
+      },
+      {
+        question: 'Why is it harder to raise GPA in senior year?',
+        answer: 'With more prior credits anchoring the denominator, one strong term contributes a smaller percentage of total cumulative credits.',
       },
     ],
   },
@@ -1252,12 +1556,14 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '6 min read',
     summary:
       'Compare annual, monthly, and daily compounding alongside the Rule of 72 shortcut for estimating how fast invested savings double.',
+    seoDescription:
+      'See how annual, monthly, and daily compounding lift effective yield (APY) and use the Rule of 72 to estimate how fast your savings double over time.',
     relatedToolIds: ['compound-interest-calculator', 'retirement-calculator', 'annuity-calculator'],
     sections: [
       {
         heading: '1. Nominal APR vs. Effective Annual Yield (APY)',
         paragraphs: [
-          'An account quoting 6.00% APR compounded annually earns exactly $60 on $1,000 in year one. Compounded monthly, the effective annual yield rises slightly to (1 + 0.06/12)^12 − 1 = 6.168%.',
+          'An account quoting 6.00% APR compounded annually earns exactly $60 on $1,000 in year one ($1,060.00). Compounded monthly, the ending balance reaches $1,061.68—an effective annual yield (APY) of 6.168%.',
         ],
       },
       {
@@ -1265,6 +1571,21 @@ export const ARTICLES: ArticleDef[] = [
         paragraphs: [
           'Dividing 72 by an expected annual return gives a quick estimate of doubling time: at 8% annualized growth, money doubles roughly every 72 ÷ 8 = 9 years.',
         ],
+      },
+    ],
+    keyTakeaways: [
+      'Higher compounding frequency raises effective annual yield (APY) slightly above the nominal APR.',
+      'The Rule of 72 estimates doubling time in years as 72 ÷ annual percentage return.',
+      'Time horizon and consistent monthly contributions drive most long-term compound growth.',
+    ],
+    faqs: [
+      {
+        question: 'How accurate is the Rule of 72?',
+        answer: 'It is remarkably close for typical returns between 6% and 10% per year; at 8%, exact doubling takes 9.01 years versus 9.00 from 72 ÷ 8.',
+      },
+      {
+        question: 'Why does APY look higher than APR on savings accounts?',
+        answer: 'APY includes interest earned on previously credited interest within the same year, whereas nominal APR does not.',
       },
     ],
   },
@@ -1281,6 +1602,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '5 min read',
     summary:
       'A clear explanation of Bessel’s correction (n−1) in statistics, why sample variance differs from population variance, and worked numerical steps.',
+    seoDescription:
+      'Understand population (σ) vs. sample (s) standard deviation, why Bessel’s correction divides by n−1, and when to choose each statistics formula.',
     relatedToolIds: ['standard-deviation-calculator', 'scientific-calculator', 'gpa-calculator'],
     sections: [
       {
@@ -1297,6 +1620,21 @@ export const ARTICLES: ArticleDef[] = [
         ],
       },
     ],
+    keyTakeaways: [
+      'Divide by (n − 1) for Sample standard deviation (s) whenever data is a subset of a larger group.',
+      'Divide by N for Population standard deviation (σ) only when you have every member of the group.',
+      'Standard deviation stays in the same units as your original data, making it easier to read than variance.',
+    ],
+    faqs: [
+      {
+        question: 'Why is sample standard deviation always slightly larger than population?',
+        answer: 'Dividing by (n − 1) instead of n yields a slightly smaller denominator, correcting the downward bias caused by estimating the mean from the sample.',
+      },
+      {
+        question: 'Can you compute sample standard deviation for a single number?',
+        answer: 'No. When n = 1, (n − 1) equals 0, so at least two data points are required for sample spread.',
+      },
+    ],
   },
   {
     slug: 'json-base64-url-encoding-best-practices-for-developers',
@@ -1311,6 +1649,8 @@ export const ARTICLES: ArticleDef[] = [
     readTime: '6 min read',
     summary:
       'Avoid broken multibyte Base64 strings, invalid trailing JSON commas, and unescaped query delimiters with RFC-compliant browser encoding tools.',
+    seoDescription:
+      'Fix common JSON, UTF-8 Base64, and URL encoding pitfalls including btoa() Unicode crashes, trailing commas, and unescaped query parameters.',
     relatedToolIds: ['json-formatter', 'base64-encoder-decoder', 'url-encoder-decoder', 'html-formatter'],
     sections: [
       {
@@ -1325,6 +1665,21 @@ export const ARTICLES: ArticleDef[] = [
         paragraphs: [
           'RFC 8259 JSON forbids single-quoted keys, comments, and trailing commas—common copy-paste mistakes when moving objects from JavaScript source files into REST API payloads.',
         ],
+      },
+    ],
+    keyTakeaways: [
+      'Always encode strings to UTF-8 bytes before Base64 encoding to handle international scripts and emojis safely.',
+      'RFC 8259 JSON strictly requires double-quoted keys and forbids trailing commas or comments.',
+      'Percent-encode reserved URL characters inside query values so symbols like & and = never break routing.',
+    ],
+    faqs: [
+      {
+        question: 'Does Base64 encrypt sensitive API keys or passwords?',
+        answer: 'No. Base64 is strictly a reversible text encoding, not encryption—anyone can decode it instantaneously.',
+      },
+      {
+        question: 'Why does JSON.parse fail on objects copied from JS code?',
+        answer: 'JavaScript allows trailing commas, comments, and unquoted or single-quoted keys, whereas strict JSON rejects all three.',
       },
     ],
   },

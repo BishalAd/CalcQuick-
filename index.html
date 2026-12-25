@@ -3,18 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CalcQuick — Online Scientific Calculator &amp; Free Digital Utilities</title>
+    <title>CalcQuick — Free Online Calculators &amp; Browser Utilities</title>
     <meta
       name="description"
-      content="Solve complex math with CalcQuick's full-featured scientific calculator, plus free financial, health, PDF, image, and developer tools processed locally in your browser."
+      content="Free online scientific, mortgage, auto loan, retirement, BMI, body fat, and fraction calculators, plus local browser PDF, image, and developer tools."
     />
     <meta name="keywords" content="scientific calculator, online calculators, bmi calculator, body mass index calculator, mortgage calculator, percentage calculator, image size reducer, PDF merger, unit converter" />
     <meta name="author" content="Bishal Adhikari" />
     <meta name="application-name" content="CalcQuick" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="google-site-verification" content="z458uUV5mZmy6FIV2qdtSv65LjDW_h7iTvQTAkRStoo" />
-    <meta name="theme-color" content="#003366" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#4f46e5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#818cf8" />
     <link rel="canonical" href="https://calcquick.online/" />
+    <link rel="alternate" hreflang="en" href="https://calcquick.online/" />
+    <link rel="alternate" hreflang="x-default" href="https://calcquick.online/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -25,10 +28,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="CalcQuick" />
-    <meta property="og:title" content="CalcQuick — Online Scientific Calculator &amp; Free Digital Utilities" />
+    <meta property="og:title" content="CalcQuick — Free Online Calculators &amp; Browser Utilities" />
     <meta
       property="og:description"
-      content="Solve complex math with CalcQuick's full-featured scientific calculator, plus free financial, health, PDF, image, and developer tools processed locally in your browser."
+      content="Free online scientific, mortgage, auto loan, retirement, BMI, body fat, and fraction calculators, plus local browser PDF, image, and developer tools."
     />
     <meta property="og:url" content="https://calcquick.online/" />
     <meta property="og:image" content="https://calcquick.online/og-card.jpg" />
@@ -39,21 +42,21 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CalcQuick — Online Scientific Calculator &amp; Free Digital Utilities" />
+    <meta name="twitter:title" content="CalcQuick — Free Online Calculators &amp; Browser Utilities" />
     <meta
       name="twitter:description"
-      content="Free online scientific calculator, equation solver, financial calculators, and browser-based file utilities."
+      content="Free online scientific, mortgage, auto loan, retirement, BMI, body fat, and fraction calculators, plus local browser PDF, image, and developer tools."
     />
     <meta name="twitter:image" content="https://calcquick.online/og-card.jpg" />
     <meta name="twitter:image:alt" content="CalcQuick online scientific calculator and free digital utilities" />
 
-    <!-- Google Tag Manager & gtag dataLayer -->
+    <!-- Google Tag Manager (single container GTM-KW8H52CT for optimal Core Web Vitals worldwide) -->
     <script>
       window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
     </script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NL6TN762"></script>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KW8H52CT"></script>
 
     <!-- Google AdSense -->
@@ -86,6 +89,67 @@
       })();
     </script>
 
+    <!-- Critical styles for styled pre-rendered shell (prevents unstyled text flash before hydration) -->
+    <style>
+      .cq-ssr{min-height:100vh;display:flex;flex-direction:column;font-family:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.6}
+      html.dark .cq-ssr{background:#090D16;color:#e2e8f0}
+      .cq-ssr *{box-sizing:border-box}
+      .cq-ssr a{color:#003366;text-decoration:none}
+      .cq-ssr a:hover{text-decoration:underline}
+      html.dark .cq-ssr a{color:#34d399}
+      .cq-ssr-header{position:sticky;top:0;z-index:40;height:60px;background:#003366;border-bottom:1px solid #002244;color:#fff}
+      html.dark .cq-ssr-header{background:#0B1324;border-bottom-color:#1e293b}
+      .cq-ssr-header-in{max-width:80rem;height:100%;margin:0 auto;padding:0 1rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+      @media(min-width:640px){.cq-ssr-header-in{padding:0 1.5rem}}
+      @media(min-width:1024px){.cq-ssr-header-in{padding:0 2rem}}
+      .cq-ssr-brand{display:inline-flex;align-items:center;gap:.5rem;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;color:#fff !important;text-decoration:none !important;white-space:nowrap}
+      .cq-ssr-badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#6ee7b7;font-size:.9rem;font-weight:700}
+      .cq-ssr-nav{display:none;align-items:center;gap:1.75rem}
+      @media(min-width:1024px){.cq-ssr-nav{display:flex}}
+      .cq-ssr-nav a{color:#e2e8f0 !important;font-size:.875rem;font-weight:500;padding:.25rem 0;border-bottom:2px solid transparent;white-space:nowrap;text-decoration:none !important}
+      .cq-ssr-nav a:hover{color:#fff !important;border-bottom-color:rgba(148,163,184,.6)}
+      .cq-ssr-nav a[aria-current="page"]{color:#fff !important;border-bottom-color:#34d399}
+      .cq-ssr-spacer{display:none;width:36px;height:36px;flex-shrink:0}
+      @media(min-width:1024px){.cq-ssr-spacer{display:block}}
+      .cq-ssr-main{flex:1;width:100%;max-width:68rem;margin:0 auto;padding:1.75rem 1rem 3rem}
+      @media(min-width:640px){.cq-ssr-main{padding:2.25rem 1.5rem 3.5rem}}
+      @media(min-width:1024px){.cq-ssr-main{padding:2.5rem 2rem 4rem}}
+      .cq-ssr-crumb{font-size:.8125rem;color:#64748b;margin-bottom:.75rem;display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+      html.dark .cq-ssr-crumb{color:#94a3b8}
+      .cq-ssr-main h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:clamp(1.65rem,3vw,2.25rem);font-weight:800;letter-spacing:-.025em;line-height:1.2;color:#0f172a;margin:0 0 .75rem}
+      html.dark .cq-ssr-main h1{color:#f8fafc}
+      .cq-ssr-lead{font-size:1.0625rem;color:#475569;margin:0 0 .75rem;max-width:52rem}
+      html.dark .cq-ssr-lead{color:#cbd5e1}
+      .cq-ssr-meta{font-size:.8125rem;color:#64748b;margin:0 0 1.5rem;padding-bottom:1rem;border-bottom:1px solid #e2e8f0}
+      html.dark .cq-ssr-meta{color:#94a3b8;border-bottom-color:#1e293b}
+      .cq-ssr-main section,.cq-ssr-main aside{background:#fff;border:1px solid #e2e8f0;border-radius:.875rem;padding:1.25rem 1.375rem;margin:1rem 0}
+      html.dark .cq-ssr-main section,html.dark .cq-ssr-main aside{background:#0f172a;border-color:#1e293b}
+      .cq-ssr-main h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:1.125rem;font-weight:700;color:#0f172a;margin:0 0 .6rem;letter-spacing:-.01em}
+      html.dark .cq-ssr-main h2{color:#f1f5f9}
+      .cq-ssr-main h3{font-size:.95rem;font-weight:700;color:#0f172a;margin:.9rem 0 .25rem}
+      html.dark .cq-ssr-main h3{color:#e2e8f0}
+      .cq-ssr-main p{margin:.4rem 0;color:#334155;font-size:.9375rem}
+      html.dark .cq-ssr-main p{color:#cbd5e1}
+      .cq-ssr-main ul,.cq-ssr-main ol{margin:.4rem 0;padding-left:1.25rem;color:#334155;font-size:.9375rem}
+      html.dark .cq-ssr-main ul,html.dark .cq-ssr-main ol{color:#cbd5e1}
+      .cq-ssr-main li{margin:.28rem 0}
+      .cq-ssr-main code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.875rem;background:#f1f5f9;color:#0f172a;padding:.2rem .45rem;border-radius:.375rem;display:inline-block}
+      html.dark .cq-ssr-main code{background:#1e293b;color:#f1f5f9}
+      .cq-ssr-table-wrap{overflow-x:auto;margin:.6rem 0}
+      .cq-ssr-main table{width:100%;border-collapse:collapse;font-size:.875rem;text-align:left}
+      .cq-ssr-main th,.cq-ssr-main td{padding:.55rem .75rem;border:1px solid #e2e8f0}
+      html.dark .cq-ssr-main th,html.dark .cq-ssr-main td{border-color:#1e293b}
+      .cq-ssr-main th{background:#f1f5f9;font-weight:600;color:#0f172a}
+      html.dark .cq-ssr-main th{background:#1e293b;color:#f8fafc}
+      .cq-ssr-grid{list-style:none !important;padding:0 !important;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.5rem}
+      .cq-ssr-grid li{margin:0 !important}
+      .cq-ssr-grid a{display:block;padding:.55rem .75rem;border:1px solid #e2e8f0;border-radius:.5rem;background:#f8fafc;font-weight:500;font-size:.875rem}
+      html.dark .cq-ssr-grid a{background:#090D16;border-color:#1e293b;color:#e2e8f0}
+      .cq-ssr-footer{border-top:1px solid #e2e8f0;background:#fff;padding:1.25rem 1rem;font-size:.8125rem;color:#64748b;text-align:center}
+      html.dark .cq-ssr-footer{border-top-color:#1e293b;background:#0B1324;color:#94a3b8}
+      .cq-ssr-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-bottom:.4rem}
+    </style>
+
     <!-- Base Schema.org Structured Data -->
     <script type="application/ld+json">
       {
@@ -93,14 +157,33 @@
         "@graph": [
           {
             "@type": "Organization",
+            "@id": "https://calcquick.online/#organization",
             "name": "CalcQuick",
             "url": "https://calcquick.online",
-            "description": "Free, privacy-first online calculators and browser-based digital utilities."
+            "description": "Free, privacy-first online calculators and browser-based digital utilities for users worldwide.",
+            "founder": { "@id": "https://calcquick.online/about#author" },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "email": "contact@calcquick.online",
+              "url": "https://calcquick.online/contact"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://calcquick.online/about#author",
+            "name": "Bishal Adhikari",
+            "jobTitle": "Founder & Maintainer",
+            "url": "https://calcquick.online/about",
+            "worksFor": { "@id": "https://calcquick.online/#organization" }
           },
           {
             "@type": "WebSite",
+            "@id": "https://calcquick.online/#website",
             "name": "CalcQuick",
-            "url": "https://calcquick.online"
+            "url": "https://calcquick.online",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://calcquick.online/#organization" }
           }
         ]
       }
@@ -108,10 +191,9 @@
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-[#090D16] dark:text-slate-100 antialiased selection:bg-blue-600/20 selection:text-blue-700 dark:selection:text-blue-300">
     <noscript>
-      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NL6TN762" height="0" width="0" style="display:none;visibility:hidden"></iframe>
       <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KW8H52CT" height="0" width="0" style="display:none;visibility:hidden"></iframe>
     </noscript>
-    <div id="root"></div>
+    <div id="root"></div><!--cq-root-end-->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

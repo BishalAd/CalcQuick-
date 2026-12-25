@@ -68,6 +68,17 @@ export function applyPageMeta(meta: PageSeoMeta) {
   }
   canonical.setAttribute('href', canonicalUrl);
 
+  for (const lang of ['en', 'x-default'] as const) {
+    let alt = document.head.querySelector(`link[rel="alternate"][hreflang="${lang}"]`) as HTMLLinkElement | null;
+    if (!alt) {
+      alt = document.createElement('link');
+      alt.setAttribute('rel', 'alternate');
+      alt.setAttribute('hreflang', lang);
+      document.head.appendChild(alt);
+    }
+    alt.setAttribute('href', canonicalUrl);
+  }
+
   // Dynamic Route JSON-LD
   const existingRouteLd = document.head.querySelector('script[data-calcquick-ld="route"]');
   if (existingRouteLd) existingRouteLd.remove();

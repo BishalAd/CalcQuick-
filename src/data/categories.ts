@@ -8,6 +8,7 @@ export interface CategoryDef {
   explanation: string;
   seoTitle: string;
   seoDescription: string;
+  ogImage: string;
   relatedCategories: string[];
 }
 
@@ -21,9 +22,10 @@ export const CATEGORIES: CategoryDef[] = [
     intro: 'Evidence-based health and wellness calculators built on established clinical formulas.',
     explanation:
       'These calculators use peer-reviewed equations such as the Mifflin-St Jeor equation for resting metabolic rate and World Health Organization BMI classifications. All health calculators provide educational estimates and do not replace guidance from a qualified healthcare professional.',
-    seoTitle: 'Health Calculators — BMI, BMR, TDEE, Calorie & Age | CalcQuick',
+    seoTitle: 'Health Calculators — BMI, BMR, TDEE & Calorie | CalcQuick',
     seoDescription:
       'Calculate BMI, BMR, daily calories (TDEE), water intake, exact age, and estimated due dates with transparent clinical formulas.',
+    ogImage: '/src/assets/images/og_health.jpg',
     relatedCategories: ['math-calculators', 'converters', 'productivity-tools'],
   },
   {
@@ -38,6 +40,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Financial Calculators — Mortgage & Loan Tools | CalcQuick',
     seoDescription:
       'Free financial calculators for fixed-rate mortgages, auto loans, loan EMIs, compound interest, credit card payoff, annuities, overtime, and tips.',
+    ogImage: '/src/assets/images/guide_financial_planning_1797459239589.jpg',
     relatedCategories: ['math-calculators', 'converters', 'productivity-tools'],
   },
   {
@@ -52,6 +55,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Math & Scientific Calculators — Algebra & Stats | CalcQuick',
     seoDescription:
       'Solve scientific expressions, quadratic equations, linear systems, derivatives, integrals, standard deviation, and fractions online with step clarity.',
+    ogImage: '/src/assets/images/guide_scientific_math_1797459237078.jpg',
     relatedCategories: ['financial-calculators', 'converters', 'developer-tools'],
   },
   {
@@ -66,6 +70,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Free Image Tools — BG Remover, Crop & Reducer | CalcQuick',
     seoDescription:
       'Remove photo backgrounds, watermark or blur images, reduce to exact KB limits, crop into circles/stars, and convert JPG, PNG, and WebP locally.',
+    ogImage: '/src/assets/images/guide_image_compression_1797459238667.jpg',
     relatedCategories: ['pdf-tools', 'video-tools', 'converters'],
   },
   {
@@ -80,6 +85,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Free PDF Tools — Sign, Merge, Watermark & Edit | CalcQuick',
     seoDescription:
       'Sign, merge, split, organize, watermark, extract, rotate, convert images to PDF, and scrub PDF metadata privately inside your browser tab.',
+    ogImage: '/src/assets/images/blog_pdf_esign_privacy_1797524504201.jpg',
     relatedCategories: ['image-tools', 'productivity-tools', 'text-tools'],
   },
   {
@@ -94,6 +100,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Audio Tools — WAV to MP3 & Compressor | CalcQuick',
     seoDescription:
       'Convert WAV to MP3, compress oversized MP3 and WAV file sizes, trim clips, and inspect sample rates locally in your browser with zero uploads.',
+    ogImage: '/src/assets/images/og_audio.jpg',
     relatedCategories: ['video-tools', 'image-tools', 'converters'],
   },
   {
@@ -108,6 +115,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Video Tools — MP4 to MP3 & Frame Capture | CalcQuick',
     seoDescription:
       'Extract MP3 or WAV audio from authorized local MP4, WebM, and MOV videos, inspect dimensions, and capture PNG frames privately in your browser.',
+    ogImage: '/src/assets/images/og_video.jpg',
     relatedCategories: ['audio-tools', 'image-tools', 'converters'],
   },
   {
@@ -122,6 +130,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Text Tools — Word & Character Counters | CalcQuick',
     seoDescription:
       'Count words, characters with and without spaces, sentences, paragraphs, keyword density, and estimated reading time live in your browser.',
+    ogImage: '/src/assets/images/og_text.jpg',
     relatedCategories: ['productivity-tools', 'developer-tools', 'generators'],
   },
   {
@@ -136,6 +145,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Developer Tools — Markdown, CSS, JSON & Base64 | CalcQuick',
     seoDescription:
       'Live Markdown editor, CSS gradient and glassmorphism generator, JSON formatter, Base64, URL, HTML preview, and UUID tools locally in your browser.',
+    ogImage: '/src/assets/images/blog_dev_markdown_css_1797524506611.jpg',
     relatedCategories: ['generators', 'text-tools', 'math-calculators'],
   },
   {
@@ -150,6 +160,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Productivity Tools — Pomodoro, Timer & Ruler | CalcQuick',
     seoDescription:
       'Boost daily focus with configurable Pomodoro timers, audio countdown alarms, lap-tracking stopwatches, and a PPI-calibrated cm/inch screen ruler.',
+    ogImage: '/src/assets/images/og_productivity.jpg',
     relatedCategories: ['text-tools', 'health-calculators', 'generators'],
   },
   {
@@ -164,6 +175,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Generators — QR Code, Password & Color Palette | CalcQuick',
     seoDescription:
       'Create downloadable SVG and PNG QR codes, CSPRNG high-entropy passwords, and WCAG-checked accessible color palettes locally in your browser.',
+    ogImage: '/src/assets/images/blog_qr_print_workflow.jpg',
     relatedCategories: ['developer-tools', 'image-tools', 'converters'],
   },
   {
@@ -178,6 +190,7 @@ export const CATEGORIES: CategoryDef[] = [
     seoTitle: 'Unit Converters — Length, Weight, Temp & Data | CalcQuick',
     seoDescription:
       'Convert length, weight, temperature, digital storage (KB vs KiB), area, volume, speed, and time units accurately with transparent SI conversion factors.',
+    ogImage: '/src/assets/images/og_converters.jpg',
     relatedCategories: ['math-calculators', 'developer-tools', 'health-calculators'],
   },
 ];

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ARTICLES, ArticleDef } from '../data/articles';
 import { TOOL_BY_ID } from '../data/toolsRegistry';
+import { CATEGORY_BY_ID } from '../data/categories';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { AdSlot } from '../components/AdSlot';
@@ -47,8 +48,9 @@ export function BlogIndexPage({ isGuides = false }: { isGuides?: boolean }) {
       title: isGuides
         ? 'Practical Guides & Tool Tutorials | CalcQuick'
         : 'CalcQuick Blog — Formulas, Performance & Digital Privacy',
-      description:
-        'Original, fact-checked guides on mathematics, mortgage amortization, nutrition formulas, image background removal, Markdown, and local PDF e-signing.',
+      description: isGuides
+        ? 'Step-by-step tutorials and formula walkthroughs for CalcQuick financial, health, math, image, PDF, audio, and developer utilities.'
+        : 'Original, fact-checked guides on mathematics, mortgage amortization, nutrition formulas, image compression, and browser-local PDF security.',
       canonicalPath: isGuides ? '/guides' : '/blog',
       breadcrumbs: [
         { name: 'Home', path: '/' },
@@ -279,7 +281,10 @@ export function ArticleDetailPage({ article }: { article: ArticleDef }) {
         description: article.seoDescription ?? article.summary,
         datePublished: article.publishedDate,
         dateModified: article.updatedDate,
-        author: { '@type': 'Person', name: article.author, url: 'https://calcquick.online/about' },
+        inLanguage: 'en',
+        mainEntityOfPage: { '@type': 'WebPage', '@id': `https://calcquick.online${article.path}` },
+        author: { '@type': 'Person', '@id': 'https://calcquick.online/about#author', name: article.author, url: 'https://calcquick.online/about' },
+        publisher: { '@type': 'Organization', '@id': 'https://calcquick.online/#organization', name: 'CalcQuick', url: 'https://calcquick.online' },
         ...(article.keywords ? { keywords: article.keywords.join(', ') } : {}),
       },
     ];
@@ -293,12 +298,17 @@ export function ArticleDetailPage({ article }: { article: ArticleDef }) {
         })),
       });
     }
+    const fallbackCategory = article.relatedToolIds
+      .map((id) => TOOL_BY_ID[id])
+      .filter(Boolean)
+      .map((t) => CATEGORY_BY_ID[t.categoryId])
+      .find((c) => c?.ogImage);
     applyPageMeta({
       title: article.seoTitle ?? `${article.title} | CalcQuick`,
       description: article.seoDescription ?? article.summary,
       canonicalPath: article.path,
       ogType: 'article',
-      ogImage: article.image,
+      ogImage: article.image ?? fallbackCategory?.ogImage,
       keywords: article.keywords,
       breadcrumbs: [
         { name: 'Home', path: '/' },
@@ -429,6 +439,68 @@ export function ArticleDetailPage({ article }: { article: ArticleDef }) {
         ))}
       </div>
 
+      {article.tables && article.tables.length > 0 && (
+        <div className="space-y-6">
+          {article.tables.map((tbl) => (
+            <section key={tbl.caption} className="space-y-2.5">
+              <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+                {tbl.caption}
+              </h2>
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <table className="min-w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200">
+                    <tr>
+                      {tbl.headers.map((h) => (
+                        <th key={h} scope="col" className="px-3.5 py-2.5 font-semibold whitespace-nowrap">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                    {tbl.rows.map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`px-3.5 py-2.5 align-top ${cIdx === 0 ? 'font-medium text-slate-900 dark:text-white whitespace-nowrap' : ''}`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {article.sources && article.sources.length > 0 && (
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-5 space-y-3">
+          <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+            Sources &amp; Primary References
+          </h2>
+          <ol className="list-decimal list-inside space-y-2 text-sm text-slate-700 dark:text-slate-300">
+            {article.sources.map((src) => (
+              <li key={src.url} className="leading-relaxed">
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#003366] dark:text-indigo-400 hover:underline"
+                >
+                  {src.label}
+                </a>
+                <span className="text-slate-600 dark:text-slate-400"> — {src.citation}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {article.faqs && article.faqs.length > 0 && (
         <section className="pt-4 space-y-4">
           <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white flex items-center gap-2">
@@ -438,6 +510,42 @@ export function ArticleDetailPage({ article }: { article: ArticleDef }) {
           <FaqAccordion items={article.faqs} />
         </section>
       )}
+
+      <section
+        aria-label="About the author"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 p-5 flex flex-col sm:flex-row items-start gap-4"
+      >
+        <div
+          aria-hidden="true"
+          className="w-11 h-11 rounded-full bg-[#003366] dark:bg-indigo-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0"
+        >
+          BA
+        </div>
+        <div className="space-y-1.5 text-sm">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <Link href="/about" className="font-display font-bold text-slate-950 dark:text-white hover:underline">
+              {article.author}
+            </Link>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Founder &amp; Maintainer, CalcQuick
+            </span>
+          </div>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Maintains CalcQuick’s browser-local calculators, digital utilities, and formula reference guides for readers across the United States, Canada, India, and worldwide. Numerical examples are checked against CalcQuick’s automated unit tests.
+          </p>
+          <div className="pt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-[#003366] dark:text-emerald-400">
+            <Link href="/about" className="hover:underline">About CalcQuick</Link>
+            <Link href="/methodology" className="hover:underline">Methodology</Link>
+            <Link href="/editorial-policy" className="hover:underline">Editorial Policy</Link>
+            <Link
+              href={`/contact?topic=${encodeURIComponent('Bug or Calculation Correction')}&tool=${encodeURIComponent(article.title)}`}
+              className="hover:underline"
+            >
+              Report a correction
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <AdSlot placement="bottom-article" />
 

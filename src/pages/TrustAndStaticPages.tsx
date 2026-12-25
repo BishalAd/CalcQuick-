@@ -21,25 +21,39 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
     path: '/about',
     title: 'About CalcQuick',
     seoTitle: 'About CalcQuick — Mission, Architecture & Privacy',
-    seoDescription: 'Learn why CalcQuick builds fast, privacy-respecting online calculators and browser-based file utilities.',
+    seoDescription: 'Learn how CalcQuick builds free, privacy-first online calculators and browser-local PDF, image, audio, and developer utilities with zero uploads.',
     sections: [
       {
-        heading: 'Our Purpose',
+        heading: 'What CalcQuick Is',
         body: [
-          'CalcQuick (calcquick.online) is an independent online platform providing fast, transparent calculators and everyday digital utilities.',
-          'Many legacy calculator and file conversion sites bury simple inputs behind popups, multi-second server queues, or misleading download buttons. CalcQuick puts functional tools first and processes files locally in your browser whenever technically possible.',
+          `CalcQuick (calcquick.online) is an independent web platform providing ${TOOLS_REGISTRY.length} free calculators and browser-local digital utilities alongside ${ARTICLES.length} reference guides across ${CATEGORIES.length} categories, with no account sign-up required.`,
+          'Many legacy calculator and file utility sites bury simple inputs behind popups, server queues, or misleading download buttons. CalcQuick puts working controls first with transparent formulas and plain-language explanations.',
         ],
       },
       {
-        heading: 'Engineering Principles',
+        heading: 'Browser-Local Privacy Architecture',
         body: [
-          'Every calculator runs deterministic logic tested with automated unit assertions. Each tool page documents its underlying formula, worked examples, and real-world limitations so users know exactly how results are produced.',
+          'Image compression, background removal, PDF signing/merging/splitting, audio trimming/conversion, video frame extraction, and developer text tools execute locally inside your browser tab using standard web APIs (Canvas, Web Audio, Web Crypto) and client-side libraries. Uploaded files are not sent to CalcQuick servers.',
         ],
       },
       {
-        heading: 'Founder & Author',
+        heading: 'Methodology & Verification',
         body: [
-          'CalcQuick is founded, developed, and maintained by Bishal Adhikari. Articles, tool explanations, and formula documentation are reviewed for clarity and verified against published mathematical, financial, and clinical standards.',
+          'Core math, finance, health, and conversion equations live in decoupled TypeScript modules verified with automated unit tests. Tool pages link to published public standards, display a last-verified date, and include a direct error-reporting link.',
+          'For full details on how formulas are selected and corrected, see our Methodology, Editorial Policy, and Corrections Policy pages.',
+        ],
+      },
+      {
+        heading: 'Founder & Maintainer',
+        body: [
+          'CalcQuick is founded, developed, and maintained by Bishal Adhikari for readers across the United States, Canada, India, and worldwide.',
+          'Every calculator, browser-local file utility, and editorial formula guide is authored and maintained with a focus on speed, transparent equations, mobile usability, and automated accuracy checks—without paywalls or unnecessary file uploads.',
+        ],
+      },
+      {
+        heading: 'Contact & Error Reporting',
+        body: [
+          'Found a calculation discrepancy, broken link, or accessibility issue? Use the "Report an error" link on any tool page or reach out via the Contact page (contact@calcquick.online).',
         ],
       },
     ],
@@ -113,7 +127,7 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
     path: '/corrections-policy',
     title: 'Corrections Policy',
     seoTitle: 'Corrections Policy | CalcQuick',
-    seoDescription: 'How CalcQuick handles error reports, formula updates, and transparent editorial corrections.',
+    seoDescription: 'Read how CalcQuick receives error reports, reproduces calculation edge cases in unit tests, updates formulas, and publishes transparent corrections.',
     sections: [
       {
         heading: 'Reporting and Resolving Errors',
@@ -145,7 +159,7 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
       {
         heading: 'Cookies & Google Analytics / Tag Manager',
         body: [
-          'CalcQuick uses Google Tag Manager (GTM-NL6TN762 and GTM-KW8H52CT) and Google Analytics measurement tags to understand aggregate page traffic, popular calculators, and site performance.',
+          'CalcQuick uses Google Tag Manager (GTM-KW8H52CT) and Google Analytics measurement tags to understand aggregate page traffic, popular calculators, and site performance across global regions.',
           'These services may set first-party cookies or pseudonymous identifiers in your browser. You can disable cookies in your browser settings or opt out via the Google Analytics Opt-out Browser Add-on.',
         ],
       },
@@ -162,8 +176,8 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
   '/terms-of-use': {
     path: '/terms-of-use',
     title: 'Terms of Use',
-    seoTitle: 'Terms of Use | CalcQuick',
-    seoDescription: 'Terms governing use of CalcQuick online calculators, file utilities, and educational guides.',
+    seoTitle: 'Terms of Use — CalcQuick Free Online Tools & Guides',
+    seoDescription: 'Read the terms of use governing access to CalcQuick free online calculators, browser-local file utilities, and educational formula guides.',
     sections: [
       {
         heading: 'Permitted Lawful Use',
@@ -183,7 +197,7 @@ const STATIC_PAGES: Record<string, StaticContentConfig> = {
     path: '/disclaimer',
     title: 'Disclaimer',
     seoTitle: 'Medical, Financial & Accuracy Disclaimer | CalcQuick',
-    seoDescription: 'Important disclaimers regarding estimates produced by CalcQuick health, financial, and scientific calculators.',
+    seoDescription: 'Important disclaimers explaining that CalcQuick health, financial, and scientific calculators provide educational estimates, not licensed advice.',
     sections: [
       {
         heading: 'Educational Estimates Only',
@@ -246,7 +260,7 @@ export function ContactPage() {
   useEffect(() => {
     applyPageMeta({
       title: 'Contact CalcQuick — Feedback & Corrections',
-      description: 'Reach the CalcQuick team to report a calculation edge case, request a utility, or ask an editorial question.',
+      description: 'Reach CalcQuick to report a calculation edge case, suggest a new online utility, request a correction, or ask an editorial question.',
       canonicalPath: '/contact',
       breadcrumbs: [{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }],
     });
@@ -332,7 +346,7 @@ export function HtmlSitemapPage() {
   useEffect(() => {
     applyPageMeta({
       title: 'HTML Sitemap — All Tools, Categories & Guides | CalcQuick',
-      description: 'Complete crawlable directory of every calculator, utility category, editorial guide, and policy page on CalcQuick.',
+      description: 'Browse the complete crawlable directory of every calculator, utility category, editorial guide, and policy page available on CalcQuick.',
       canonicalPath: '/sitemap',
       breadcrumbs: [{ name: 'Home', path: '/' }, { name: 'HTML Sitemap', path: '/sitemap' }],
     });

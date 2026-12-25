@@ -222,8 +222,8 @@ export const TOOL_DEEP_REFERENCE_BY_ID: Record<string, ToolDeepReference> = {
     ],
   },
   'image-size-reducer': {
-    equation: 'Target Bytes = Target KB × 1,024   (Binary Search Quality q ∈ [0.08, 0.96] + Auto Scaling)',
-    equationNote: 'CalcQuick runs multi-pass quality and dimension optimization locally until file size meets your exact KB cap.',
+    equation: 'Target Bytes = Target KB × 1,024   (Binary Search q ∈ [0.08, 0.96], 0.12 fallback)',
+    equationNote: 'Runs 7 quality iterations per pass across up to 6 resolution-scaling steps (0.72× width down to 64 px minimum) until bytes fit your KB cap.',
     table: {
       caption: 'Typical Portal Upload File Size Limits',
       headers: ['Portal / Application Type', 'Common Limit', 'Recommended Output'],
@@ -330,6 +330,24 @@ export const TOOL_DEEP_REFERENCE_BY_ID: Record<string, ToolDeepReference> = {
       'Use multi-layered soft shadows with slight negative spread and dark slate RGBA values rather than harsh pure-black opacity for crisp UI elevation.',
     ],
   },
+  'date-calculator': {
+    equation: 'Elapsed Days = (End UTC Timestamp − Start UTC Timestamp) ÷ 86,400,000',
+    equationNote: 'Computing differences in UTC avoids 1-hour Daylight Saving Time shifts that can otherwise skew whole-day counts.',
+    table: {
+      caption: 'Common Calendar Time-Span Reference Constants',
+      headers: ['Period', 'Exact or Average Duration', 'Calendar Notes'],
+      rows: [
+        ['1 Standard Year', '365 days (52 weeks + 1 day)', 'Divides into 12 calendar months'],
+        ['1 Leap Year', '366 days (52 weeks + 2 days)', 'Feb 29 added when year ÷ 4 (century rules apply)'],
+        ['Average Month', '30.4369 days (365.2425 ÷ 12)', 'Gregorian 400-year mean cycle'],
+        ['1 Business Week', '5 weekdays (Mon–Fri)', 'Excludes Saturday & Sunday weekend days'],
+      ],
+    },
+    inDepthParagraphs: [
+      'Gregorian leap years occur in years divisible by 4, except century years not divisible by 400 (so 2000 was a leap year, while 1900 and 2100 are not).',
+      'Always compare date spans in UTC midnight coordinates when counting deadlines, project days, or contract terms across Daylight Saving Time transitions.',
+    ],
+  },
 };
 
 export const CATEGORY_REFERENCE_BY_ID: Record<string, ReferenceTableSpec> = {
@@ -412,6 +430,46 @@ export const CATEGORY_REFERENCE_BY_ID: Record<string, ReferenceTableSpec> = {
       ['1 Megabyte (MB)', '1,000,000 B (10⁶)', '1 Mebibyte (MiB)', '1,048,576 B (2²⁰)'],
       ['1 Gigabyte (GB)', '1,000,000,000 B (10⁹)', '1 Gibibyte (GiB)', '1,073,741,824 B (2³⁰)'],
       ['1 Terabyte (TB)', '10¹² B', '1 Tebibyte (TiB)', '2⁴⁰ B (~1.0995 × 10¹² B)'],
+    ],
+  },
+  'text-tools': {
+    caption: 'Common Text, SEO & Social Character / Word Length Benchmarks',
+    headers: ['Content Format', 'Recommended Length', 'Practical Note'],
+    rows: [
+      ['SEO Title Tag', '50 – 60 characters', 'Prevents mid-word truncation in search snippets'],
+      ['Meta Description', '140 – 155 characters', 'Fits cleanly on desktop and most mobile cards'],
+      ['Standard Reading Pace', '200 – 250 words / min', 'Used to estimate article reading time'],
+      ['Standard Speaking Pace', '130 – 150 words / min', 'Baseline for presentations and video scripts'],
+    ],
+  },
+  'productivity-tools': {
+    caption: 'Common Focus Interval & Reference Calibration Standards',
+    headers: ['Workflow / Standard', 'Baseline Value', 'Recommended Usage'],
+    rows: [
+      ['Classic Pomodoro', '25 min focus / 5 min break', '4 cycles followed by a 15–30 min long break'],
+      ['Deep-Work Block', '50 min focus / 10 min break', 'Best for writing, coding, or analytical tasks'],
+      ['ISO/IEC 7810 ID-1 Card', '85.60 × 53.98 mm (3.370 × 2.125 in)', 'Standard bank card used to calibrate screen rulers'],
+      ['Standard CSS DPI', '96 px per inch', 'Nominal assumption; actual monitor PPI varies'],
+    ],
+  },
+  'developer-tools': {
+    caption: 'Common Web Encoding, Formatting & Identifier Specifications',
+    headers: ['Standard / Format', 'Key Rule or Overhead', 'Primary Developer Use Case'],
+    rows: [
+      ['JSON (RFC 8259)', 'Double-quoted keys, no trailing commas', 'REST APIs, config files & data exchange'],
+      ['Base64 (RFC 4648)', '+33% size overhead (4 chars per 3 bytes)', 'Binary-safe UTF-8 / data URI encoding'],
+      ['URL Percent-Encoding', 'Encodes reserved chars as %XX UTF-8 hex', 'Safe query strings & path segments'],
+      ['UUID v4 (RFC 4122)', '122 random bits (36-char hyphenated string)', 'Client-side database keys & request IDs'],
+    ],
+  },
+  'generators': {
+    caption: 'Password Entropy & Generator Security Benchmarks',
+    headers: ['Configuration', 'Approx. Pool Size', 'Entropy (Bits)', 'Typical Use Case'],
+    rows: [
+      ['12 chars, lower + digits', '36 chars', '~62 bits', 'Low-risk PINs or temporary codes'],
+      ['16 chars, mixed + digits + symbols', '94 chars', '~105 bits', 'Strong unique login credentials'],
+      ['20 chars, mixed + digits + symbols', '94 chars', '~131 bits', 'High-value accounts & password vaults'],
+      ['QR Error Correction (L / M / Q / H)', '7% / 15% / 25% / 30%', 'Recovery %', 'Choose M for digital screens, H for print'],
     ],
   },
 };

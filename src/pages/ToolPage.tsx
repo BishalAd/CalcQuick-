@@ -49,6 +49,7 @@ export function ToolPage({ tool }: { tool: ToolDef }) {
       title: tool.seoTitle,
       description: tool.seoDescription,
       canonicalPath: tool.path,
+      ogImage: category?.ogImage,
       keywords: tool.keywords,
       breadcrumbs: [
         { name: 'Home', path: '/' },

@@ -30,6 +30,42 @@ export function escapeAttr(str: string): string {
   return escapeHtml(str);
 }
 
+const SSR_NAV_LINKS = [
+  { label: 'Calculators', href: '/calculators' },
+  { label: 'Image & PDF', href: '/tools/image-tools' },
+  { label: 'Dev & Text', href: '/tools/developer-tools' },
+  { label: 'Converters', href: '/tools/converters' },
+  { label: 'Guides', href: '/guides' },
+];
+
+function isSsrNavActive(routePath: string, href: string): boolean {
+  if (href === '/calculators') return routePath === '/calculators' || routePath.startsWith('/calculators/');
+  if (href === '/guides') return routePath === '/guides' || routePath === '/blog' || routePath.startsWith('/blog/');
+  if (href === '/tools/image-tools') {
+    return routePath === '/tools' || routePath.startsWith('/tools/image-') || routePath.startsWith('/tools/pdf-') || routePath.startsWith('/tools/audio-') || routePath.startsWith('/tools/video-');
+  }
+  if (href === '/tools/developer-tools') {
+    return routePath.startsWith('/tools/developer-') || routePath.startsWith('/tools/text-');
+  }
+  if (href === '/tools/converters') {
+    return routePath.startsWith('/tools/converters') || routePath.startsWith('/tools/generators') || routePath.startsWith('/tools/productivity-');
+  }
+  return routePath === href;
+}
+
+function wrapSsrShell(routePath: string, mainInnerHtml: string): string {
+  const navHtml = SSR_NAV_LINKS.map((item) => {
+    const active = isSsrNavActive(routePath, item.href);
+    return `<a href="${escapeAttr(item.href)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
+  }).join('');
+
+  return `<div class="cq-ssr">
+  <header class="cq-ssr-header"><div class="cq-ssr-header-in"><a href="/" class="cq-ssr-brand"><span class="cq-ssr-badge" aria-hidden="true">∑</span><span>CalcQuick</span></a><nav aria-label="Primary" class="cq-ssr-nav">${navHtml}</nav><span class="cq-ssr-spacer" aria-hidden="true"></span></div></header>
+  <main class="cq-ssr-main">${mainInnerHtml}</main>
+  <footer class="cq-ssr-footer"><nav aria-label="Footer"><a href="/about">About</a><a href="/methodology">Methodology</a><a href="/editorial-policy">Editorial Policy</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-use">Terms</a><a href="/contact">Contact</a><a href="/sitemap">Sitemap</a></nav><div>CalcQuick — Free online calculators &amp; browser-local digital utilities.</div></footer>
+</div>`;
+}
+
 const HOME_FAQS_TEXT = [
   {
     q: 'Are CalcQuick calculators and file utilities completely free to use?',
@@ -70,9 +106,10 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
       description: tool.seoDescription,
       inLanguage: 'en',
       dateModified: LAST_VERIFIED_ISO,
-      author: { '@type': 'Person', name: 'Bishal Adhikari', url: `${SITE_ORIGIN}/about` },
+      author: { '@type': 'Person', '@id': `${SITE_ORIGIN}/about#author`, name: 'Bishal Adhikari', url: `${SITE_ORIGIN}/about` },
+      publisher: { '@type': 'Organization', '@id': `${SITE_ORIGIN}/#organization`, name: 'CalcQuick', url: SITE_ORIGIN },
       isPartOf: { '@type': 'WebSite', name: 'CalcQuick', url: SITE_ORIGIN },
-      primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/og-card.jpg` },
+      primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}${category?.ogImage || '/og-card.jpg'}` },
     },
     {
       '@type': 'BreadcrumbList',
@@ -136,7 +173,18 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
   const deepRef = getDeepReferenceForTool(tool.id, tool.categoryId);
   const sources = getOfficialSourcesForTool(tool.id, tool.categoryId);
   const formulaHtml = deepRef?.equation
-    ? `<section><h2>Standard Formula</h2><p><code>${escapeHtml(deepRef.equation)}</code></p></section>`
+    ? `<section><h2>Standard Formula</h2><p><code>${escapeHtml(deepRef.equation)}</code></p>${
+        deepRef.equationNote ? `<p>${escapeHtml(deepRef.equationNote)}</p>` : ''
+      }</section>`
+    : '';
+  const refTableHtml = deepRef?.table
+    ? `<section><h2>${escapeHtml(deepRef.table.caption)}</h2><div class="cq-ssr-table-wrap"><table><thead><tr>${deepRef.table.headers
+        .map((h) => `<th>${escapeHtml(h)}</th>`)
+        .join('')}</tr></thead><tbody>${deepRef.table.rows
+        .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table></div>${deepRef.inDepthParagraphs
+        .map((p) => `<p>${escapeHtml(p)}</p>`)
+        .join('')}</section>`
     : '';
   const sourcesHtml =
     sources.length > 0
@@ -146,17 +194,18 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
       : '';
   const reportHref = `/contact?topic=${encodeURIComponent('Bug or Calculation Correction')}&tool=${encodeURIComponent(tool.name)}`;
 
-  const fallbackHtml = `<main>
-  <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="${escapeAttr(sectionPath)}">${escapeHtml(sectionLabel)}</a>${
-    category && category.path !== tool.path
-      ? ` / <a href="${escapeAttr(category.path)}">${escapeHtml(category.name)}</a>`
-      : ''
-  } / <span>${escapeHtml(tool.name)}</span></nav>
+  const fallbackHtml = wrapSsrShell(
+    tool.path,
+    `<nav aria-label="Breadcrumb" class="cq-ssr-crumb"><a href="/">Home</a> / <a href="${escapeAttr(sectionPath)}">${escapeHtml(sectionLabel)}</a>${
+      category && category.path !== tool.path
+        ? ` / <a href="${escapeAttr(category.path)}">${escapeHtml(category.name)}</a>`
+        : ''
+    } / <span>${escapeHtml(tool.name)}</span></nav>
   <h1>${escapeHtml(tool.name)}</h1>
-  <p>${escapeHtml(tool.shortDesc)}</p>
-  <p>By <a href="/about">Bishal Adhikari</a> · Last verified: ${LAST_VERIFIED_ISO} · <a href="/methodology">Methodology</a> · <a href="${escapeAttr(reportHref)}">Report an error</a></p>
+  <p class="cq-ssr-lead">${escapeHtml(tool.shortDesc)}</p>
+  <p class="cq-ssr-meta">By <a href="/about">Bishal Adhikari</a> · Last verified: ${LAST_VERIFIED_ISO} · <a href="/methodology">Methodology</a> · <a href="${escapeAttr(reportHref)}">Report an error</a></p>
   ${formulaHtml}
-  ${sourcesHtml}
+  ${refTableHtml}
   <section><h2>What This Tool Does</h2><p>${escapeHtml(tool.editorial.whatItDoes)}</p></section>
   <section><h2>Who Needs It</h2><p>${escapeHtml(tool.editorial.whoNeedsIt)}</p></section>
   <section><h2>How to Use ${escapeHtml(tool.name)}</h2><ol>${tool.editorial.howToUse
@@ -166,6 +215,7 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
   <section><h2>Worked Example</h2><p>${escapeHtml(tool.editorial.workedExample)}</p></section>
   <section><h2>Common Mistakes to Avoid</h2><p>${escapeHtml(tool.editorial.commonMistakes)}</p></section>
   <section><h2>Known Limitations</h2><p>${escapeHtml(tool.editorial.limitations)}</p></section>
+  ${sourcesHtml}
   ${
     tool.editorial.faqs.length > 0
       ? `<section><h2>Frequently Asked Questions</h2>${tool.editorial.faqs
@@ -174,8 +224,8 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
       : ''
   }
   ${relatedGuideLinks ? `<section><h2>Related Guides &amp; Tutorials</h2><ul>${relatedGuideLinks}</ul></section>` : ''}
-  ${relatedLinks ? `<aside><h2>Related Tools</h2><ul>${relatedLinks}</ul></aside>` : ''}
-</main>`;
+  ${relatedLinks ? `<aside><h2>Related Tools</h2><ul class="cq-ssr-grid">${relatedLinks}</ul></aside>` : ''}`
+  );
 
   return {
     routePath: tool.path,
@@ -183,7 +233,7 @@ export function buildToolPayload(tool: ToolDef): RouteMetaPayload {
     description: tool.seoDescription,
     keywords: tool.keywords,
     ogType: 'website',
-    ogImage: '/og-card.jpg',
+    ogImage: category?.ogImage || '/og-card.jpg',
     jsonLdGraph,
     fallbackHtml,
   };
@@ -208,11 +258,43 @@ export function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
           .join('')}</section>`
       : '';
 
-  const fallbackHtml = `<main><article>
-  <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtml(article.title)}</span></nav>
+  const tablesHtml =
+    article.tables && article.tables.length > 0
+      ? article.tables
+          .map(
+            (tbl) =>
+              `<section><h2>${escapeHtml(tbl.caption)}</h2><table><thead><tr>${tbl.headers
+                .map((h) => `<th>${escapeHtml(h)}</th>`)
+                .join('')}</tr></thead><tbody>${tbl.rows
+                .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`)
+                .join('')}</tbody></table></section>`
+          )
+          .join('')
+      : '';
+
+  const sourcesHtml =
+    article.sources && article.sources.length > 0
+      ? `<section><h2>Sources &amp; Primary References</h2><ol>${article.sources
+          .map((s) => `<li><a href="${escapeAttr(s.url)}">${escapeHtml(s.label)}</a> — ${escapeHtml(s.citation)}</li>`)
+          .join('')}</ol></section>`
+      : '';
+
+  const fallbackCategoryImage = article.relatedToolIds
+    .map((id) => TOOL_BY_ID[id])
+    .filter(Boolean)
+    .map((t) => CATEGORY_BY_ID[t.categoryId]?.ogImage)
+    .find(Boolean);
+  const resolvedArticleImage = article.image || fallbackCategoryImage || '/og-card.jpg';
+
+  const authorBoxHtml = `<aside><h2>About the Author</h2><p><strong><a href="/about">Bishal Adhikari</a></strong> — Founder &amp; Maintainer of CalcQuick. Builds free, privacy-first online calculators and browser-local utilities for users in the United States, Canada, India, and worldwide. Formulas are verified against published standards and automated tests. <a href="/methodology">Methodology</a> · <a href="/editorial-policy">Editorial Policy</a> · <a href="/contact?topic=Bug%20or%20Calculation%20Correction">Report a correction</a></p></aside>`;
+
+  const fallbackHtml = wrapSsrShell(
+    article.path,
+    `<article>
+  <nav aria-label="Breadcrumb" class="cq-ssr-crumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtml(article.title)}</span></nav>
   <h1>${escapeHtml(article.title)}</h1>
-  <p>${escapeHtml(article.summary)}</p>
-  <p>By ${escapeHtml(article.author)} · Updated ${escapeHtml(article.updatedDate)}</p>
+  <p class="cq-ssr-lead">${escapeHtml(article.summary)}</p>
+  <p class="cq-ssr-meta">By <a href="/about">${escapeHtml(article.author)}</a> · Published ${escapeHtml(article.publishedDate)} · Updated ${escapeHtml(article.updatedDate)} · ${escapeHtml(article.readTime)}</p>
   ${takeawaysHtml}
   ${article.sections
     .map(
@@ -222,8 +304,11 @@ export function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
           .join('')}</section>`
     )
     .join('')}
+  ${tablesHtml}
+  ${sourcesHtml}
   ${faqHtml}
-  ${relatedLinks ? `<aside><h2>Try Related Tools</h2><ul>${relatedLinks}</ul></aside>` : ''}
+  ${authorBoxHtml}
+  ${relatedLinks ? `<aside><h2>Try Related Tools</h2><ul class="cq-ssr-grid">${relatedLinks}</ul></aside>` : ''}
   ${(() => {
     const moreGuides = ARTICLES.filter(
       (a) => a.slug !== article.slug && (a.category === article.category || a.relatedToolIds.some((id) => article.relatedToolIds.includes(id)))
@@ -233,7 +318,8 @@ export function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
       .join('');
     return moreGuides ? `<aside><h2>Related Guides</h2><ul>${moreGuides}</ul></aside>` : '';
   })()}
-</article></main>`;
+</article>`
+  );
 
   const graph: Record<string, unknown>[] = [
     {
@@ -250,8 +336,12 @@ export function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
       description: article.seoDescription || article.summary,
       datePublished: article.publishedDate,
       dateModified: article.updatedDate,
-      image: `${SITE_ORIGIN}${article.image || '/og-card.jpg'}`,
-      author: { '@type': 'Person', name: article.author, url: `${SITE_ORIGIN}/about` },
+      inLanguage: 'en',
+      mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_ORIGIN}${article.path}` },
+      image: `${SITE_ORIGIN}${resolvedArticleImage}`,
+      author: { '@type': 'Person', '@id': `${SITE_ORIGIN}/about#author`, name: article.author, url: `${SITE_ORIGIN}/about` },
+      publisher: { '@type': 'Organization', '@id': `${SITE_ORIGIN}/#organization`, name: 'CalcQuick', url: SITE_ORIGIN },
+      ...(article.keywords ? { keywords: article.keywords.join(', ') } : {}),
     },
   ];
 
@@ -276,7 +366,7 @@ export function buildArticlePayload(article: ArticleDef): RouteMetaPayload {
       ...article.relatedToolIds.map((id) => id.replace(/-/g, ' ')),
     ],
     ogType: 'article',
-    ogImage: article.image || '/og-card.jpg',
+    ogImage: resolvedArticleImage,
     jsonLdGraph: graph,
     fallbackHtml,
   };
@@ -329,13 +419,14 @@ function getStaticDirectoryConfigs(): Record<string, RouteMetaPayload> {
         })),
       },
     ],
-    fallbackHtml: `<main>
-  <h1>CalcQuick — Instant Answers. Everyday Tools.</h1>
-  <p>Fast calculators for math, finance, and health plus private browser tools for PDFs, images, audio, and code—with zero sign-up.</p>
-  <section><h2>Every Calculator &amp; Tool (${TOOLS_REGISTRY.length})</h2><ul>${toolLinksHtml}</ul></section>
+    fallbackHtml: wrapSsrShell(
+      '/',
+      `<h1>CalcQuick — Instant Answers. Everyday Tools.</h1>
+  <p class="cq-ssr-lead">Fast calculators for math, finance, and health plus private browser tools for PDFs, images, audio, and code—with zero sign-up.</p>
+  <section><h2>Every Calculator &amp; Tool (${TOOLS_REGISTRY.length})</h2><ul class="cq-ssr-grid">${toolLinksHtml}</ul></section>
   <section><h2>Formula Guides &amp; Documentation (${ARTICLES.length})</h2><ul>${guideLinksHtml}</ul></section>
-  <section><h2>Frequently Asked Questions</h2>${HOME_FAQS_TEXT.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>
-</main>`,
+  <section><h2>Frequently Asked Questions</h2>${HOME_FAQS_TEXT.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`
+    ),
   };
 
   const staticDefs: Array<{ path: string; title: string; desc: string; h1: string; body: string }> = [
@@ -344,106 +435,106 @@ function getStaticDirectoryConfigs(): Record<string, RouteMetaPayload> {
       title: 'Online Calculators — Math, Finance & Health | CalcQuick',
       desc: 'Explore free online calculators for scientific math, loans, mortgages, retirement, compound interest, BMI, body fat, BMR, and daily nutrition.',
       h1: 'Calculators',
-      body: `<p>Fast, accurate calculators across mathematics, personal finance, and evidence-based health.</p><ul>${TOOLS_REGISTRY.filter(
+      body: `<p class="cq-ssr-lead">Fast, accurate calculators across mathematics, personal finance, and evidence-based health—every formula documented and computed locally in your browser.</p><section><h2>All CalcQuick Calculators</h2><ul class="cq-ssr-grid">${TOOLS_REGISTRY.filter(
         (t) => t.section === 'calculators'
       )
         .map((t) => `<li><a href="${escapeAttr(t.path)}">${escapeHtml(t.name)}</a></li>`)
-        .join('')}</ul>`,
+        .join('')}</ul></section>`,
     },
     {
       path: '/tools',
-      title: 'Free Online Tools — Image, PDF, Audio, Video & Dev | CalcQuick',
+      title: 'Free Online Tools — PDF, Image, Audio & Dev | CalcQuick',
       desc: 'Explore browser-local image, PDF, audio, video, text, developer, productivity, generator, and unit conversion tools.',
       h1: 'Digital Utilities & Tools',
-      body: `<p>Client-side utilities for images, PDFs, audio, video, code formatting, generators, and unit conversions.</p><ul>${TOOLS_REGISTRY.filter(
+      body: `<p class="cq-ssr-lead">Client-side utilities for images, PDFs, audio, video, code formatting, generators, and unit conversions. Uploaded files stay inside your browser tab.</p><section><h2>All Digital Utilities</h2><ul class="cq-ssr-grid">${TOOLS_REGISTRY.filter(
         (t) => t.section === 'tools'
       )
         .map((t) => `<li><a href="${escapeAttr(t.path)}">${escapeHtml(t.name)}</a></li>`)
-        .join('')}</ul>`,
+        .join('')}</ul></section>`,
     },
     {
       path: '/blog',
       title: 'CalcQuick Blog — Formulas, Performance & Digital Privacy',
       desc: 'Original, fact-checked guides on mathematics, mortgage amortization, nutrition formulas, image compression, and browser-local PDF security.',
       h1: 'CalcQuick Editorial Blog',
-      body: `<p>Fact-checked explanations of mathematical formulas, financial mechanics, and browser-first file workflows.</p><ul>${guideLinksHtml}</ul>`,
+      body: `<p class="cq-ssr-lead">Fact-checked explanations of mathematical formulas, financial mechanics, and browser-first file workflows.</p><section><h2>All Articles &amp; Guides</h2><ul>${guideLinksHtml}</ul></section>`,
     },
     {
       path: '/guides',
       title: 'Practical Guides & Tool Tutorials | CalcQuick',
-      desc: 'Original, fact-checked guides on mathematics, mortgage amortization, nutrition formulas, image compression, and browser-local PDF security.',
+      desc: 'Step-by-step tutorials and formula walkthroughs for CalcQuick financial, health, math, image, PDF, audio, and developer utilities.',
       h1: 'Practical Guides',
-      body: `<p>Fact-checked explanations of mathematical formulas, financial mechanics, and browser-first file workflows.</p><ul>${guideLinksHtml}</ul>`,
+      body: `<p class="cq-ssr-lead">Step-by-step tutorials covering mathematical formulas, financial calculations, and browser-local file workflows.</p><section><h2>Browse Formula Guides</h2><ul>${guideLinksHtml}</ul></section>`,
     },
     {
       path: '/sitemap',
       title: 'HTML Sitemap — All Tools, Categories & Guides | CalcQuick',
-      desc: 'Complete crawlable directory of every calculator, utility category, editorial guide, and policy page on CalcQuick.',
+      desc: 'Browse the complete crawlable directory of every calculator, utility category, editorial guide, and policy page available on CalcQuick.',
       h1: 'CalcQuick Directory & HTML Sitemap',
-      body: `<ul>${toolLinksHtml}${guideLinksHtml}</ul>`,
+      body: `<section><h2>All Tools &amp; Calculators</h2><ul class="cq-ssr-grid">${toolLinksHtml}</ul></section><section><h2>All Guides &amp; Articles</h2><ul>${guideLinksHtml}</ul></section>`,
     },
     {
       path: '/about',
       title: 'About CalcQuick — Mission, Architecture & Privacy',
-      desc: 'Learn why CalcQuick builds fast, privacy-respecting online calculators and browser-based file utilities.',
+      desc: 'Learn how CalcQuick builds free, privacy-first online calculators and browser-local PDF, image, audio, and developer utilities with zero uploads.',
       h1: 'About CalcQuick',
-      body: '<p>CalcQuick (calcquick.online) is founded and developed by Bishal Adhikari to provide transparent online calculators and browser-local digital utilities with zero sign-up walls.</p>',
+      body: `<section><h2>What CalcQuick Is</h2><p>CalcQuick (calcquick.online) is an independent web platform providing ${TOOLS_REGISTRY.length} free calculators and browser-local digital utilities alongside ${ARTICLES.length} reference guides across ${CATEGORIES.length} categories, with no account sign-up required.</p></section><section><h2>Browser-Local Privacy Architecture</h2><p>Uploaded images, PDFs, audio, video, and developer text are processed inside your browser tab using standard web APIs and client-side libraries—never uploaded to CalcQuick servers.</p></section><section><h2>Methodology &amp; Verification</h2><p>Core calculation modules are decoupled into unit-tested TypeScript functions. Read our <a href="/methodology">Methodology</a>, <a href="/editorial-policy">Editorial Policy</a>, and <a href="/corrections-policy">Corrections Policy</a> to review how formulas and updates are handled.</p></section><section><h2>Founder &amp; Maintainer</h2><p>CalcQuick is founded, developed, and maintained by Bishal Adhikari for readers across the United States, Canada, India, and worldwide. Every calculator, browser-local utility, and editorial formula guide is authored and maintained with transparent equations and automated accuracy checks.</p></section><section><h2>Contact &amp; Error Reporting</h2><p>Spot a calculation edge case or broken page? Reach out through our <a href="/contact">Contact page</a> or email contact@calcquick.online.</p></section>`,
     },
     {
       path: '/methodology',
       title: 'Methodology — Formulas, Sources & Verification | CalcQuick',
       desc: 'How CalcQuick selects standard formulas, cites official public agencies, bounds edge cases, and verifies accuracy across automated tests.',
       h1: 'Calculation Methodology & Formula Verification',
-      body: '<p>CalcQuick implements published financial, clinical, and mathematical equations (CFPB, WHO, CDC, NIH, U.S. DOL, Mifflin-St Jeor, U.S. Navy), verified by automated TypeScript unit tests.</p>',
+      body: `<section><h2>Primary Formula &amp; Agency Standards</h2><p>Every financial, mathematical, conversion, and health calculator on CalcQuick implements transparent, published equations rather than opaque heuristics.</p><p>Mortgage, auto loan, and credit card equations use fixed-rate compounding and monthly reducing-balance amortization aligned with Consumer Financial Protection Bureau (CFPB) definitions. Overtime and salary conversions reflect U.S. Department of Labor Wage and Hour Division conventions.</p><p>Health and nutrition estimators implement World Health Organization (WHO) and CDC adult BMI cutoffs, Mifflin-St Jeor (1990) and revised Harris-Benedict resting metabolic rate equations, Hodgdon &amp; Beckett U.S. Navy body fat circumference equations, and ACOG pregnancy gestational dating conventions.</p></section><section><h2>Automated Verification &amp; Edge-Case Handling</h2><p>Core math and utility functions live in decoupled TypeScript modules verified by automated node:test unit assertions. Each worked example published on a tool page is checked directly against our live calculation code.</p><p>All calculators validate empty, zero, negative, non-finite, and extreme out-of-range inputs so division by zero, negative square roots, or runaway loops display helpful feedback instead of stale or NaN outputs.</p></section><section><h2>Rounding, Limitations &amp; Error Reporting</h2><p>Monetary results display rounded to two decimal places while amortization schedules track unrounded floating-point balances month-by-month until payoff. Health and financial outputs are educational estimates only—please consult qualified medical, legal, or financial professionals for personal decisions.</p><p>If you spot a discrepancy or edge case, use the Report an error link on any calculator page or review our <a href="/corrections-policy">Corrections Policy</a>.</p></section>`,
     },
     {
       path: '/how-we-build-our-tools',
       title: 'How We Build & Verify CalcQuick Tools | CalcQuick',
       desc: 'Our engineering process for designing, testing, and documenting online calculators and client-side file processors.',
       h1: 'How We Build Our Tools',
-      body: '<p>Every calculator runs decoupled, unit-tested TypeScript equations and browser-local Canvas/PDF/Web Audio processing.</p>',
+      body: `<section><h2>1. Pure Logic Decoupled from Interface</h2><p>All mathematical, financial, health, and conversion functions are written as pure TypeScript modules independent of UI components and verified against automated test suites.</p></section><section><h2>2. Local Browser File Processing</h2><p>Image compression, cropping, PDF merging/splitting, audio waveform trimming, and JSON formatting execute via native HTML5 Canvas, Web Audio API, and client-side libraries inside your browser tab without uploading user files.</p></section>`,
     },
     {
       path: '/editorial-policy',
       title: 'Editorial Policy — Standards & Fact-Checking | CalcQuick',
       desc: 'CalcQuick’s standards for original, fact-checked guides, formula citations, and transparent health and financial disclosures.',
       h1: 'Editorial Policy',
-      body: '<p>Every guide and tool explanation is original, transparent, and backed by published mathematical or clinical formulas.</p>',
+      body: `<section><h2>Originality and Fact-Checking</h2><p>Every guide and tool explanation on CalcQuick is written to solve real user questions clearly without filler content or fabricated statistics.</p><p>Health and financial tools rely on established clinical or mathematical standards (such as Mifflin-St Jeor, WHO BMI classifications, and fixed-rate amortization equations) and explicitly state that outputs are estimates rather than professional advice.</p></section>`,
     },
     {
       path: '/corrections-policy',
       title: 'Corrections Policy | CalcQuick',
-      desc: 'How CalcQuick handles error reports, formula updates, and transparent editorial corrections.',
+      desc: 'Read how CalcQuick receives error reports, reproduces calculation edge cases in unit tests, updates formulas, and publishes transparent corrections.',
       h1: 'Corrections Policy',
-      body: '<p>Reported calculation edge cases or editorial errors are reproduced in unit tests and corrected promptly.</p>',
+      body: `<section><h2>Reporting and Resolving Errors</h2><p>Accuracy is central to an engineering and calculator platform. When a calculation edge case, unit definition ambiguity, or editorial error is identified, we reproduce it in automated tests, update the logic or copy, and update the page modification date.</p><p>To submit a reproduction case, visit our <a href="/contact">Contact page</a> or email contact@calcquick.online.</p></section>`,
     },
     {
       path: '/privacy-policy',
       title: 'Privacy Policy — Cookies, Analytics & AdSense | CalcQuick',
       desc: 'How CalcQuick handles browser-local file processing, cookies, Google Tag Manager analytics, and Google AdSense advertising disclosures.',
       h1: 'Privacy Policy',
-      body: '<p>Calculator inputs and uploaded images, PDFs, audio, and video files stay locally inside your browser tab. CalcQuick uses Google Tag Manager (GTM-NL6TN762 and GTM-KW8H52CT), Google Analytics measurement cookies, and Google AdSense (ca-pub-1772111131063937) advertising cookies; visitors may manage or opt out via Google Ads Settings.</p>',
+      body: `<section><h2>Local Browser Processing</h2><p>CalcQuick is designed to process calculator inputs and uploaded files (images, PDFs, audio, video, and developer text) locally inside your browser tab. These files are not uploaded to or stored on CalcQuick servers.</p></section><section><h2>Local Storage &amp; Essential Preferences</h2><p>Your selected theme preference (Light, Dark, or System) and scientific calculator history tape may be stored in your browser’s localStorage so settings persist across visits. Clearing browser site data removes these entries immediately.</p></section><section><h2>Cookies &amp; Google Analytics / Tag Manager</h2><p>CalcQuick uses Google Tag Manager (GTM-KW8H52CT) and Google Analytics measurement tags to understand aggregate page traffic, popular calculators, and site performance across global regions.</p></section><section><h2>Google AdSense &amp; Third-Party Advertising Cookies</h2><p>CalcQuick uses Google AdSense (Publisher ID: ca-pub-1772111131063937) to display advertising and keep tools free for all visitors. Visitors may opt out of personalized advertising via Google Ads Settings or aboutads.info.</p></section>`,
     },
     {
       path: '/terms-of-use',
-      title: 'Terms of Use | CalcQuick',
-      desc: 'Terms governing use of CalcQuick online calculators, file utilities, and educational guides.',
+      title: 'Terms of Use — CalcQuick Free Online Tools & Guides',
+      desc: 'Read the terms of use governing access to CalcQuick free online calculators, browser-local file utilities, and educational formula guides.',
       h1: 'Terms of Use',
-      body: '<p>Use CalcQuick utilities lawfully and only process media files you own or are authorized to modify.</p>',
+      body: `<section><h2>Permitted Lawful Use</h2><p>You may use CalcQuick calculators and utilities for lawful personal, educational, and commercial workflows. When using image, PDF, audio, or video tools, only process files that you own or are authorized to modify.</p></section><section><h2>No Warranty</h2><p>Tools are provided “as is” without warranty of any kind. Always double-check mission-critical engineering, medical, tax, or legal figures independently.</p></section>`,
     },
     {
       path: '/disclaimer',
       title: 'Medical, Financial & Accuracy Disclaimer | CalcQuick',
-      desc: 'Important disclaimers regarding estimates produced by CalcQuick health, financial, and scientific calculators.',
+      desc: 'Important disclaimers explaining that CalcQuick health, financial, and scientific calculators provide educational estimates, not licensed advice.',
       h1: 'Disclaimer',
-      body: '<p>Health and financial calculators provide educational estimates only and do not substitute for licensed professional advice.</p>',
+      body: `<section><h2>Educational Estimates Only</h2><p>CalcQuick health calculators (BMI, BMR, TDEE, Calorie, Water Intake, Due Date) do not provide medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider.</p><p>CalcQuick financial calculators (Mortgage, Loan EMI, Compound Interest, Credit Card Payoff, Annuity, Overtime) provide mathematical estimates based on your inputs and do not constitute licensed financial, investment, or tax advice.</p></section>`,
     },
     {
       path: '/contact',
       title: 'Contact CalcQuick — Feedback & Corrections',
-      desc: 'Reach the CalcQuick team to report a calculation edge case, request a utility, or ask an editorial question.',
+      desc: 'Reach CalcQuick to report a calculation edge case, suggest a new online utility, request a correction, or ask an editorial question.',
       h1: 'Contact CalcQuick',
-      body: '<p>Contact us at contact@calcquick.online to report calculation edge cases or suggest tools.</p>',
+      body: `<section><h2>Report a Correction or Suggest a Tool</h2><p>Contact us at <a href="mailto:contact@calcquick.online">contact@calcquick.online</a> to report calculation edge cases, broken links, or suggest new calculators and browser utilities.</p><p>When reporting a formula discrepancy, please include the tool URL, the inputs you entered, the result shown, and the expected reference value.</p></section>`,
     },
   ];
 
@@ -464,7 +555,10 @@ function getStaticDirectoryConfigs(): Record<string, RouteMetaPayload> {
           ],
         },
       ],
-      fallbackHtml: `<main><h1>${escapeHtml(s.h1)}</h1>${s.body}</main>`,
+      fallbackHtml: wrapSsrShell(
+        s.path,
+        `<nav aria-label="Breadcrumb" class="cq-ssr-crumb"><a href="/">Home</a> / <span>${escapeHtml(s.h1)}</span></nav><h1>${escapeHtml(s.h1)}</h1>${s.body}`
+      ),
     };
   }
 
@@ -492,7 +586,7 @@ export function getAllRoutePayloads(): RouteMetaPayload[] {
       description: cat.seoDescription,
       keywords: [cat.name.toLowerCase(), ...catTools.slice(0, 8).map((t) => t.name.toLowerCase())],
       ogType: 'website',
-      ogImage: '/og-card.jpg',
+      ogImage: cat.ogImage || '/og-card.jpg',
       jsonLdGraph: [
         {
           '@type': 'BreadcrumbList',
@@ -509,12 +603,14 @@ export function getAllRoutePayloads(): RouteMetaPayload[] {
           url: `${SITE_ORIGIN}${cat.path}`,
         },
       ],
-      fallbackHtml: `<main>
+      fallbackHtml: wrapSsrShell(
+        cat.path,
+        `<nav aria-label="Breadcrumb" class="cq-ssr-crumb"><a href="/">Home</a> / <a href="${escapeAttr(sectionPath)}">${escapeHtml(sectionLabel)}</a> / <span>${escapeHtml(cat.name)}</span></nav>
   <h1>${escapeHtml(cat.name)}</h1>
-  <p>${escapeHtml(cat.intro)}</p>
-  <p>${escapeHtml(cat.explanation)}</p>
-  <ul>${catTools.map((t) => `<li><a href="${escapeAttr(t.path)}">${escapeHtml(t.name)}</a> — ${escapeHtml(t.shortDesc)}</li>`).join('')}</ul>
-</main>`,
+  <p class="cq-ssr-lead">${escapeHtml(cat.intro)}</p>
+  <section><h2>About ${escapeHtml(cat.name)}</h2><p>${escapeHtml(cat.explanation)}</p></section>
+  <section><h2>Included Tools (${catTools.length})</h2><ul>${catTools.map((t) => `<li><a href="${escapeAttr(t.path)}">${escapeHtml(t.name)}</a> — ${escapeHtml(t.shortDesc)}</li>`).join('')}</ul></section>`
+      ),
     });
   }
 
@@ -556,11 +652,12 @@ export function buildNotFoundPayload(requestedPath: string): RouteMetaPayload {
     ogImage: '/og-card.jpg',
     noindex: true,
     jsonLdGraph: [],
-    fallbackHtml: `<main>
-  <h1>404 — Page Not Found</h1>
-  <p>The URL <code>${escapeHtml(requestedPath)}</code> does not exist on CalcQuick.</p>
-  <p><a href="/">Return to CalcQuick Homepage</a> or <a href="/sitemap">Browse HTML Sitemap</a>.</p>
-</main>`,
+    fallbackHtml: wrapSsrShell(
+      '/404',
+      `<h1>404 — Page Not Found</h1>
+  <p class="cq-ssr-lead">The URL <code>${escapeHtml(requestedPath)}</code> does not exist on CalcQuick.</p>
+  <section><p><a href="/">Return to CalcQuick Homepage</a> or <a href="/sitemap">Browse HTML Sitemap</a>.</p></section>`
+    ),
   };
 }
 
@@ -593,6 +690,14 @@ export function buildRouteHtml(template: string, payload: RouteMetaPayload): str
   html = html.replace(
     /<link\s+rel="canonical"[\s\S]*?\/?>/i,
     `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`
+  );
+  html = html.replace(
+    /<link\s+rel="alternate"\s+hreflang="en"[\s\S]*?\/?>/i,
+    `<link rel="alternate" hreflang="en" href="${escapeAttr(canonicalUrl)}" />`
+  );
+  html = html.replace(
+    /<link\s+rel="alternate"\s+hreflang="x-default"[\s\S]*?\/?>/i,
+    `<link rel="alternate" hreflang="x-default" href="${escapeAttr(canonicalUrl)}" />`
   );
 
   html = html.replace(
@@ -651,7 +756,12 @@ export function buildRouteHtml(template: string, payload: RouteMetaPayload): str
     );
   }
 
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, `<div id="root">${payload.fallbackHtml}</div>`);
+  const rootMarkerRe = /<div id="root">[\s\S]*?<\/div><!--cq-root-end-->/i;
+  if (rootMarkerRe.test(html)) {
+    html = html.replace(rootMarkerRe, `<div id="root">${payload.fallbackHtml}</div><!--cq-root-end-->`);
+  } else {
+    html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, `<div id="root">${payload.fallbackHtml}</div>`);
+  }
 
   return html;
 }

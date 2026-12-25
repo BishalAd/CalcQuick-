@@ -256,3 +256,103 @@ test('calculators enforce upper bounds, reject NaN/negative inputs, and handle m
   assert.equal(century.weekdays + century.weekendDays, century.totalDays);
 });
 
+test('audit regression tests: 15 vs 30 yr mortgage, 0% APR, fractional years, credit card cap, leap years, DST-safe dates, and NaN guards', () => {
+  // Mortgage 15-year vs 30-year ($400k @ 6.5% APR) matching updated FAQ
+  const m15 = calculateMortgage({ homePrice: 400000, downPayment: 0, annualRatePct: 6.5, years: 15 });
+  const m30 = calculateMortgage({ homePrice: 400000, downPayment: 0, annualRatePct: 6.5, years: 30 });
+  assert.ok(m15 && m30);
+  assert.equal(m15.monthlyPrincipalAndInterest, 3484.43);
+  assert.equal(m15.totalInterest, 227197.3);
+  assert.equal(m30.monthlyPrincipalAndInterest, 2528.27);
+  assert.equal(m30.totalInterest, 510177.95);
+  assert.equal(Number((m15.monthlyPrincipalAndInterest - m30.monthlyPrincipalAndInterest).toFixed(2)), 956.16);
+  assert.equal(Number((m30.totalInterest - m15.totalInterest).toFixed(2)), 282980.65);
+
+  // 0% interest loans & mortgages
+  const mZero = calculateMortgage({ homePrice: 120000, downPayment: 0, annualRatePct: 0, years: 10 });
+  assert.ok(mZero);
+  assert.equal(mZero.monthlyPrincipalAndInterest, 1000);
+  assert.equal(mZero.totalInterest, 0);
+  assert.equal(mZero.schedule[9].endingBalance, 0);
+
+  const emiZero = calculateLoanEmi(12000, 0, 12);
+  assert.ok(emiZero);
+  assert.equal(emiZero.emi, 1000);
+  assert.equal(emiZero.totalInterest, 0);
+
+  // Fractional years no longer truncate schedule early
+  const mFrac = calculateMortgage({ homePrice: 155000, downPayment: 0, annualRatePct: 0, years: 15.5 });
+  assert.ok(mFrac);
+  assert.equal(mFrac.schedule.length, 16);
+  assert.equal(mFrac.schedule[15].endingBalance, 0);
+
+  const ciFrac = calculateCompoundInterest({
+    principal: 1000,
+    monthlyContribution: 100,
+    annualRatePct: 0,
+    years: 2.5,
+    compoundsPerYear: 12,
+  });
+  assert.ok(ciFrac);
+  assert.equal(ciFrac.yearly.length, 3);
+  assert.equal(ciFrac.totalContributions, 4000);
+  assert.equal(ciFrac.finalBalance, 4000);
+
+  // Credit card payoff exceeding 1,200 months flags impossible rather than silently truncating
+  const ccTinyOver = calculateCreditCardPayoff(100000, 12, 1000.001);
+  assert.ok(ccTinyOver);
+  assert.equal(ccTinyOver.impossible, true);
+
+  // Leap-year Feb 29 birthday does not overflow to Mar 1 in non-leap years
+  const leapAge = calculateAge('2000-02-29', '2026-02-27');
+  assert.ok(leapAge);
+  assert.equal(leapAge.nextBirthdayDays, 1);
+
+  const leapAgeOnDay = calculateAge('2000-02-29', '2024-02-29');
+  assert.ok(leapAgeOnDay);
+  assert.equal(leapAgeOnDay.years, 24);
+  assert.equal(leapAgeOnDay.months, 0);
+  assert.equal(leapAgeOnDay.days, 0);
+  assert.equal(leapAgeOnDay.nextBirthdayDays, 0);
+
+  // DST-safe due date across US spring-forward and fall-back transitions
+  const dueDst = calculateDueDate('2026-03-01', 28, '2026-03-15');
+  assert.ok(dueDst);
+  assert.equal(dueDst.estimatedDueDate, '2026-12-06');
+  assert.equal(dueDst.gestationalWeeks, 2);
+
+  // Invalid calendar date rejected (Feb 30 does not roll into March)
+  assert.equal(calculateAge('2026-02-30', '2026-05-01'), null);
+  assert.equal(calculateDateDifference('2026-02-30', '2026-05-01'), null);
+
+  // BMR/TDEE guide worked examples match exactly
+  const exA = calculateBmrAndTdee('male', 30, 75, 180);
+  assert.ok(exA);
+  assert.equal(exA.mifflinStJeor, 1730);
+  assert.equal(exA.harrisBenedict, 1787);
+  assert.equal(exA.tdeeSedentary, 2076);
+  assert.equal(exA.tdeeLight, 2379);
+  assert.equal(exA.tdeeModerate, 2682);
+  assert.equal(exA.tdeeActive, 2984);
+  assert.equal(exA.tdeeVeryActive, 3287);
+
+  const exB = calculateBmrAndTdee('female', 30, 65, 165);
+  assert.ok(exB);
+  assert.equal(exB.mifflinStJeor, 1370);
+  assert.equal(exB.harrisBenedict, 1430);
+  assert.equal(exB.tdeeModerate, 2124);
+
+  // NaN / Infinity guards in GPA and Discount
+  assert.equal(calculateGpa([{ credits: 3, grade: 'A' }], NaN, 10), null);
+  assert.equal(calculateGpa([{ credits: 3, grade: 'A' }], 3.5, Infinity), null);
+  assert.equal(calculateDiscount(100, NaN, 0, 0), null);
+  assert.equal(calculateDiscount(100, 10, NaN, 0), null);
+  assert.equal(calculateDiscount(100, 10, 0, Infinity), null);
+
+  // Converter unit round-trip checks
+  assert.equal(convertUnit('temperature', -40, 'c', 'f'), -40);
+  assert.equal(convertUnit('temperature', 0, 'c', 'k'), 273.15);
+  assert.equal(convertUnit('weight', 1, 'lb', 'oz'), 16);
+});
+
+
