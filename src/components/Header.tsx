@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Calculator, Menu, X, Sun, Moon } from 'lucide-react';
 import { Link, useRouter } from '../context/RouterContext';
 import { useTheme } from '../context/ThemeContext';
-import { TOOL_CATEGORY_BY_PATH } from '../data/liteCatalog';
+import { TOOL_CATEGORY_BY_PATH } from '../data/homeCatalog';
 
 const PRIMARY_NAV = [
   { label: 'Calculators', href: '/calculators' },

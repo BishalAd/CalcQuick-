@@ -93,7 +93,16 @@ async function startServer() {
       express.static(DIST_DIR, {
         index: false,
         redirect: false,
+        dotfiles: 'allow',
         maxAge: '1d',
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}.well-known${path.sep}`) && filePath.endsWith('.json')) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Access-Control-Allow-Origin', '*');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
       })
     );
   }

@@ -1,5 +1,4 @@
-import { ARTICLES_LITE, TOOLS_LITE } from '../data/liteCatalog';
-import { CATEGORIES } from '../data/categories';
+import { ARTICLE_SLUG_SET, CATEGORY_ALIAS_ENTRIES, HOME_TOOLS } from '../data/homeCatalog';
 
 const SITE_ORIGIN = 'https://calcquick.online';
 
@@ -128,9 +127,9 @@ export function getAllIndexableUrls(): string[] {
     '/corrections-policy',
     '/sitemap',
   ];
-  const categoryUrls = CATEGORIES.map((c) => c.path);
-  const toolUrls = TOOLS_LITE.map((t) => t.path);
-  const articleUrls = ARTICLES_LITE.map((a) => a.path);
+  const categoryUrls = CATEGORY_ALIAS_ENTRIES.map(([, catPath]) => catPath);
+  const toolUrls = HOME_TOOLS.map((t) => t.path);
+  const articleUrls = Array.from(ARTICLE_SLUG_SET, (slug) => `/blog/${slug}`);
 
   return [...new Set([...staticPages, ...categoryUrls, ...toolUrls, ...articleUrls])];
 }

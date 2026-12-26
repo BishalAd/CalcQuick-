@@ -22,11 +22,13 @@ import { ToolSearchBar } from '../components/ToolSearchBar';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { AdSlot } from '../components/AdSlot';
 import {
-  ARTICLES_LITE,
   HOME_BMI_TABLE,
+  HOME_FEATURED_ARTICLES,
   HOME_FINANCE_EQUATIONS,
-  TOOLS_LITE,
-} from '../data/liteCatalog';
+  HOME_MORE_GUIDES,
+  HOME_TOOLS,
+  TOTAL_ARTICLES_COUNT,
+} from '../data/homeCatalog';
 import { Link } from '../context/RouterContext';
 import { applyPageMeta } from '../lib/seo';
 import { getArticleCategoryIcon } from '../lib/categoryIcons';
@@ -125,27 +127,27 @@ export function HomePage() {
     });
   }, []);
 
-  const financialTools = TOOLS_LITE.filter((t) => t.categoryId === 'financial-calculators');
-  const healthTools = TOOLS_LITE.filter((t) => t.categoryId === 'health-calculators');
+  const financialTools = HOME_TOOLS.filter((t) => t.categoryId === 'financial-calculators');
+  const healthTools = HOME_TOOLS.filter((t) => t.categoryId === 'health-calculators');
   const mathAndTimeTools = [
-    ...TOOLS_LITE.filter((t) => t.categoryId === 'math-calculators'),
-    ...TOOLS_LITE.filter((t) => t.categoryId === 'productivity-tools'),
+    ...HOME_TOOLS.filter((t) => t.categoryId === 'math-calculators'),
+    ...HOME_TOOLS.filter((t) => t.categoryId === 'productivity-tools'),
   ];
-  const fileMediaTools = TOOLS_LITE.filter(
+  const fileMediaTools = HOME_TOOLS.filter(
     (t) =>
       t.categoryId === 'image-tools' ||
       t.categoryId === 'pdf-tools' ||
       t.categoryId === 'audio-tools' ||
       t.categoryId === 'video-tools'
   );
-  const devTextTools = TOOLS_LITE.filter(
+  const devTextTools = HOME_TOOLS.filter(
     (t) => t.categoryId === 'developer-tools' || t.categoryId === 'text-tools'
   );
-  const converterGenTools = TOOLS_LITE.filter(
+  const converterGenTools = HOME_TOOLS.filter(
     (t) => t.categoryId === 'converters' || t.categoryId === 'generators'
   );
 
-  const featuredArticles = ARTICLES_LITE.slice(0, 3);
+  const featuredArticles = HOME_FEATURED_ARTICLES;
   const financeEquations = HOME_FINANCE_EQUATIONS;
   const bmiTable = HOME_BMI_TABLE;
 
@@ -220,7 +222,7 @@ export function HomePage() {
                 Every Calculator &amp; Tool, One Click Away
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                All {TOOLS_LITE.length} tools load instantly in your browser with transparent formulas.
+                All {HOME_TOOLS.length} tools load instantly in your browser with transparent formulas.
               </p>
             </div>
             <Link
@@ -505,7 +507,7 @@ export function HomePage() {
               </p>
             </div>
             <Link href="/guides" className="text-sm font-medium text-[#003366] dark:text-emerald-400 hover:underline whitespace-nowrap shrink-0">
-              All {ARTICLES_LITE.length} guides →
+              All {TOTAL_ARTICLES_COUNT} guides →
             </Link>
           </div>
 
@@ -557,13 +559,13 @@ export function HomePage() {
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
             <span className="font-semibold text-slate-800 dark:text-slate-200">More popular guides:</span>
-            {ARTICLES_LITE.slice(3, 8).map((art) => (
+            {HOME_MORE_GUIDES.map((g) => (
               <Link
-                key={art.slug}
-                href={art.path}
+                key={g.slug}
+                href={g.path}
                 className="text-[#003366] dark:text-slate-300 hover:text-[#23832b] dark:hover:text-emerald-400 hover:underline"
               >
-                {art.seoTitle ? art.seoTitle.replace(/\s*\|\s*CalcQuick$/i, '') : art.title}
+                {g.label}
               </Link>
             ))}
           </div>

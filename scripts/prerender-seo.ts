@@ -122,6 +122,24 @@ function buildLlmsTxt(): string {
   ].join('\n');
 }
 
+function inlineHomepageCss(html: string): string {
+  const cssLinkRegex =
+    /<link\s+(?=[^>]*rel=["']stylesheet["'])(?=[^>]*href=["'](\/assets\/index-[^"']+\.css)["'])[^>]*\/?>/i;
+  const match = html.match(cssLinkRegex);
+  if (!match) {
+    console.warn('Warning: Could not locate homepage stylesheet link in dist/index.html to inline.');
+    return html;
+  }
+  const relHref = match[1].replace(/^\/+/, '');
+  const cssPath = path.join(DIST_DIR, relHref);
+  if (!fs.existsSync(cssPath)) {
+    console.warn(`Warning: Missing CSS file at ${cssPath} for homepage inlining.`);
+    return html;
+  }
+  const cssContent = fs.readFileSync(cssPath, 'utf-8').replace(/<\/style>/gi, '<\\/style>');
+  return html.replace(cssLinkRegex, () => `<style data-cq-inlined-css>${cssContent}</style>`);
+}
+
 function run() {
   if (!fs.existsSync(TEMPLATE_PATH)) {
     throw new Error(`Missing built index.html at ${TEMPLATE_PATH}. Run vite build first.`);
@@ -132,7 +150,8 @@ function run() {
 
   for (const payload of routes) {
     const rendered = buildRouteHtml(template, payload);
-    writeRouteFile(payload.routePath, rendered);
+    const finalHtml = payload.routePath === '/' ? inlineHomepageCss(rendered) : rendered;
+    writeRouteFile(payload.routePath, finalHtml);
   }
 
   // Write static 404.html for CDN/static edge hosting

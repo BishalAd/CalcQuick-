@@ -1,0 +1,80 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "CalcQuick"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:calcquick.online:docs:llms-index",
+      "displayName": "CalcQuick Complete Tool & Guide Index (llms.txt)",
+      "type": "text/plain",
+      "url": "https://calcquick.online/llms.txt",
+      "description": "Plain-text index of all 72 free CalcQuick online calculators, browser-local utilities, and 30 formula guides.",
+      "representativeQueries": [
+        "list all free calculators on CalcQuick",
+        "find a browser-local PDF or image tool on CalcQuick",
+        "what online math, finance, and health calculators does CalcQuick offer"
+      ]
+    },
+    {
+      "identifier": "urn:air:calcquick.online:tool:scientific-calculator",
+      "displayName": "Scientific & All-In-One Calculator",
+      "type": "text/html",
+      "url": "https://calcquick.online/calculators/scientific-calculator",
+      "description": "Free online scientific calculator supporting trigonometry (DEG/RAD/GRAD), logarithms, factorials, fractions, quadratic and 2x2 linear equation solvers, numerical calculus, statistics, matrix determinant, and Base-N bitwise conversion.",
+      "representativeQueries": [
+        "calculate sin 30 plus square root of 144",
+        "solve a quadratic equation ax^2 + bx + c = 0 online",
+        "convert decimal number to binary, octal, and hex"
+      ]
+    },
+    {
+      "identifier": "urn:air:calcquick.online:suite:financial-calculators",
+      "displayName": "Financial Calculators Suite",
+      "type": "text/html",
+      "url": "https://calcquick.online/calculators/financial-calculators",
+      "description": "Mortgage, loan EMI, auto loan, compound interest, retirement & 401(k), credit card payoff, annuity, salary, overtime, tip, discount, and reverse sales tax calculators with amortization breakdowns.",
+      "representativeQueries": [
+        "compare 15-year vs 30-year mortgage monthly payment and total interest",
+        "calculate compound interest growth over 20 years",
+        "convert annual salary to hourly wage and overtime pay"
+      ]
+    },
+    {
+      "identifier": "urn:air:calcquick.online:suite:health-calculators",
+      "displayName": "Health & Fitness Calculators Suite",
+      "type": "text/html",
+      "url": "https://calcquick.online/calculators/health-calculators",
+      "description": "WHO BMI, Mifflin-St Jeor BMR, TDEE, calorie intake, U.S. Navy body fat percentage, ideal weight, water intake, pregnancy due date, and exact age calculators.",
+      "representativeQueries": [
+        "calculate BMI using metric or imperial units",
+        "estimate daily BMR and TDEE maintenance calories",
+        "estimate body fat percentage from circumference measurements"
+      ]
+    },
+    {
+      "identifier": "urn:air:calcquick.online:suite:math-calculators",
+      "displayName": "Math & Statistics Calculators Suite",
+      "type": "text/html",
+      "url": "https://calcquick.online/calculators/math-calculators",
+      "description": "Percentage increase/decrease/reverse, fractions and mixed numbers, GPA, standard deviation and statistics, scientific math, and date duration calculators.",
+      "representativeQueries": [
+        "calculate percentage increase or reverse a discount to original price",
+        "add, subtract, and simplify fractions step by step",
+        "compute mean, median, variance, and standard deviation of a dataset"
+      ]
+    },
+    {
+      "identifier": "urn:air:calcquick.online:suite:browser-file-tools",
+      "displayName": "Privacy-First Browser Image, PDF, Audio & Video Tools",
+      "type": "text/html",
+      "url": "https://calcquick.online/tools",
+      "description": "Client-side tools processed 100% inside the browser tab with zero server uploads: image compression and exact KB reducer, background remover, PDF merge/split/sign/watermark, WAV to MP3 converter, video to MP3 extractor, JSON formatter, QR code generator, password generator, and unit converters.",
+      "representativeQueries": [
+        "compress an image to under 50 KB without uploading to a server",
+        "sign, merge, or split a PDF privately in the browser",
+        "format JSON or convert WAV audio to MP3 locally"
+      ]
+    }
+  ]
+}

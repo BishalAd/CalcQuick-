@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search, ArrowRight, BookOpen, X } from 'lucide-react';
-import { ARTICLES_LITE, LiteArticle, LiteTool, TOOLS_LITE } from '../data/liteCatalog';
-import { CATEGORY_BY_ID } from '../data/categories';
+import type { LiteArticle, LiteTool } from '../data/liteCatalog';
 import { Link, useRouter } from '../context/RouterContext';
 
 const POPULAR_TERMS = ['Scientific', 'Percentage', 'Mortgage', 'BMI', 'Password', 'QR Code', 'PDF', 'Image'];
@@ -9,6 +8,29 @@ const POPULAR_TERMS = ['Scientific', 'Percentage', 'Mortgage', 'BMI', 'Password'
 type SearchResultItem =
   | { kind: 'tool'; item: LiteTool }
   | { kind: 'guide'; item: LiteArticle };
+
+interface SearchCatalog {
+  tools: LiteTool[];
+  articles: LiteArticle[];
+  categoryNames: Record<string, string>;
+}
+
+let catalogPromise: Promise<SearchCatalog> | null = null;
+let cachedCatalog: SearchCatalog | null = null;
+
+function loadSearchCatalog(): Promise<SearchCatalog> {
+  if (!catalogPromise) {
+    catalogPromise = import('../data/liteCatalog').then((m) => {
+      cachedCatalog = {
+        tools: m.TOOLS_LITE,
+        articles: m.ARTICLES_LITE,
+        categoryNames: m.CATEGORY_NAME_BY_ID,
+      };
+      return cachedCatalog;
+    });
+  }
+  return catalogPromise;
+}
 
 export function ToolSearchBar({
   placeholder = 'Search calculators, tools, or guides...',
@@ -24,38 +46,47 @@ export function ToolSearchBar({
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [catalog, setCatalog] = useState<SearchCatalog | null>(cachedCatalog);
   const { navigate } = useRouter();
+
+  const ensureCatalog = () => {
+    if (!catalog) {
+      void loadSearchCatalog().then((loaded) => setCatalog(loaded));
+    }
+  };
 
   const results = useMemo<SearchResultItem[]>(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const matchedTools: SearchResultItem[] = TOOLS_LITE.filter((t) => {
-      const cat = CATEGORY_BY_ID[t.categoryId]?.name.toLowerCase() ?? '';
-      return (
-        t.name.toLowerCase().includes(q) ||
-        t.shortDesc.toLowerCase().includes(q) ||
-        cat.includes(q) ||
-        t.keywords.some((k) => k.toLowerCase().includes(q))
-      );
-    })
-      .slice(0, compact ? 6 : 6)
+    if (!q || !catalog) return [];
+    const matchedTools: SearchResultItem[] = catalog.tools
+      .filter((t) => {
+        const cat = catalog.categoryNames[t.categoryId]?.toLowerCase() ?? '';
+        return (
+          t.name.toLowerCase().includes(q) ||
+          t.shortDesc.toLowerCase().includes(q) ||
+          cat.includes(q) ||
+          t.keywords.some((k) => k.toLowerCase().includes(q))
+        );
+      })
+      .slice(0, 6)
       .map((item) => ({ kind: 'tool', item }));
 
     const matchedGuides: SearchResultItem[] = compact
       ? []
-      : ARTICLES_LITE.filter((a) => {
-          return (
-            a.title.toLowerCase().includes(q) ||
-            a.summary.toLowerCase().includes(q) ||
-            a.category.toLowerCase().includes(q) ||
-            (a.keywords?.some((k) => k.toLowerCase().includes(q)) ?? false)
-          );
-        })
+      : catalog.articles
+          .filter((a) => {
+            return (
+              a.title.toLowerCase().includes(q) ||
+              a.summary.toLowerCase().includes(q) ||
+              a.category.toLowerCase().includes(q) ||
+              (a.keywords?.some((k) => k.toLowerCase().includes(q)) ?? false)
+            );
+          })
           .slice(0, 3)
           .map((item) => ({ kind: 'guide', item }));
 
     return [...matchedTools, ...matchedGuides];
-  }, [query, compact]);
+  }, [query, compact, catalog]);
 
   const showDropdown = focused && query.trim().length > 0;
   const listboxId = `${inputId}-results`;
@@ -83,10 +114,14 @@ export function ToolSearchBar({
             aria-controls={listboxId}
             value={query}
             onChange={(e) => {
+              ensureCatalog();
               setQuery(e.target.value);
               setActiveIndex(-1);
             }}
-            onFocus={() => setFocused(true)}
+            onFocus={() => {
+              ensureCatalog();
+              setFocused(true);
+            }}
             onBlur={() => setTimeout(() => setFocused(false), 180)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
@@ -140,7 +175,11 @@ export function ToolSearchBar({
             aria-label="Search results"
             className="absolute left-0 right-0 top-[calc(100%+0.375rem)] z-30 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg overflow-hidden"
           >
-            {results.length === 0 ? (
+            {!catalog ? (
+              <div className="p-5 text-sm text-slate-600 dark:text-slate-400">
+                Loading search index…
+              </div>
+            ) : results.length === 0 ? (
               <div className="p-5 text-sm text-slate-600 dark:text-slate-400">
                 No tools or guides matched{' '}
                 <span className="font-medium text-slate-900 dark:text-white">“{query}”</span>. Try searching for percentage, mortgage, BMI, password, PDF, or JSON.
@@ -167,7 +206,7 @@ export function ToolSearchBar({
                               {tool.name}
                             </div>
                             <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                              {CATEGORY_BY_ID[tool.categoryId]?.name} · {tool.shortDesc}
+                              {catalog.categoryNames[tool.categoryId]} · {tool.shortDesc}
                             </div>
                           </div>
                           <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
@@ -222,6 +261,7 @@ export function ToolSearchBar({
               key={term}
               type="button"
               onClick={() => {
+                ensureCatalog();
                 setQuery(term);
                 setFocused(true);
                 setActiveIndex(-1);

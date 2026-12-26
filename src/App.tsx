@@ -4,8 +4,12 @@ import { RouterProvider, useRouter } from './context/RouterContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { ARTICLE_SLUG_SET, TOOL_PATH_SET } from './data/liteCatalog';
-import { CATEGORY_BY_ID } from './data/categories';
+import {
+  ARTICLE_SLUG_SET,
+  CALC_CATEGORY_ID_SET,
+  TOOL_CATEGORY_ID_SET,
+  TOOL_PATH_SET,
+} from './data/homeCatalog';
 
 const CategoryDirectoryPage = lazy(() =>
   import('./pages/CategoryPage').then((m) => ({ default: m.CategoryDirectoryPage }))
@@ -73,14 +77,14 @@ function RouteView() {
 
   if (path.startsWith('/calculators/')) {
     const slug = path.replace('/calculators/', '');
-    if (CATEGORY_BY_ID[slug] && CATEGORY_BY_ID[slug].section === 'calculators') {
+    if (CALC_CATEGORY_ID_SET.has(slug)) {
       return <CategoryDirectoryPage section="calculators" categoryId={slug} />;
     }
   }
 
   if (path.startsWith('/tools/')) {
     const slug = path.replace('/tools/', '');
-    if (CATEGORY_BY_ID[slug] && CATEGORY_BY_ID[slug].section === 'tools') {
+    if (TOOL_CATEGORY_ID_SET.has(slug)) {
       return <CategoryDirectoryPage section="tools" categoryId={slug} />;
     }
   }
