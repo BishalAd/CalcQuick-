@@ -1,20 +1,48 @@
+import { Suspense, lazy } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { CategoryDirectoryPage } from './pages/CategoryPage';
-import { ToolPage } from './pages/ToolPage';
-import { ArticleDetailPage, BlogIndexPage } from './pages/BlogAndGuidesPages';
-import {
-  ContactPage,
-  HtmlSitemapPage,
-  NotFoundPage,
-  StaticTrustPage,
-} from './pages/TrustAndStaticPages';
-import { TOOL_BY_PATH } from './data/toolsRegistry';
+import { ARTICLE_SLUG_SET, TOOL_PATH_SET } from './data/liteCatalog';
 import { CATEGORY_BY_ID } from './data/categories';
-import { ARTICLE_BY_SLUG } from './data/articles';
+
+const CategoryDirectoryPage = lazy(() =>
+  import('./pages/CategoryPage').then((m) => ({ default: m.CategoryDirectoryPage }))
+);
+const ToolRoutePage = lazy(() =>
+  import('./pages/ToolPage').then((m) => ({ default: m.ToolRoutePage }))
+);
+const ArticleRoutePage = lazy(() =>
+  import('./pages/BlogAndGuidesPages').then((m) => ({ default: m.ArticleRoutePage }))
+);
+const BlogIndexPage = lazy(() =>
+  import('./pages/BlogAndGuidesPages').then((m) => ({ default: m.BlogIndexPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/TrustAndStaticPages').then((m) => ({ default: m.ContactPage }))
+);
+const HtmlSitemapPage = lazy(() =>
+  import('./pages/TrustAndStaticPages').then((m) => ({ default: m.HtmlSitemapPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/TrustAndStaticPages').then((m) => ({ default: m.NotFoundPage }))
+);
+const StaticTrustPage = lazy(() =>
+  import('./pages/TrustAndStaticPages').then((m) => ({ default: m.StaticTrustPage }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-16 text-center text-sm text-slate-600 dark:text-slate-300"
+    >
+      Loading tool…
+    </div>
+  );
+}
 
 const TRUST_PATHS = new Set([
   '/about',
@@ -35,15 +63,12 @@ function RouteView() {
   if (path === '/tools') return <CategoryDirectoryPage section="tools" />;
 
   // Tool direct pages (check before category pages so /tools/audio-tools or /tools/video-tools resolve to live tool or category cleanly)
-  if (path === '/tools/audio-tools') {
-    return <ToolPage tool={TOOL_BY_PATH['/tools/audio-tools']} />;
-  }
-  if (path === '/tools/video-tools') {
-    return <ToolPage tool={TOOL_BY_PATH['/tools/video-tools']} />;
+  if (path === '/tools/audio-tools' || path === '/tools/video-tools') {
+    return <ToolRoutePage path={path} />;
   }
 
-  if (TOOL_BY_PATH[path]) {
-    return <ToolPage tool={TOOL_BY_PATH[path]} />;
+  if (TOOL_PATH_SET.has(path)) {
+    return <ToolRoutePage path={path} />;
   }
 
   if (path.startsWith('/calculators/')) {
@@ -64,8 +89,8 @@ function RouteView() {
   if (path === '/guides') return <BlogIndexPage isGuides />;
   if (path.startsWith('/blog/')) {
     const slug = path.replace('/blog/', '');
-    if (ARTICLE_BY_SLUG[slug]) {
-      return <ArticleDetailPage article={ARTICLE_BY_SLUG[slug]} />;
+    if (ARTICLE_SLUG_SET.has(slug)) {
+      return <ArticleRoutePage slug={slug} />;
     }
   }
 
@@ -89,7 +114,9 @@ export default function App() {
           </a>
           <Header />
           <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-            <RouteView />
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <RouteView />
+            </Suspense>
           </main>
           <Footer />
         </div>

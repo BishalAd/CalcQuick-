@@ -53,7 +53,7 @@ function isSsrNavActive(routePath: string, href: string): boolean {
   return routePath === href;
 }
 
-function wrapSsrShell(routePath: string, mainInnerHtml: string): string {
+function wrapSsrShell(routePath: string, mainInnerHtml: string, heroHtml?: string): string {
   const navHtml = SSR_NAV_LINKS.map((item) => {
     const active = isSsrNavActive(routePath, item.href);
     return `<a href="${escapeAttr(item.href)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
@@ -61,7 +61,7 @@ function wrapSsrShell(routePath: string, mainInnerHtml: string): string {
 
   return `<div class="cq-ssr">
   <header class="cq-ssr-header"><div class="cq-ssr-header-in"><a href="/" class="cq-ssr-brand"><span class="cq-ssr-badge" aria-hidden="true">∑</span><span>CalcQuick</span></a><nav aria-label="Primary" class="cq-ssr-nav">${navHtml}</nav><span class="cq-ssr-spacer" aria-hidden="true"></span></div></header>
-  <main class="cq-ssr-main">${mainInnerHtml}</main>
+  <main class="cq-ssr-home-wrap" style="flex:1;width:100%">${heroHtml ? heroHtml : ''}<div class="cq-ssr-main">${mainInnerHtml}</div></main>
   <footer class="cq-ssr-footer"><nav aria-label="Footer"><a href="/about">About</a><a href="/methodology">Methodology</a><a href="/editorial-policy">Editorial Policy</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-use">Terms</a><a href="/contact">Contact</a><a href="/sitemap">Sitemap</a></nav><div>CalcQuick — Free online calculators &amp; browser-local digital utilities.</div></footer>
 </div>`;
 }
@@ -421,11 +421,22 @@ function getStaticDirectoryConfigs(): Record<string, RouteMetaPayload> {
     ],
     fallbackHtml: wrapSsrShell(
       '/',
-      `<h1>CalcQuick — Instant Answers. Everyday Tools.</h1>
-  <p class="cq-ssr-lead">Fast calculators for math, finance, and health plus private browser tools for PDFs, images, audio, and code—with zero sign-up.</p>
-  <section><h2>Every Calculator &amp; Tool (${TOOLS_REGISTRY.length})</h2><ul class="cq-ssr-grid">${toolLinksHtml}</ul></section>
+      `<section><h2>Every Calculator &amp; Tool (${TOOLS_REGISTRY.length})</h2><ul class="cq-ssr-grid">${toolLinksHtml}</ul></section>
   <section><h2>Formula Guides &amp; Documentation (${ARTICLES.length})</h2><ul>${guideLinksHtml}</ul></section>
-  <section><h2>Frequently Asked Questions</h2>${HOME_FAQS_TEXT.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`
+  <section><h2>Frequently Asked Questions</h2>${HOME_FAQS_TEXT.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`,
+      `<section class="cq-ssr-home-hero" aria-label="Scientific All-In-One Calculator">
+    <div class="cq-ssr-home-hero-in">
+      <div class="cq-ssr-calc" aria-hidden="true">
+        <div class="cq-ssr-calc-tabs"><span class="is-active">Scientific</span><span>Equation Solver</span><span>Calculus &amp; Stats</span><span>Base-N &amp; Bitwise</span></div>
+        <div class="cq-ssr-calc-screen"><span style="font-size:.75rem;color:#64748b">MODE: DEG · Ready</span><span class="cq-val">0</span></div>
+        <div class="cq-ssr-calc-keys"><span>sin</span><span>cos</span><span>tan</span><span>ln</span><span>AC</span><span>7</span><span>8</span><span>9</span><span>÷</span><span>×</span><span>4</span><span>5</span><span>6</span><span>−</span><span>+</span><span>1</span><span>2</span><span>3</span><span>0</span><span class="cq-eq">=</span></div>
+      </div>
+      <div>
+        <h1>CalcQuick — Instant Answers. Everyday Tools.</h1>
+        <p>Fast calculators for math, finance, and health plus private browser tools for PDFs, images, audio, and code—with zero sign-up.</p>
+      </div>
+    </div>
+  </section>`
     ),
   };
 

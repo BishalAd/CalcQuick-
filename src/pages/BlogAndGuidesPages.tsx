@@ -11,7 +11,7 @@ import {
   Share2,
   X,
 } from 'lucide-react';
-import { ARTICLES, ArticleDef } from '../data/articles';
+import { ARTICLES, ARTICLE_BY_SLUG, ArticleDef } from '../data/articles';
 import { TOOL_BY_ID } from '../data/toolsRegistry';
 import { CATEGORY_BY_ID } from '../data/categories';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -164,6 +164,10 @@ export function BlogIndexPage({ isGuides = false }: { isGuides?: boolean }) {
               <img
                 src={leadArticle.image}
                 alt={leadArticle.imageAlt ?? leadArticle.title}
+                width={1200}
+                height={896}
+                decoding="async"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
               />
@@ -223,6 +227,10 @@ export function BlogIndexPage({ isGuides = false }: { isGuides?: boolean }) {
                     <img
                       src={art.image}
                       alt={art.imageAlt ?? art.title}
+                      width={1200}
+                      height={896}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                     />
@@ -257,6 +265,12 @@ export function BlogIndexPage({ isGuides = false }: { isGuides?: boolean }) {
       )}
     </div>
   );
+}
+
+export function ArticleRoutePage({ slug }: { slug: string }) {
+  const article = ARTICLE_BY_SLUG[slug];
+  if (!article) return null;
+  return <ArticleDetailPage article={article} />;
 }
 
 export function ArticleDetailPage({ article }: { article: ArticleDef }) {
@@ -374,6 +388,10 @@ export function ArticleDetailPage({ article }: { article: ArticleDef }) {
           <img
             src={article.image}
             alt={article.imageAlt ?? article.title}
+            width={1200}
+            height={896}
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />

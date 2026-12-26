@@ -21,9 +21,12 @@ import { ScientificCalculator } from '../components/ScientificCalculator';
 import { ToolSearchBar } from '../components/ToolSearchBar';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { AdSlot } from '../components/AdSlot';
-import { TOOLS_REGISTRY } from '../data/toolsRegistry';
-import { CATEGORY_REFERENCE_BY_ID, TOOL_DEEP_REFERENCE_BY_ID } from '../data/toolReferenceContent';
-import { ARTICLES } from '../data/articles';
+import {
+  ARTICLES_LITE,
+  HOME_BMI_TABLE,
+  HOME_FINANCE_EQUATIONS,
+  TOOLS_LITE,
+} from '../data/liteCatalog';
 import { Link } from '../context/RouterContext';
 import { applyPageMeta } from '../lib/seo';
 import { getArticleCategoryIcon } from '../lib/categoryIcons';
@@ -122,29 +125,29 @@ export function HomePage() {
     });
   }, []);
 
-  const financialTools = TOOLS_REGISTRY.filter((t) => t.categoryId === 'financial-calculators');
-  const healthTools = TOOLS_REGISTRY.filter((t) => t.categoryId === 'health-calculators');
+  const financialTools = TOOLS_LITE.filter((t) => t.categoryId === 'financial-calculators');
+  const healthTools = TOOLS_LITE.filter((t) => t.categoryId === 'health-calculators');
   const mathAndTimeTools = [
-    ...TOOLS_REGISTRY.filter((t) => t.categoryId === 'math-calculators'),
-    ...TOOLS_REGISTRY.filter((t) => t.categoryId === 'productivity-tools'),
+    ...TOOLS_LITE.filter((t) => t.categoryId === 'math-calculators'),
+    ...TOOLS_LITE.filter((t) => t.categoryId === 'productivity-tools'),
   ];
-  const fileMediaTools = TOOLS_REGISTRY.filter(
+  const fileMediaTools = TOOLS_LITE.filter(
     (t) =>
       t.categoryId === 'image-tools' ||
       t.categoryId === 'pdf-tools' ||
       t.categoryId === 'audio-tools' ||
       t.categoryId === 'video-tools'
   );
-  const devTextTools = TOOLS_REGISTRY.filter(
+  const devTextTools = TOOLS_LITE.filter(
     (t) => t.categoryId === 'developer-tools' || t.categoryId === 'text-tools'
   );
-  const converterGenTools = TOOLS_REGISTRY.filter(
+  const converterGenTools = TOOLS_LITE.filter(
     (t) => t.categoryId === 'converters' || t.categoryId === 'generators'
   );
 
-  const featuredArticles = ARTICLES.slice(0, 3);
-  const financeEquations = CATEGORY_REFERENCE_BY_ID['financial-calculators'];
-  const bmiRef = TOOL_DEEP_REFERENCE_BY_ID['bmi-calculator'];
+  const featuredArticles = ARTICLES_LITE.slice(0, 3);
+  const financeEquations = HOME_FINANCE_EQUATIONS;
+  const bmiTable = HOME_BMI_TABLE;
 
   return (
     <div className="pb-12">
@@ -217,7 +220,7 @@ export function HomePage() {
                 Every Calculator &amp; Tool, One Click Away
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                All {TOOLS_REGISTRY.length} tools load instantly in your browser with transparent formulas.
+                All {TOOLS_LITE.length} tools load instantly in your browser with transparent formulas.
               </p>
             </div>
             <Link
@@ -452,11 +455,11 @@ export function HomePage() {
               </div>
             )}
 
-            {bmiRef && (
+            {bmiTable && (
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
                 <div className="px-4 py-3 bg-[#003366] dark:bg-slate-800 text-white flex items-center justify-between gap-3">
                   <h3 className="font-display text-sm font-semibold">
-                    {bmiRef.table.caption}
+                    {bmiTable.caption}
                   </h3>
                   <Link href="/calculators/bmi-calculator" className="text-xs text-emerald-300 hover:underline shrink-0 whitespace-nowrap">
                     Open tool →
@@ -466,13 +469,13 @@ export function HomePage() {
                   <table className="w-full text-left text-xs sm:text-sm">
                     <thead className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
                       <tr>
-                        {bmiRef.table.headers.map((h, idx) => (
+                        {bmiTable.headers.map((h, idx) => (
                           <th key={`${h}-${idx}`} className="px-3.5 sm:px-4 py-2.5 font-semibold">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
-                      {bmiRef.table.rows.map((row, idx) => (
+                      {bmiTable.rows.map((row, idx) => (
                         <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                           {row.map((cell, cIdx) => (
                             <td key={cIdx} className={`px-3.5 sm:px-4 py-2.5 ${cIdx === 1 ? 'font-mono tabular-nums whitespace-nowrap' : ''}`}>
@@ -502,7 +505,7 @@ export function HomePage() {
               </p>
             </div>
             <Link href="/guides" className="text-sm font-medium text-[#003366] dark:text-emerald-400 hover:underline whitespace-nowrap shrink-0">
-              All {ARTICLES.length} guides →
+              All {ARTICLES_LITE.length} guides →
             </Link>
           </div>
 
@@ -520,6 +523,10 @@ export function HomePage() {
                       <img
                         src={art.image}
                         alt={art.imageAlt ?? art.title}
+                        width={1200}
+                        height={896}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                       />
@@ -550,7 +557,7 @@ export function HomePage() {
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
             <span className="font-semibold text-slate-800 dark:text-slate-200">More popular guides:</span>
-            {ARTICLES.slice(3, 8).map((art) => (
+            {ARTICLES_LITE.slice(3, 8).map((art) => (
               <Link
                 key={art.slug}
                 href={art.path}

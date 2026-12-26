@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Calculator, Menu, X, Sun, Moon } from 'lucide-react';
 import { Link, useRouter } from '../context/RouterContext';
 import { useTheme } from '../context/ThemeContext';
-import { TOOLS_REGISTRY } from '../data/toolsRegistry';
+import { TOOL_CATEGORY_BY_PATH } from '../data/liteCatalog';
 
 const PRIMARY_NAV = [
   { label: 'Calculators', href: '/calculators' },
@@ -11,8 +11,6 @@ const PRIMARY_NAV = [
   { label: 'Converters', href: '/tools/converters' },
   { label: 'Guides', href: '/guides' },
 ];
-
-const TOOL_BY_PATH = Object.fromEntries(TOOLS_REGISTRY.map((t) => [t.path, t]));
 
 export function Header() {
   const { path } = useRouter();
@@ -23,7 +21,7 @@ export function Header() {
   const ThemeIcon = isDark ? Sun : Moon;
   const themeActionLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 
-  const activeTool = TOOL_BY_PATH[path];
+  const activeCategoryId = TOOL_CATEGORY_BY_PATH[path];
 
   const isNavActive = (href: string) => {
     if (href === '/calculators') {
@@ -36,16 +34,16 @@ export function Header() {
         path.startsWith('/tools/pdf-') ||
         path.startsWith('/tools/audio-') ||
         path.startsWith('/tools/video-') ||
-        (activeTool != null &&
-          ['image-tools', 'pdf-tools', 'audio-tools', 'video-tools'].includes(activeTool.categoryId))
+        (activeCategoryId != null &&
+          ['image-tools', 'pdf-tools', 'audio-tools', 'video-tools'].includes(activeCategoryId))
       );
     }
     if (href === '/tools/developer-tools') {
       return (
         path.startsWith('/tools/developer-') ||
         path.startsWith('/tools/text-') ||
-        (activeTool != null &&
-          ['developer-tools', 'text-tools'].includes(activeTool.categoryId))
+        (activeCategoryId != null &&
+          ['developer-tools', 'text-tools'].includes(activeCategoryId))
       );
     }
     if (href === '/tools/converters') {
@@ -53,8 +51,8 @@ export function Header() {
         path.startsWith('/tools/converters') ||
         path.startsWith('/tools/generators') ||
         path.startsWith('/tools/productivity-') ||
-        (activeTool != null &&
-          ['converters', 'generators', 'productivity-tools'].includes(activeTool.categoryId))
+        (activeCategoryId != null &&
+          ['converters', 'generators', 'productivity-tools'].includes(activeCategoryId))
       );
     }
     if (href === '/guides') {

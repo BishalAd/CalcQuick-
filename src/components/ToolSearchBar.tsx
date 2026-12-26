@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Search, ArrowRight, BookOpen, X } from 'lucide-react';
-import { TOOLS_REGISTRY, ToolDef } from '../data/toolsRegistry';
-import { ARTICLES, ArticleDef } from '../data/articles';
+import { ARTICLES_LITE, LiteArticle, LiteTool, TOOLS_LITE } from '../data/liteCatalog';
 import { CATEGORY_BY_ID } from '../data/categories';
 import { Link, useRouter } from '../context/RouterContext';
 
 const POPULAR_TERMS = ['Scientific', 'Percentage', 'Mortgage', 'BMI', 'Password', 'QR Code', 'PDF', 'Image'];
 
 type SearchResultItem =
-  | { kind: 'tool'; item: ToolDef }
-  | { kind: 'guide'; item: ArticleDef };
+  | { kind: 'tool'; item: LiteTool }
+  | { kind: 'guide'; item: LiteArticle };
 
 export function ToolSearchBar({
   placeholder = 'Search calculators, tools, or guides...',
@@ -30,7 +29,7 @@ export function ToolSearchBar({
   const results = useMemo<SearchResultItem[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    const matchedTools: SearchResultItem[] = TOOLS_REGISTRY.filter((t) => {
+    const matchedTools: SearchResultItem[] = TOOLS_LITE.filter((t) => {
       const cat = CATEGORY_BY_ID[t.categoryId]?.name.toLowerCase() ?? '';
       return (
         t.name.toLowerCase().includes(q) ||
@@ -44,7 +43,7 @@ export function ToolSearchBar({
 
     const matchedGuides: SearchResultItem[] = compact
       ? []
-      : ARTICLES.filter((a) => {
+      : ARTICLES_LITE.filter((a) => {
           return (
             a.title.toLowerCase().includes(q) ||
             a.summary.toLowerCase().includes(q) ||

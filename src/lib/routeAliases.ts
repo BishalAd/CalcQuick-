@@ -1,4 +1,4 @@
-import { TOOLS_REGISTRY } from '../data/toolsRegistry';
+import { TOOLS_LITE } from '../data/liteCatalog';
 import { CATEGORIES } from '../data/categories';
 
 export const STATIC_ALIASES: Record<string, string> = {
@@ -40,8 +40,8 @@ export const STATIC_ALIASES: Record<string, string> = {
 
 export const ROOT_SLUG_TO_CANONICAL: Record<string, string> = {
   ...STATIC_ALIASES,
-  ...Object.fromEntries(TOOLS_REGISTRY.map((t) => [`/${t.slug}`, t.path])),
-  ...Object.fromEntries(TOOLS_REGISTRY.map((t) => [`/${t.id}`, t.path])),
+  ...Object.fromEntries(TOOLS_LITE.map((t) => [`/${t.slug}`, t.path])),
+  ...Object.fromEntries(TOOLS_LITE.map((t) => [`/${t.id}`, t.path])),
   ...Object.fromEntries(CATEGORIES.map((c) => [`/${c.id}`, c.path])),
 };
 

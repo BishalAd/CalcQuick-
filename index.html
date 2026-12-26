@@ -50,29 +50,61 @@
     <meta name="twitter:image" content="https://calcquick.online/og-card.jpg" />
     <meta name="twitter:image:alt" content="CalcQuick online scientific calculator and free digital utilities" />
 
-    <!-- Google Tag Manager (single container GTM-KW8H52CT for optimal Core Web Vitals worldwide) -->
+    <meta name="google-adsense-account" content="ca-pub-1772111131063937" />
+
+    <!-- Google Tag Manager & AdSense (deferred until after load+idle or first interaction so LCP stays unblocked) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      (function () {
+        var loaded = false;
+        function loadThirdParty() {
+          if (loaded) return;
+          loaded = true;
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KW8H52CT';
+          document.head.appendChild(gtm);
+
+          var ads = document.createElement('script');
+          ads.async = true;
+          ads.crossOrigin = 'anonymous';
+          ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1772111131063937';
+          document.head.appendChild(ads);
+        }
+        var evts = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+        function onInteract() {
+          evts.forEach(function (e) { window.removeEventListener(e, onInteract, { passive: true }); });
+          loadThirdParty();
+        }
+        evts.forEach(function (e) { window.addEventListener(e, onInteract, { passive: true }); });
+        window.addEventListener('load', function () {
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(function () { setTimeout(loadThirdParty, 3000); }, { timeout: 4500 });
+          } else {
+            setTimeout(loadThirdParty, 3500);
+          }
+        }, { once: true });
+      })();
     </script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KW8H52CT"></script>
 
-    <!-- Google AdSense -->
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1772111131063937"
-      crossorigin="anonymous"
-    ></script>
-
-    <!-- Typography: Plus Jakarta Sans, DM Sans, JetBrains Mono -->
+    <!-- Typography: non-render-blocking Google Fonts with trimmed weights & instant system fallback -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Prevent dark/light mode flash on initial paint -->
     <script>
@@ -89,7 +121,7 @@
       })();
     </script>
 
-    <!-- Critical styles for styled pre-rendered shell (prevents unstyled text flash before hydration) -->
+    <!-- Critical styles for styled pre-rendered shell (prevents unstyled text flash and matches live hero layout) -->
     <style>
       .cq-ssr{min-height:100vh;display:flex;flex-direction:column;font-family:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.6}
       html.dark .cq-ssr{background:#090D16;color:#e2e8f0}
@@ -114,6 +146,30 @@
       .cq-ssr-main{flex:1;width:100%;max-width:68rem;margin:0 auto;padding:1.75rem 1rem 3rem}
       @media(min-width:640px){.cq-ssr-main{padding:2.25rem 1.5rem 3.5rem}}
       @media(min-width:1024px){.cq-ssr-main{padding:2.5rem 2rem 4rem}}
+      .cq-ssr-home-hero{background:#E7EFF6;border-bottom:1px solid #e2e8f0;padding:1.25rem 1rem 2rem}
+      html.dark .cq-ssr-home-hero{background:#0D1526;border-bottom-color:#1e293b}
+      .cq-ssr-home-hero-in{max-width:80rem;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem;text-align:center}
+      .cq-ssr-home-hero h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:clamp(1.5rem,3vw,2.25rem);font-weight:700;letter-spacing:-.025em;line-height:1.2;color:#003366;margin:0}
+      html.dark .cq-ssr-home-hero h1{color:#fff}
+      .cq-ssr-home-hero p{font-size:.95rem;color:#334155;margin:.35rem auto 0;max-width:40rem}
+      html.dark .cq-ssr-home-hero p{color:#cbd5e1}
+      .cq-ssr-calc{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1rem;max-width:80rem;width:100%;margin:0 auto;text-align:left}
+      html.dark .cq-ssr-calc{background:#0F1624;border-color:#1e293b}
+      .cq-ssr-calc-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;background:#e2e8f0;padding:.25rem;border-radius:.5rem;margin-bottom:.75rem;font-size:.75rem;font-weight:600;color:#475569;text-align:center}
+      html.dark .cq-ssr-calc-tabs{background:#0f172a;color:#94a3b8}
+      @media(min-width:640px){.cq-ssr-calc-tabs{display:inline-flex;gap:.5rem}}
+      .cq-ssr-calc-tabs span{padding:.35rem .65rem;border-radius:.375rem}
+      .cq-ssr-calc-tabs .is-active{background:#fff;color:#0f172a}
+      html.dark .cq-ssr-calc-tabs .is-active{background:#1e293b;color:#fff}
+      .cq-ssr-calc-screen{border:1px solid #e2e8f0;border-radius:.75rem;background:#f8fafc;padding:.85rem 1rem;display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:.75rem;font-family:'JetBrains Mono',ui-monospace,monospace}
+      html.dark .cq-ssr-calc-screen{background:#090D16;border-color:#334155}
+      .cq-ssr-calc-screen .cq-val{font-size:2rem;font-weight:700;color:#0f172a;line-height:1}
+      html.dark .cq-ssr-calc-screen .cq-val{color:#fff}
+      .cq-ssr-calc-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.375rem;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.875rem;font-weight:600}
+      @media(min-width:640px){.cq-ssr-calc-keys{grid-template-columns:repeat(7,minmax(0,1fr))}}
+      .cq-ssr-calc-keys span{height:44px;display:flex;align-items:center;justify-content:center;border-radius:.5rem;border:1px solid #e2e8f0;background:#fff;color:#0f172a}
+      html.dark .cq-ssr-calc-keys span{background:#1e293b;border-color:#334155;color:#f1f5f9}
+      .cq-ssr-calc-keys .cq-eq{background:#2563eb;border-color:#2563eb;color:#fff}
       .cq-ssr-crumb{font-size:.8125rem;color:#64748b;margin-bottom:.75rem;display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
       html.dark .cq-ssr-crumb{color:#94a3b8}
       .cq-ssr-main h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:clamp(1.65rem,3vw,2.25rem);font-weight:800;letter-spacing:-.025em;line-height:1.2;color:#0f172a;margin:0 0 .75rem}

@@ -17,7 +17,7 @@ import {
   Sigma,
   Users,
 } from 'lucide-react';
-import { ToolDef, TOOLS_REGISTRY, TOOL_BY_ID } from '../data/toolsRegistry';
+import { ToolDef, TOOLS_REGISTRY, TOOL_BY_ID, TOOL_BY_PATH } from '../data/toolsRegistry';
 import { CATEGORIES, CATEGORY_BY_ID } from '../data/categories';
 import { ARTICLES } from '../data/articles';
 import {
@@ -34,6 +34,12 @@ import { AdSlot } from '../components/AdSlot';
 import { Link } from '../context/RouterContext';
 import { applyPageMeta } from '../lib/seo';
 import { getCategoryIcon } from '../lib/categoryIcons';
+
+export function ToolRoutePage({ path }: { path: string }) {
+  const tool = TOOL_BY_PATH[path];
+  if (!tool) return null;
+  return <ToolPage tool={tool} />;
+}
 
 export function ToolPage({ tool }: { tool: ToolDef }) {
   const [copiedResult, setCopiedResult] = useState(false);
